@@ -1,0 +1,22 @@
+# Suami Ji Sports Edge website
+
+A one-page site with live scores, schedules, best moneyline odds and a public track record, built to send visitors to the paid Discord. It runs free on GitHub Pages.
+
+## Go live (about 10 minutes, all in the GitHub website)
+
+1. **Odds API key:** repo Settings > Secrets and variables > Actions > New repository secret. Name `ODDS_API_KEY`, value: your key.
+2. **Turn on the site:** Settings > Pages > Source: Deploy from a branch, branch `main`, folder `/ (root)`. Save.
+3. **First data refresh:** Actions tab > "Update scores and odds" > Run workflow. After that it runs by itself every 2 hours.
+4. **Discord link:** in `index.html`, replace `https://discord.gg/REPLACE_ME` with your invite link.
+
+## Track record
+
+`data/record.json` is filled from the picks bot's `picks.db`:
+
+    python scripts/export_record.py path/to/picks.db
+
+Only picks that were posted and have been graded are exported, so live picks stay in the Discord.
+
+## Odds API credits
+
+Each refresh costs 3 credits per sport (scores + moneyline odds). 5 sports every 2 hours is about 5,400 credits a month, on top of what the picks bot uses. Change the schedule in `.github/workflows/update-data.yml` or the sports list there.
