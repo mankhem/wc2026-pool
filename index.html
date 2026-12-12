@@ -337,7 +337,7 @@ function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title})))
   $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini">
     <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${g.status==='live'?'l':''}">${g.status==='live'?'LIVE':g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
-    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">No games in the feed right now.</div>'}
+    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games right now.':'Game schedules appear here after the first data update.')+'</div>'}
 
 function games(){const s=sports.find(x=>x.key===sportS);tabs($('#tabs-s'),sportS,k=>{sportS=k;games()});
   let gs=s?sorted(s.games):[];if(filt!=='all')gs=gs.filter(g=>g.status===filt);
