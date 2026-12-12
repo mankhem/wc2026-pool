@@ -59,7 +59,7 @@ nav .btn{margin-left:auto;min-height:40px;padding:0 16px}
 .board-h h3{font-size:24px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 4px;border-top:1px solid var(--line);font-size:15px}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 4px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
 .mini .tm{display:flex;justify-content:space-between;gap:10px}
 .mini .tm b{font-weight:600}
 .mini .st{grid-row:span 2;align-self:center;font-size:13px;color:var(--muted);text-align:right;min-width:68px}
@@ -514,7 +514,7 @@ function status(g){return g.status==='live'?'<span class="l">'+esc(clk(g)||'LIVE
 
 function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:s.key})));
   const byHot=(a,b)=>hot(b)-hot(a)||rk(a)-rk(b);const pick=[...all.filter(isLive).sort(byHot),...all.filter(g=>g.status==='upcoming'&&new Date(g.start)-Date.now()<24*36e5).sort((a,b)=>byHot(a,b)||a.start.localeCompare(b.start)),...all.filter(g=>g.status==='final').sort((a,b)=>b.start.localeCompare(a.start))].slice(0,6);
-  $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini">
+  $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
     <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?'Started':g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
     <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games right now.':'Game schedules appear here after the first data update.')+'</div>'}
