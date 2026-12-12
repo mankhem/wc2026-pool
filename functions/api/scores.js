@@ -17,7 +17,7 @@ export async function onRequestGet({ env, request, waitUntil }) {
   if (!r.ok) return new Response(JSON.stringify({ error: "upstream " + r.status, matches: [] }), { status: 200, headers: { ...headers, "Cache-Control": "no-store" } });
   const data = await r.json();
   const matches = (data.matches || []).filter(m => COMPS[m.competition.code] && STATUS[m.status]).map(m => ({
-    key: COMPS[m.competition.code], start: m.utcDate, status: STATUS[m.status],
+    key: COMPS[m.competition.code], start: m.utcDate, status: STATUS[m.status], detail: m.status === "PAUSED" ? "HT" : "",
     home: m.homeTeam.name || "", away: m.awayTeam.name || "",
     homeShort: m.homeTeam.shortName || m.homeTeam.name || "", awayShort: m.awayTeam.shortName || m.awayTeam.name || "",
     hs: m.score.fullTime.home, as: m.score.fullTime.away,

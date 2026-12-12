@@ -66,7 +66,7 @@ def main():
             game = {"id": f"fd{m['id']}", "start": start, "home": m["homeTeam"].get("shortName") or home,
                     "away": m["awayTeam"].get("shortName") or away, "ml": None}
             sport["games"].append(game)
-        new = {"status": status, "hs": None if ft["home"] is None else str(ft["home"]),
+        new = {"status": status, "detail": "HT" if m["status"] == "PAUSED" else "", "hs": None if ft["home"] is None else str(ft["home"]),
                "as": None if ft["away"] is None else str(ft["away"])}
         if any(game.get(k) != v for k, v in new.items()):
             game.update(new)
