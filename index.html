@@ -6,6 +6,10 @@
 <title>Swami Ji Sports Edge</title>
 <meta name="claude:search" content="A sports betting community website with live scores, game schedules and best available moneyline odds across major sports, plus a public, verified track record of graded picks. Dark night-stadium look with gold accents. Visitors browse scores by sport and join the paid Discord for live picks. Similar to a sportsbook odds board or a handicapper's results page.">
 <meta name="description" content="Live scores, schedules, best odds and a fully public track record. Join the Swami Ji Sports Edge Discord for value picks.">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:image" content="img/logo-full.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +29,9 @@ button{font:inherit;color:inherit}
 /* nav */
 nav{position:sticky;top:0;z-index:10;background:rgba(7,9,15,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:18px;height:62px}
-.logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;text-decoration:none;white-space:nowrap}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:10px}.logo img{width:34px;height:34px;display:block}
+.brandmark{display:block;width:clamp(120px,18vw,220px);height:auto;margin:0 0 22px;filter:drop-shadow(0 0 24px rgba(240,180,41,.25))}
+.footlogo{width:90px;height:auto;display:block;margin-bottom:10px;opacity:.9}
 .logo b{color:var(--gold);font-weight:400}
 nav .links{display:flex;gap:20px;margin-left:auto;font-size:15px;color:var(--soft)}
 nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
@@ -297,7 +303,7 @@ footer b{color:var(--soft)}
 </head>
 <body>
 <nav><div class="wrap">
-  <a class="logo" href="#top">Swami Ji <b>Sports Edge</b></a>
+  <a class="logo" href="#top"><img src="img/logo-mark.png" alt="" width="34" height="34">Swami Ji <b>Sports Edge</b></a>
   <div class="links"><a href="#scores">Scores</a><a href="#odds">Odds</a><a href="#picks">Free pick</a><a href="#news-feed">News</a><a href="#record">Track record</a><a href="#vip">VIP</a><a href="#how">How it works</a></div>
   <a class="btn gold" id="nav-join" href="#join">Join Discord</a>
 </div></nav>
@@ -338,6 +344,7 @@ footer b{color:var(--soft)}
 </svg>
 <div class="wrap">
   <div>
+    <img class="brandmark" src="img/logo-full.png" alt="Swami Ji Sports Edge" width="803" height="900">
     <h1>Bet smarter.<br><span>Every pick on the record.</span></h1>
     <p class="lead">Live scores and schedules for 50+ sports and leagues, from Serie A, the Premier League and the Champions League to the NFL, NBA, NHL, UFC, tennis and cricket, plus the latest athlete news. Our members get value picks in Discord, found by comparing sportsbook prices with the sharpest line in the market.</p>
     <div class="cta"><a class="btn gold" href="#join">Join the Discord</a><a class="btn ghost" href="#record">See the track record</a></div>
@@ -465,6 +472,7 @@ footer b{color:var(--soft)}
 </div></section>
 
 <footer><div class="wrap">
+  <img class="footlogo" src="img/logo-full.png" alt="Swami Ji Sports Edge" width="803" height="900" loading="lazy">
   <div><b>Swami Ji Sports Edge</b> · For entertainment and information. Not financial advice. Past results do not guarantee future results.</div>
   <div>21+ (18+ where permitted). Only bet where it is legal for you. Gambling problem? In the US call or text 1-800-GAMBLER, or visit ncpgambling.org.</div>
   <div id="foot-upd"></div>
