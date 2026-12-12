@@ -161,6 +161,8 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .sub input{flex:1 1 200px;min-height:44px;border-radius:9px;border:1px solid rgba(0,0,0,.3);padding:0 14px;font:16px 'Outfit',sans-serif;background:#fff;color:#000}
 .sub.dark input{background:#0A0F18;border-color:var(--line);color:var(--ink)}
 .fp .side{min-width:min(100%,340px)}
+.tzl{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px}
+.tzl select{min-height:44px;font:16px 'Outfit',sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:0 10px}
 /* how / join */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -225,7 +227,10 @@ footer b{color:var(--soft)}
 </div></section>
 
 <section id="scores"><div class="wrap">
-  <div class="sec-h"><div><h2>Scores and schedule</h2><p>Live games first, then today's and tomorrow's slate, then recent finals. Times are in your time zone.</p></div></div>
+  <div class="sec-h"><div><h2>Scores and schedule</h2><p>Live games first, then today's and tomorrow's slate, then recent finals.</p></div>
+    <label class="tzl">Time zone <select id="tz">
+      <option value="">My time</option><option value="America/New_York">US Eastern</option><option value="America/Chicago">US Central</option><option value="America/Los_Angeles">US Pacific</option>
+      <option value="America/Curacao">Curaçao</option><option value="Europe/London">UK</option><option value="Europe/Amsterdam">Netherlands / Central Europe</option><option value="Asia/Kolkata">India</option></select></label></div>
   <div class="tabs" role="tablist" id="tabs-s"></div>
   <div class="toolbar" style="margin-top:14px">
     <div class="seg" id="filter"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="live">Live</button><button aria-pressed="false" data-f="upcoming">Upcoming</button><button aria-pressed="false" data-f="final">Final</button></div>
@@ -310,9 +315,12 @@ let fmt='us',sports=[],sportS='',sportO='',filt='all';
 try{fmt=localStorage.getItem('fmt')||'us'}catch(e){}
 const am=d=>d>=2?'+'+Math.round((d-1)*100):'-'+Math.round(100/(d-1));
 const price=d=>d==null?'–':fmt==='us'?am(d):d.toFixed(2);
-const tm=iso=>{const d=new Date(iso),t=new Date(),tom=new Date();tom.setDate(t.getDate()+1);
-  const day=d.toDateString()===t.toDateString()?'Today':d.toDateString()===tom.toDateString()?'Tomorrow':d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
-  return day+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+let TZ='';try{TZ=localStorage.getItem('tz')||''}catch(e){}
+const zo=()=>TZ?{timeZone:TZ}:{};
+const ymd=d=>d.toLocaleDateString('en-CA',zo());
+const tm=iso=>{const d=new Date(iso),t=new Date(),tom=new Date(Date.now()+864e5);
+  const day=ymd(d)===ymd(t)?'Today':ymd(d)===ymd(tom)?'Tomorrow':d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',...zo()});
+  return day+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short',...zo()})};
 const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(iso).toLocaleDateString()};
 const order={live:0,upcoming:1,final:2};
 const sorted=gs=>[...gs].sort((a,b)=>order[a.status]-order[b.status]||(a.status==='final'?b.start.localeCompare(a.start):a.start.localeCompare(b.start)));
@@ -414,6 +422,8 @@ function renderAll(){freePick();mini();games();odds();news();record(REC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
   document.querySelectorAll('#fmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));odds();news();record(REC)}});
+$('#tz').value=TZ;if($('#tz').value!==TZ){TZ='';$('#tz').value=''}
+$('#tz').onchange=e=>{TZ=e.target.value;try{localStorage.setItem('tz',TZ)}catch(err){}renderAll()};
 $('#filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filter button').forEach(x=>x.setAttribute('aria-pressed',x===b));games()};
 
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
