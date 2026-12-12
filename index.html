@@ -146,6 +146,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .post h3{font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;letter-spacing:0;line-height:1.3}
 .post p{margin:0;color:var(--soft);font-size:15px}
 .post.wide{grid-column:1/-1;border-color:rgba(240,180,41,.45)}.post.wide h3{font-size:24px}.post.wide p{font-size:16px;max-width:70ch}.post.wide p:first-of-type{color:var(--gold);font-weight:600}
+.fv{cursor:pointer;border-color:rgba(240,180,41,.45)}.fv:hover{background:#151E2A}.fv .s{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--live)}.fv .g-top .l{color:var(--live);font-weight:700}
 .mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
 /* tiers */
 .tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -344,6 +345,11 @@ footer b{color:var(--soft)}
   </div>
 </div></header>
 
+<section id="favs" style="padding:36px 0 0" hidden><div class="wrap">
+  <div class="sec-h"><div><h2>Swami Ji favorites</h2><p>The biggest games on the board right now, picked automatically: top leagues and big names first.</p></div></div>
+  <div class="mw" id="favlist"></div>
+</div></section>
+
 <section id="hubsec" style="padding:36px 0"><div class="wrap">
   <div class="hub">
     <a href="#odds"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><path d="M13 33l9-9 6 6 11-12"/><path d="M32 18h7v7"/></svg><div><b>Odds</b><span>Best price for every game</span></div><i>All odds →</i></a>
@@ -486,8 +492,12 @@ const tm=iso=>{const d=new Date(iso),t=new Date(),tom=new Date(Date.now()+864e5)
 const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(iso).toLocaleDateString()};
 const order={live:0,started:0,upcoming:1,final:2};
 const isLive=g=>g.status==='live'||g.status==='started';
-const RANK=['soccer_italy_serie_a','soccer_uefa_champs_league','soccer_epl','soccer_spain_la_liga','americanfootball_nfl','basketball_nba','icehockey_nhl','basketball_ncaab'];
+const RANK=['soccer_italy_serie_a','soccer_uefa_champs_league','soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_france_ligue_one','soccer_uefa_europa_league','americanfootball_nfl','basketball_nba','icehockey_nhl','basketball_ncaab'];
 const rk=g=>{const i=RANK.indexOf(g.lk);return i<0?99:i};
+// Big clubs always go first. hot() scores how big a game is: top soccer league + big names.
+const BIG=/\b(real madrid|barcelona|atl[eé]tico|manchester city|man city|manchester united|man united|liverpool|arsenal|chelsea|tottenham|inter|ac milan|milan|juventus|napoli|roma|lazio|atalanta|bayern|dortmund|paris saint|psg|benfica|porto)\b/i;
+const nBig=g=>(BIG.test(g.home)?1:0)+(BIG.test(g.away)?1:0);
+const hot=g=>{const b=nBig(g);return (RANK.indexOf(g.lk)>-1&&RANK.indexOf(g.lk)<4?3:/^soccer/.test(g.lk||'')?1:0)+b*4+(b===2?4:0)};
 const sorted=gs=>[...gs].sort((a,b)=>order[a.status]-order[b.status]||(a.status==='final'?b.start.localeCompare(a.start):a.start.localeCompare(b.start))||rk(a)-rk(b));
 const win=(g,side)=>g.status==='final'&&+g[side==='h'?'hs':'as']<+g[side==='h'?'as':'hs'];
 
@@ -497,7 +507,7 @@ function tabs(el,cur,set){el.innerHTML=sports.map(s=>`<button class="tab" role="
 function status(g){return g.status==='live'?'<span class="l">'+esc(clk(g)||'LIVE')+'</span>':g.status==='final'?'<span class="f">Final</span>':esc(tm(g.start))}
 
 function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:s.key})));
-  const pick=[...all.filter(isLive),...all.filter(g=>g.status==='upcoming').sort((a,b)=>a.start.localeCompare(b.start)),...all.filter(g=>g.status==='final').sort((a,b)=>b.start.localeCompare(a.start))].slice(0,6);
+  const byHot=(a,b)=>hot(b)-hot(a)||rk(a)-rk(b);const pick=[...all.filter(isLive).sort(byHot),...all.filter(g=>g.status==='upcoming'&&new Date(g.start)-Date.now()<24*36e5).sort((a,b)=>byHot(a,b)||a.start.localeCompare(b.start)),...all.filter(g=>g.status==='final').sort((a,b)=>b.start.localeCompare(a.start))].slice(0,6);
   $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini">
     <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?'Started':g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
@@ -575,7 +585,7 @@ function games(){leagues();
   $('#days').innerHTML=`<button role="tab" class="lv" data-d="live" aria-selected="${filt==='live'}">● Live<small>${nl} now</small></button>`+
     dayList().map(d=>`<button role="tab" data-d="${d.k}" aria-selected="${filt===d.k}">${esc(d.top)}<small>${esc(d.sub)}</small></button>`).join('');
   let gs=filt==='live'?base.filter(isLive):base.filter(g=>ymd(new Date(g.start))===filt);
-  gs=[...gs].sort((x,y)=>rk(x)-rk(y)||x.sp.localeCompare(y.sp)||order[x.status]-order[y.status]||x.start.localeCompare(y.start));
+  gs=[...gs].sort((x,y)=>rk(x)-rk(y)||x.sp.localeCompare(y.sp)||nBig(y)-nBig(x)||order[x.status]-order[y.status]||x.start.localeCompare(y.start));
   const shown=gs.slice(0,limit);$('#more').hidden=gs.length<=limit;
   if(!shown.length){$('#games').innerHTML=`<div class="empty">${!sports.length?'Game schedules appear here after the first data update.':filt==='live'?'No games live right now. Pick a day above to see the schedule.':sportS==='fav'&&!q?'No favorites yet. Tap the ★ next to a league, or open a game and follow a team.':'No games on this day. Try another day.'}</div>`;return}
   const by=[];let cur=null;
@@ -591,8 +601,8 @@ function games(){leagues();
     <span class="od">${g.ml&&g.ml.away&&g.ml.home?`<span class="odd">${esc(price(g.ml.home.price))}</span><span class="odd">${esc(price(g.ml.away.price))}</span>`:''}</span></button>`}).join('')}`).join('')}</div>`;
   Object.assign(PREV,fresh);FIRSTRENDER=false}
 
-function strip(){const all=allGames();const live=all.filter(isLive);
-  const soon=all.filter(g=>g.status==='upcoming'&&new Date(g.start)-Date.now()<12*36e5).sort((a,b)=>rk(a)-rk(b)||a.start.localeCompare(b.start));
+function strip(){const all=allGames();const live=all.filter(isLive).sort((a,b)=>hot(b)-hot(a)||rk(a)-rk(b));
+  const soon=all.filter(g=>g.status==='upcoming'&&new Date(g.start)-Date.now()<12*36e5).sort((a,b)=>hot(b)-hot(a)||rk(a)-rk(b)||a.start.localeCompare(b.start));
   const list=live.length?live:soon;
   if(!list.length){$('#strip').hidden=true;return}
   $('#strip').hidden=false;const h=$('#strip-h');
@@ -624,7 +634,7 @@ const closeDlg=()=>{$('#ov').hidden=true};
 function odds(){const hasO=s=>s.games.some(g=>g.status!=='final'&&g.ml&&(g.ml.home||g.ml.away));
   const golf=(US&&US.golf)||[];
   const list=[...sports.filter(hasO).map(s=>({key:s.key,title:s.title})),...golf.map(t=>({key:'golf:'+t.key,title:'Golf · '+t.title}))]
-    .sort((a,b)=>a.title.localeCompare(b.title));
+    .sort((a,b)=>{const i=k=>{const n=RANK.slice(0,4).indexOf(k);return n<0?9:n};return i(a.key)-i(b.key)||a.title.localeCompare(b.title)});
   if(list.length&&!list.find(x=>x.key===sportO))sportO=list[0].key;
   $('#tabs-o').innerHTML=list.map(s=>`<button class="tab" role="tab" aria-selected="${s.key===sportO}" data-k="${esc(s.key)}">${esc(s.title)}</button>`).join('');
   $('#tabs-o').onclick=e=>{const b=e.target.closest('.tab');if(b){sportO=b.dataset.k;odds()}};
@@ -712,7 +722,16 @@ function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#mw-wrap').hidden=!top.length;$('#mw').innerHTML=top.length?top.map(g=>`<div class="g"><div class="g-top">${esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
     <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>Best price</small></span></div>
     <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>Best price</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
-function renderAll(){freePick();strip();mini();games();odds();news();athleteNews();record(REC)}
+function favs(){const now=Date.now();
+  const c=allGames().filter(g=>(isLive(g)||(g.status==='upcoming'&&new Date(g.start)-now<48*36e5))&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))
+    .sort((a,b)=>hot(b)-hot(a)||(isLive(b)-isLive(a))||a.start.localeCompare(b.start)).slice(0,4);
+  $('#favs').hidden=!c.length;
+  $('#favlist').innerHTML=c.map(g=>{const sc=g.hs!=null&&g.as!=null;const o=x=>x?`<span class="odd">${esc(price(x.price))}<small>Best price</small></span>`:'';
+    return `<div class="g fv" data-id="${esc(g.id)}" role="button" tabindex="0"><div class="g-top">${isLive(g)?`<span class="l">${esc(stat(g))}</span>`:esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
+    <div class="row"><span class="n">${esc(g.home)}</span><span class="s">${sc?esc(g.hs):''}</span>${g.ml?o(g.ml.home):''}</div>
+    ${g.ml&&g.ml.draw?`<div class="row"><span class="n">Draw</span><span></span>${o(g.ml.draw)}</div>`:''}
+    <div class="row"><span class="n">${esc(g.away)}</span><span class="s">${sc?esc(g.as):''}</span>${g.ml?o(g.ml.away):''}</div></div>`}).join('')}
+function renderAll(){freePick();favs();strip();mini();games();odds();news();athleteNews();record(REC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
   document.querySelectorAll('#fmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));odds();news();record(REC)}});
