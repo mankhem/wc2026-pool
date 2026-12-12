@@ -811,7 +811,13 @@ function mergeClock(){if(!CLK||!CLK.games)return;
     const g=s.games.find(g=>sameT(g.home,c.home)&&sameT(g.away,c.away)&&Math.abs(new Date(g.start)-new Date(c.start))<4*36e5);if(!g)continue;
     g.status=c.done?'final':'live';g.hs=c.hs==null?null:String(c.hs);g.as=c.as==null?null:String(c.as);
     g.clock=c.clock||'';g.goals=c.goals||null;g.leaders=c.leaders||null}}
-function mergeLive(){mergeUS();mergeClock();if(!LIVE||!LIVE.matches)return;
+// Don't trust a stale schedule file: work out started/ended from the clock.
+const DUR=k=>/^soccer/.test(k)?2.4:/^basketball/.test(k)?2.8:/^icehockey/.test(k)?3:/^americanfootball/.test(k)?3.8:/^baseball/.test(k)?3.6:/^cricket/.test(k)?9:/^(mma|boxing)/.test(k)?6:3;
+function ageGames(){const now=Date.now();
+  for(const s of sports)for(const g of s.games){const t=new Date(g.start).getTime(),end=t+DUR(s.key)*36e5;
+    if(g.status==='upcoming'&&t<=now)g.status=now<end?'started':'final';
+    else if(g.status==='started'&&now>=end)g.status='final'}}
+function mergeLive(){ageGames();mergeUS();mergeClock();if(!LIVE||!LIVE.matches)return;
   for(const m of LIVE.matches){let s=sports.find(x=>x.key===m.key);if(!s)continue;
     let g=s.games.find(g=>sameT(g.home,m.home)&&sameT(g.away,m.away)&&Math.abs(new Date(g.start)-new Date(m.start))<3*36e5);
     if(!g){g={id:'fd-'+m.key+m.start+m.home,start:m.start,home:m.homeShort,away:m.awayShort,ml:null};s.games.push(g)}

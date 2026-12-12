@@ -5,7 +5,7 @@ const NBA = "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboar
 const NHL = "https://api-web.nhle.com/v1/score/now";
 
 async function json(url) {
-  const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (sports scoreboard)", Accept: "application/json" } });
+  const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json", Referer: url.includes("nba.com") ? "https://www.nba.com/" : "https://www.nhl.com/", Origin: url.includes("nba.com") ? "https://www.nba.com" : "https://www.nhl.com" } });
   if (!r.ok) throw new Error(url + " " + r.status);
   return r.json();
 }
