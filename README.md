@@ -1,4 +1,4 @@
-# Suami Ji Sports Edge website
+# Swami Ji Sports Edge website
 
 A one-page site with live scores, schedules, best moneyline odds and a public track record, built to send visitors to the paid Discord. It runs free on GitHub Pages.
 
