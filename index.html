@@ -626,12 +626,20 @@ function details(id){const g=allGames().find(x=>x.id===id);if(!g)return;
     ${g.ml&&(g.ml.home||g.ml.away)?`<div>Best moneyline: ${esc(g.away)} <b>${esc(price(g.ml.away?.price))}</b>${g.ml.draw?` · Draw <b>${esc(price(g.ml.draw.price))}</b>`:''} · ${esc(g.home)} <b>${esc(price(g.ml.home?.price))}</b></div>`:''}</div>
     ${g.goals&&g.goals.length?`<div class="note2" style="border-color:var(--line)"><b>Goals</b>${g.goals.map(x=>`<div class="sl"><span>${esc(x.min)}</span><b>${esc(x.name)}</b><small>${esc(x.team||'')} ${esc(x.sc||'')}</small></div>`).join('')}</div>`:''}
     ${g.leaders&&g.leaders.length?`<div class="note2" style="border-color:var(--line)"><b>Top scorers this game</b>${g.leaders.map(x=>`<div class="sl"><span>${esc(x.team)}</span><b>${esc(x.name)}</b><small>${esc(x.line)}</small></div>`).join('')}</div>`:''}
+    <div id="props"></div>
     <div id="tops"></div>
     <div class="fol">${fb(g.away)}${fb(g.home)}</div>
     ${fpHit?`<div class="note2"><b>Swami Ji free pick:</b> ${esc(FP.pick)} ${esc(FP.odds||'')}</div>`:''}
     ${rel.map(p=>`<div class="note2"><b>${esc(p.title)}</b><p style="margin:6px 0 0;color:var(--soft)">${esc(String(p.body||'').split(/\n\s*\n/)[0])}</p><a href="#picks" data-close>Read the full preview</a></div>`).join('')}
     <div class="note2" style="border-color:var(--line)">Want our pick on games like this? <a href="${esc(document.querySelector('#join-btn').href)}">Join the Discord</a></div>`;
   $('#ov').hidden=false;$('#dlg-x').focus();
+  if(FAVIDS.includes(g.id)&&PROPL.includes(g.lk)&&g.status==='upcoming'&&/^[a-f0-9]{32}$/.test(g.id))
+    fetch(`api/props?sport=${g.lk}&event=${g.id}`).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{const t=$('#props'),p=d&&d.props;if(!t||!p)return;
+      const o=x=>x?`<span class="odd">${esc(price(x))}</span>`:'–';const parts=[];
+      if(p.btts&&(p.btts.yes||p.btts.no))parts.push(`<div class="sl"><span>BTTS</span><b>Both teams to score</b><small>Yes ${o(p.btts.yes)} · No ${o(p.btts.no)}</small></div>`);
+      if(p.corners)parts.push(`<div class="sl"><span>Corners</span><b>Total corners ${esc(p.corners.line)}</b><small>Over ${o(p.corners.over)} · Under ${o(p.corners.under)}</small></div>`);
+      (p.scorers||[]).forEach((x,i)=>parts.push(`<div class="sl"><span>${i?'':'Scorer'}</span><b>${esc(x.name)}</b><small>Anytime ${o(x.price)}</small></div>`));
+      if(parts.length)t.innerHTML=`<div class="note2" style="border-color:var(--line)"><b>More markets · best price</b>${parts.join('')}</div>`});
   if(/^soccer_(italy_serie_a|epl|spain_la_liga|uefa_champs_league)$/.test(g.lk))load('api/scorers?league='+g.lk).then(d=>{const t=$('#tops');if(!t||!d||!d.scorers||!d.scorers.length)return;
     t.innerHTML=`<div class="note2" style="border-color:var(--line)"><b>Top scorers · ${esc(g.sp)}</b>${d.scorers.slice(0,8).map((x,i)=>`<div class="sl"><span>${i+1}</span><b>${esc(x.name)}</b><small>${esc(x.team)} · ${x.goals} goals</small></div>`).join('')}</div>`});
   $('#dlg').querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const t=b.dataset.team;FAV.t=FAV.t.includes(t)?FAV.t.filter(x=>x!==t):[...FAV.t,t];saveFav();b.setAttribute('aria-pressed',FAV.t.includes(t));games()})}
@@ -728,16 +736,18 @@ function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#mw-wrap').hidden=!top.length;$('#mw').innerHTML=top.length?top.map(g=>`<div class="g"><div class="g-top">${esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
     <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>Best price</small></span></div>
     <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>Best price</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
+let FAVIDS=[];const PROPL=['soccer_italy_serie_a','soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_france_ligue_one'];
 function favs(){const now=Date.now();
   const c=allGames().filter(g=>(isLive(g)||(g.status==='upcoming'&&new Date(g.start)-now<48*36e5))&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))
     .sort((a,b)=>hot(b)-hot(a)||(isLive(b)-isLive(a))||a.start.localeCompare(b.start)).slice(0,4);
   const hasP=parlay(allGames().filter(g=>g.status==='upcoming'&&new Date(g.start)-now<48*36e5&&(nBig(g)||RANK.slice(0,4).includes(g.lk))).sort((a,b)=>hot(b)-hot(a)||a.start.localeCompare(b.start)));
-  $('#favs').hidden=!c.length&&!hasP;
+  $('#favs').hidden=!c.length&&!hasP;FAVIDS=c.map(g=>g.id);
   $('#favlist').innerHTML=c.map(g=>{const sc=g.hs!=null&&g.as!=null;const o=x=>x?`<span class="odd">${esc(price(x.price))}<small>Best price</small></span>`:'';
     return `<div class="g fv" data-id="${esc(g.id)}" role="button" tabindex="0"><div class="g-top">${isLive(g)?`<span class="l">${esc(stat(g))}</span>`:esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
     <div class="row"><span class="n">${esc(g.home)}</span><span class="s">${sc?esc(g.hs):''}</span>${g.ml?o(g.ml.home):''}</div>
     ${g.ml&&g.ml.draw?`<div class="row"><span class="n">Draw</span><span></span>${o(g.ml.draw)}</div>`:''}
-    <div class="row"><span class="n">${esc(g.away)}</span><span class="s">${sc?esc(g.as):''}</span>${g.ml?o(g.ml.away):''}</div></div>`}).join('')}
+    <div class="row"><span class="n">${esc(g.away)}</span><span class="s">${sc?esc(g.as):''}</span>${g.ml?o(g.ml.away):''}</div>
+    ${PROPL.includes(g.lk)&&g.status==='upcoming'?'<p class="note" style="margin:8px 0 0">Tap for goalscorers, corners and BTTS</p>':''}</div>`}).join('')}
 // Parlay: the one saved in Admin wins; otherwise an automatic one from the favorites (market favorite in each game).
 const am2dec=a=>{a=+a;return a>0?1+a/100:1+100/Math.abs(a)};
 function plCard(t,legs,o){const tot=legs.reduce((m,l)=>m*l.dec,1);
