@@ -28,3 +28,15 @@ Edit `data/free-pick.json` on GitHub (open the file, tap the pencil, change the 
 ## Previews and news
 
 Add posts to `data/news.json`, newest first: `{"tag":"Preview","sport":"NFL","date":"2026-12-13","title":"...","body":"..."}`. A tag with "Injury" in it shows in red.
+
+## Email sign-up (Google Form, free)
+
+1. Go to forms.google.com, make a blank form with one "Short answer" question called Email. Settings > Responses: turn off "Collect email addresses" and "Limit to 1 response".
+2. Responses tab > Link to Sheets, so every sign-up lands in a Google Sheet you can view and download as CSV.
+3. Send Claude the form's share link. Claude fills in `SIGNUP` at the top of the script in `index.html`.
+
+Until `SIGNUP` is filled in, the form tells visitors to join the Discord instead.
+
+## Changing the wording
+
+All the text is plain HTML in `index.html`. On GitHub open the file, tap the pencil, search for the sentence, change it, Commit changes.

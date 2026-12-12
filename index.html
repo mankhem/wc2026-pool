@@ -156,6 +156,11 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .tier li.no{color:var(--muted)}.tier li.no::before{content:"–";color:var(--muted)}
 .chans{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 .chans span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--soft);background:var(--surface)}
+/* email signup */
+.sub{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.sub input{flex:1 1 200px;min-height:44px;border-radius:9px;border:1px solid rgba(0,0,0,.3);padding:0 14px;font:16px 'Outfit',sans-serif;background:#fff;color:#000}
+.sub.dark input{background:#0A0F18;border-color:var(--line);color:var(--ink)}
+.fp .side{min-width:min(100%,340px)}
 /* how / join */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -186,7 +191,7 @@ footer b{color:var(--soft)}
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
   <div><span class="tag" id="fp-tag">Sunday free pick</span><div class="pk" id="fp-pk" style="margin-top:10px"></div></div>
-  <div class="side"><a class="btn" href="https://discord.gg/ysWMvqCke">Get every pick in Discord</a><div class="soon">Free picks by email: coming soon</div></div>
+  <div class="side"><a class="btn" href="https://discord.gg/ysWMvqCke">Get every pick in Discord</a><form class="sub" data-signup><input type="email" name="email" required placeholder="Email for free picks" aria-label="Email for free picks" autocomplete="email"><button class="btn" type="submit">Send me free picks</button></form><div class="soon" data-signup-msg></div></div>
 </div></div>
 
 <header class="hero" id="top"><div class="wrap">
@@ -229,7 +234,7 @@ footer b{color:var(--soft)}
 </div></section>
 
 <section id="odds"><div class="wrap">
-  <div class="sec-h"><div><h2>Best odds on the board</h2><p>The best moneyline price available for each upcoming game, and the book offering it. Line shopping alone adds up over a season.</p></div>
+  <div class="sec-h"><div><h2>Best odds on the board</h2><p>The best moneyline price available for each upcoming game, across the books we track. Line shopping alone adds up over a season.</p></div>
     <div class="seg" id="fmt"><button aria-pressed="true" data-o="us">American</button><button aria-pressed="false" data-o="dec">Decimal</button></div></div>
   <div class="tabs" role="tablist" id="tabs-o"></div>
   <div class="games" id="oddsList" style="margin-top:14px"></div>
@@ -277,12 +282,15 @@ footer b{color:var(--soft)}
       <li>A community of bettors who shop lines and track results</li>
     </ul>
     <a class="btn gold" id="join-btn" href="https://discord.gg/ysWMvqCke">Join the Discord</a>
+    <h3 style="font-size:24px;margin-top:28px">Not ready to join? Get the free pick by email</h3>
+    <form class="sub dark" data-signup><input type="email" name="email" required placeholder="you@email.com" aria-label="Your email" autocomplete="email"><button class="btn gold" type="submit">Subscribe</button></form>
+    <div class="note" data-signup-msg>One email a week with the Sunday free pick. Unsubscribe any time.</div>
   </div>
   <div>
     <details><summary>When do picks come out?</summary><p>Usually twice a day, late morning and afternoon, so you have time to place them before lines move.</p></details>
     <details><summary>What does "units" mean?</summary><p>A unit is your standard bet size, for example 1% of your bankroll. Picks are 1 to 2 units depending on the edge.</p></details>
     <details><summary>Are results guaranteed?</summary><p>No. Sports betting always carries risk and losing streaks happen. We publish every graded pick so you can judge for yourself.</p></details>
-    <details><summary>Which sportsbooks do you use?</summary><p>The big US books such as DraftKings, FanDuel, BetMGM and Caesars, plus a few offshore books. Each pick names the book with the price.</p></details>
+    <details><summary>Which sportsbooks do you use?</summary><p>The major US books plus a few offshore books. Members see which book has the price on every pick.</p></details>
   </div>
 </div></section>
 
@@ -294,6 +302,8 @@ footer b{color:var(--soft)}
 
 <script>
 {
+/* ===== Email sign-up: paste your Google Form link details here (see README) ===== */
+const SIGNUP={form:'',field:''};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let fmt='us',sports=[],sportS='',sportO='',filt='all';
@@ -329,7 +339,7 @@ function games(){const s=sports.find(x=>x.key===sportS);tabs($('#tabs-s'),sportS
 
 function odds(){const s=sports.find(x=>x.key===sportO);tabs($('#tabs-o'),sportO,k=>{sportO=k;odds()});
   const gs=s?s.games.filter(g=>g.status!=='final'&&g.ml&&(g.ml.home||g.ml.away)).sort((a,b)=>a.start.localeCompare(b.start)):[];
-  const o=x=>`<span class="odd">${x?esc(price(x.price)):'–'}<small>${x?esc(x.book):''}</small></span>`;
+  const o=x=>`<span class="odd">${x?esc(price(x.price)):'–'}<small>${x?'Best price':''}</small></span>`;
   $('#oddsList').innerHTML=gs.length?gs.map(g=>`<div class="g"><div class="g-top">${status(g)}<span>Best moneyline</span></div>
     <div class="row"><span class="n">${esc(g.away)}</span><span></span>${o(g.ml.away)}</div>
     ${g.ml.draw?`<div class="row"><span class="n">Draw</span><span></span>${o(g.ml.draw)}</div>`:''}
@@ -355,6 +365,16 @@ function record(r){const s=r&&r.summary;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
 let REC=null,FP=null,NEWS=null;
+document.querySelectorAll('[data-signup]').forEach(f=>{
+  const msg=f.nextElementSibling;
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    const email=f.email.value.trim();if(!email)return;
+    if(!SIGNUP.form||!SIGNUP.field){msg.textContent='Email sign-up opens soon. Join the Discord to get the free pick today.';return}
+    f.querySelector('button').disabled=true;
+    try{await fetch(SIGNUP.form,{method:'POST',mode:'no-cors',body:new URLSearchParams({[SIGNUP.field]:email})});
+      f.reset();msg.textContent="You're in. The next free pick comes to your inbox."}
+    catch(err){msg.textContent='That did not go through. Please try again.'}
+    f.querySelector('button').disabled=false})});
 function art(f){
   const [h,a]=String(f.game||'').split(/\s+(?:vs?\.?|v|@)\s+/i);
   const c=f.colors&&f.colors.length===2?f.colors:['#1F6FEB','#C0392B'];
@@ -388,8 +408,8 @@ function news(){const n=(NEWS&&NEWS.posts)||[];
   const all=sports.flatMap(s=>s.games.filter(g=>g.status==='upcoming'&&g.ml&&g.ml.home&&g.ml.away&&!g.ml.draw).map(g=>({...g,sp:s.title,gap:Math.abs(prob(g.ml.home)-prob(g.ml.away))})));
   const top=all.sort((a,b)=>a.gap-b.gap).slice(0,3);
   $('#mw').innerHTML=top.length?top.map(g=>`<div class="g"><div class="g-top">${esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
-    <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>${esc(g.ml.away.book)}</small></span></div>
-    <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>${esc(g.ml.home.book)}</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
+    <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>Best price</small></span></div>
+    <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>Best price</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
 function renderAll(){freePick();mini();games();odds();news();record(REC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}

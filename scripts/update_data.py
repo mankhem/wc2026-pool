@@ -40,7 +40,7 @@ def best_prices(event):
             for o in m["outcomes"]:
                 cur = best.get(o["name"])
                 if cur is None or o["price"] > cur["price"]:
-                    best[o["name"]] = {"price": o["price"], "book": b["title"]}
+                    best[o["name"]] = {"price": o["price"]}  # book names are not shown on the site
     return best
 
 
