@@ -621,7 +621,17 @@ function details(id){const g=allGames().find(x=>x.id===id);if(!g)return;
   $('#dlg').querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const t=b.dataset.team;FAV.t=FAV.t.includes(t)?FAV.t.filter(x=>x!==t):[...FAV.t,t];saveFav();b.setAttribute('aria-pressed',FAV.t.includes(t));games()})}
 const closeDlg=()=>{$('#ov').hidden=true};
 
-function odds(){const s=sports.find(x=>x.key===sportO);tabs($('#tabs-o'),sportO,k=>{sportO=k;odds()});
+function odds(){const hasO=s=>s.games.some(g=>g.status!=='final'&&g.ml&&(g.ml.home||g.ml.away));
+  const golf=(US&&US.golf)||[];
+  const list=[...sports.filter(hasO).map(s=>({key:s.key,title:s.title})),...golf.map(t=>({key:'golf:'+t.key,title:'Golf · '+t.title}))]
+    .sort((a,b)=>a.title.localeCompare(b.title));
+  if(list.length&&!list.find(x=>x.key===sportO))sportO=list[0].key;
+  $('#tabs-o').innerHTML=list.map(s=>`<button class="tab" role="tab" aria-selected="${s.key===sportO}" data-k="${esc(s.key)}">${esc(s.title)}</button>`).join('');
+  $('#tabs-o').onclick=e=>{const b=e.target.closest('.tab');if(b){sportO=b.dataset.k;odds()}};
+  const gt=golf.find(t=>'golf:'+t.key===sportO);
+  if(gt){$('#oddsList').innerHTML=`<div class="g"><div class="g-top"><span>${esc(gt.title)}</span><span>Tournament favorites · best price to win</span></div>
+    ${gt.field.map((p,i)=>`<div class="row"><span class="n">${i+1}. ${esc(p.name)}</span><span></span><span class="odd">${esc(price(p.price))}<small>Best price</small></span></div>`).join('')}</div>`;return}
+  const s=sports.find(x=>x.key===sportO);
   const gs=s?s.games.filter(g=>g.status!=='final'&&g.ml&&(g.ml.home||g.ml.away)).sort((a,b)=>a.start.localeCompare(b.start)):[];
   const o=x=>`<span class="odd">${x?esc(price(x.price)):'–'}<small>${x?'Best price':''}</small></span>`;
   $('#oddsList').innerHTML=gs.length?gs.map(g=>`<div class="g"><div class="g-top">${status(g)}<span>Best moneyline</span></div>
@@ -748,7 +758,7 @@ function mergeLive(){mergeUS();mergeClock();if(!LIVE||!LIVE.matches)return;
 async function refreshLive(){const [l,u,c]=await Promise.all([load('api/scores'),load('api/live'),load('api/clock')]);let ch=false;
   if(c&&c.games&&c.games.length){CLK=c;ch=true}
   if(l&&l.matches&&l.matches.length){LIVE=l;ch=true}
-  if(u&&(Object.keys(u.scores||{}).length||Object.keys(u.odds||{}).length)){US=u;ch=true}
+  if(u&&(Object.keys(u.scores||{}).length||Object.keys(u.odds||{}).length||(u.golf||[]).length)){US=u;ch=true}
   if(ch){mergeLive();renderAll();stamp()}}
 let SP=null;
 function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated,CLK&&CLK.updated].filter(Boolean).sort().pop();
@@ -762,7 +772,7 @@ async function refresh(){const [sp,rec,fp,nw,cms,an]=await Promise.all([load('da
   sports=(sp&&sp.sports||[]).filter(s=>s.games.length);REC=rec;
   if(sportS!=='all'&&sportS!=='fav'&&!sports.find(s=>s.key===sportS))sportS=FAV.l.length||FAV.t.length?'fav':'all';
   if(!refresh.done){refresh.done=1;filt=sports.some(x=>x.games.some(isLive))?'live':ymd(new Date())}
-  if(!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;
+  if(!String(sportO).startsWith('golf:')&&!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;
   SP=sp;mergeLive();stamp();
   renderAll()}
 refresh().then(refreshLive);setInterval(refresh,5*60*1000);setInterval(refreshLive,60*1000);

@@ -7,7 +7,8 @@
 //  - Odds: 1 credit per sport, at most every 3 hours, only for sports with games in the next 2 days.
 //    Up to 24 sports -> at most ~5,800 credits a month.
 //  - Cricket/rugby/AFL live scores while in play -> ~1,500 credits a month.
-//  Worst case total about 14,500 a month.
+//  - Golf tournament winners: ~240 a month.
+//  Worst case total about 14,700 a month.
 const BASE = "https://api.the-odds-api.com/v4";
 const SCORE_SPORTS = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb", "americanfootball_ncaaf", "basketball_ncaab"];
 // Also try live scores for these sport groups (The Odds API covers scores for some of them; unsupported ones are skipped for a day).
@@ -17,6 +18,9 @@ const ODDS_FIRST = ["soccer_italy_serie_a", "soccer_epl", "soccer_uefa_champs_le
 // Odds for every in-season sport in these groups too, up to MAX_ODDS sports in total (1 credit each per 3 hours).
 const ODDS_GROUPS = ["Mixed Martial Arts", "Boxing", "Tennis", "Cricket", "Rugby League", "Rugby Union", "Aussie Rules", "Soccer", "Basketball", "Ice Hockey"];
 const MAX_ODDS = 24;
+// Golf: The Odds API only has tournament-winner prices (majors). Free /sports list cached 12 h,
+// winner odds cached 12 h: about 4 tournaments x 2 a day = ~240 credits a month.
+const GOLF_TTL = 12 * 3600e3;
 const SCORE_TTL = 10 * 60e3, ODDS_TTL = 3 * 3600e3;
 
 async function cached(env, key, ttl, load) {
@@ -53,7 +57,7 @@ export async function onRequestGet({ env, request }) {
   const byGroup = gs => sched.sports.filter(s => gs.includes(s.group)).map(s => s.key);
   const scoreSports = [...new Set([...SCORE_SPORTS, ...byGroup(SCORE_GROUPS)])];
   const oddsSports = [...new Set([...ODDS_FIRST, ...byGroup(ODDS_GROUPS)])].filter(soon).slice(0, MAX_ODDS);
-  const scores = {}, odds = {};
+  const scores = {}, odds = {}, golf = [];
   await Promise.all([
     ...scoreSports.filter(inPlay).map(async k => {
       if (await env.CONTENT.get("noscore:" + k)) return;
@@ -79,6 +83,20 @@ export async function onRequestGet({ env, request }) {
       });
       if (d) Object.assign(odds, d);
     }),
+    (async () => {
+      const list = await cached(env, "golfsports", GOLF_TTL, async () =>
+        (await api(env, "/sports", {})).filter(s => s.active && s.group === "Golf").map(s => ({ key: s.key, title: s.title })));
+      for (const t of (list || []).slice(0, 6)) {
+        const d = await cached(env, "golf:" + t.key, GOLF_TTL, async () => {
+          const best = {};
+          for (const e of await api(env, `/sports/${t.key}/odds`, { regions: "us", markets: "outrights", oddsFormat: "decimal" }))
+            for (const b of e.bookmakers || []) for (const m of b.markets || []) for (const o of m.outcomes || [])
+              if (!best[o.name] || o.price > best[o.name]) best[o.name] = o.price;
+          return Object.entries(best).sort((a, b) => a[1] - b[1]).slice(0, 25).map(([name, price]) => ({ name, price }));
+        });
+        if (d && d.length) golf.push({ key: t.key, title: t.title.replace(/\s*-?\s*Winner$/i, ""), field: d });
+      }
+    })(),
   ]);
-  return new Response(JSON.stringify({ updated: new Date().toISOString(), scores, odds }), { headers });
+  return new Response(JSON.stringify({ updated: new Date().toISOString(), scores, odds, golf }), { headers });
 }
