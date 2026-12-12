@@ -1,6 +1,6 @@
 // Public: what the site shows. Anything saved in Admin wins over the files in data/.
 import { json } from "../_auth.js";
-export const KEYS = ["free-pick", "news", "settings"];
+export const KEYS = ["free-pick", "news", "settings", "parlay"];
 
 export async function onRequestGet({ env }) {
   const out = {};

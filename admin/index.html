@@ -66,6 +66,24 @@ input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
     <div class="row"><button class="btn" type="submit">Save free pick</button><span class="msg"></span></div>
   </form>
 
+  <form class="card" id="pl">
+    <h2>Swami Ji parlay</h2>
+    <div class="grid">
+      <div><label for="pl-title">Title</label><input id="pl-title" name="title" placeholder="Sunday soccer parlay"></div>
+      <div><label for="pl-date">Date</label><input id="pl-date" name="date" type="date"></div>
+      <div><label for="pl-result">Result</label><select id="pl-result" name="result"><option value="">Not played yet</option><option value="win">Win</option><option value="loss">Loss</option><option value="push">Push</option></select></div>
+    </div>
+    <div class="grid"><div><label>Leg 1 game</label><input name="g1" placeholder="Inter vs Torino"></div><div><label>Pick</label><input name="p1" placeholder="Inter to win"></div><div><label>Odds</label><input name="o1" placeholder="-150"></div></div>
+    <div class="grid"><div><label>Leg 2 game</label><input name="g2" placeholder="Inter vs Torino"></div><div><label>Pick</label><input name="p2" placeholder="Inter to win"></div><div><label>Odds</label><input name="o2" placeholder="-150"></div></div>
+    <div class="grid"><div><label>Leg 3 game</label><input name="g3" placeholder="Inter vs Torino"></div><div><label>Pick</label><input name="p3" placeholder="Inter to win"></div><div><label>Odds</label><input name="o3" placeholder="-150"></div></div>
+    <div class="grid"><div><label>Leg 4 game</label><input name="g4" placeholder="Inter vs Torino"></div><div><label>Pick</label><input name="p4" placeholder="Inter to win"></div><div><label>Odds</label><input name="o4" placeholder="-150"></div></div>
+    <div class="grid"><div><label>Leg 5 game</label><input name="g5" placeholder="Inter vs Torino"></div><div><label>Pick</label><input name="p5" placeholder="Inter to win"></div><div><label>Odds</label><input name="o5" placeholder="-150"></div></div>
+    <div class="grid"><div><label>Leg 6 game</label><input name="g6" placeholder="Inter vs Torino"></div><div><label>Pick</label><input name="p6" placeholder="Inter to win"></div><div><label>Odds</label><input name="o6" placeholder="-150"></div></div>
+    <label for="pl-note">Short note (optional)</label><input id="pl-note" name="note" placeholder="Big favorites at home, all kick off Sunday afternoon">
+    <p class="hint">Fill 2 to 6 legs. Odds in American format like -150 or +120; the site works out the combined odds. Clear all legs to go back to the automatic parlay.</p>
+    <div class="row"><button class="btn" type="submit">Save parlay</button><span class="msg"></span></div>
+  </form>
+
   <div class="card">
     <h2>Previews and news</h2>
     <div id="posts"></div>
@@ -100,6 +118,8 @@ async function boot(){
   for(const k of ['label','league','game','pick','odds','short','date','time','result'])f[k].value=fp[k]||'';
   f.c0.value=(fp.colors&&fp.colors[0])||'#7EC8E3';f.c1.value=(fp.colors&&fp.colors[1])||'#8E1F2F';
   posts=((c.data.news||newsFile||{}).posts||[]).map(p=>({...p}));drawPosts();
+  const pl=c.data.parlay||{};const P=$('#pl');P.title.value=pl.title||'';P.date.value=pl.date||'';P.note.value=pl.note||'';P.result.value=pl.result||'';
+  (pl.legs||[]).slice(0,6).forEach((l,i)=>{P['g'+(i+1)].value=l.game||'';P['p'+(i+1)].value=l.pick||'';P['o'+(i+1)].value=l.odds||''});
   const st=c.data.settings||{};const s=$('#st');
   s.discord.value=st.discord||'https://discord.gg/ysWMvqCke';s.signupForm.value=st.signupForm||'';s.signupField.value=st.signupField||'';
 }
@@ -135,6 +155,10 @@ async function save(key,value,msg){say(msg,'Saving…');const r=await api('/api/
 
 $('#fp').onsubmit=e=>{e.preventDefault();const f=e.target;
   save('free-pick',{label:f.label.value,league:f.league.value,game:f.game.value,pick:f.pick.value,odds:f.odds.value,short:f.short.value,date:f.date.value,time:f.time.value,result:f.result.value,colors:[f.c0.value,f.c1.value]},f.querySelector('.msg'))};
+$('#pl').onsubmit=e=>{e.preventDefault();const P=e.target;const legs=[];
+  for(let i=1;i<=6;i++){const g=P['g'+i].value.trim(),p=P['p'+i].value.trim(),o=P['o'+i].value.trim();if(p||o)legs.push({game:g,pick:p,odds:o})}
+  if(legs.find(l=>!l.pick||!/^[+-]?\d{3,5}$/.test(l.odds))){say(P.querySelector('.msg'),'Each leg needs a pick and odds like -150 or +120.','err');return}
+  save('parlay',{title:P.title.value,date:P.date.value,note:P.note.value,result:P.result.value,legs},P.querySelector('.msg'))};
 $('#add').onclick=()=>{const t=new Date();posts.unshift({tag:'Preview',sport:'',date:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,title:'',body:'',featured:false});drawPosts()};
 $('#savenews').onclick=()=>save('news',{posts},$('#nmsg'));
 $('#st').onsubmit=e=>{e.preventDefault();const s=e.target;save('settings',{discord:s.discord.value.trim(),signupForm:s.signupForm.value.trim(),signupField:s.signupField.value.trim()},s.querySelector('.msg'))};

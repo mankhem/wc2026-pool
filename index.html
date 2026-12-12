@@ -147,6 +147,10 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .post p{margin:0;color:var(--soft);font-size:15px}
 .post.wide{grid-column:1/-1;border-color:rgba(240,180,41,.45)}.post.wide h3{font-size:24px}.post.wide p{font-size:16px;max-width:70ch}.post.wide p:first-of-type{color:var(--gold);font-weight:600}
 .fv{cursor:pointer;border-color:rgba(240,180,41,.45)}.fv:hover{background:#151E2A}.fv .s{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--live)}.fv .g-top .l{color:var(--live);font-weight:700}
+.pl{margin-top:14px;background:linear-gradient(135deg,#1A1405,#111821);border:1px solid var(--gold);border-radius:14px;padding:18px}
+.pl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.pl-h h3{margin:0;font-size:26px}.pl-h b{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold)}
+.pl-l{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.pl-l i{font-style:normal;color:var(--muted)}.pl-l small{display:block;color:var(--muted)}
+.pl .tagr{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;font-family:'Outfit',sans-serif}.pl .win{background:#12391F;color:#5BE38A}.pl .loss{background:#3A1515;color:#FF7A7A}.pl .push{background:#262B33;color:#C9CED6}
 .mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
 /* tiers */
 .tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -348,6 +352,7 @@ footer b{color:var(--soft)}
 <section id="favs" style="padding:36px 0 0" hidden><div class="wrap">
   <div class="sec-h"><div><h2>Swami Ji favorites</h2><p>The biggest games on the board right now, picked automatically: top leagues and big names first.</p></div></div>
   <div class="mw" id="favlist"></div>
+  <div id="parlay"></div>
 </div></section>
 
 <section id="hubsec" style="padding:36px 0"><div class="wrap">
@@ -668,7 +673,7 @@ function record(r){const s=r&&r.summary;
   </tbody></table></div></div>`;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
-let LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
+let PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
 const AN_TABS=[['all','All'],['Injury','Injuries'],['Contract','Contracts'],['Transfer','Transfers'],['Trade','Trades'],['Retirement','Retirements'],['Coach','Coaches']];
 function athleteNews(){const items=(AN&&AN.items)||[];
   const tabs=AN_TABS.filter(([k])=>k==='all'||items.some(i=>i.tag===k));
@@ -725,12 +730,25 @@ function news(){const n=(NEWS&&NEWS.posts)||[];
 function favs(){const now=Date.now();
   const c=allGames().filter(g=>(isLive(g)||(g.status==='upcoming'&&new Date(g.start)-now<48*36e5))&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))
     .sort((a,b)=>hot(b)-hot(a)||(isLive(b)-isLive(a))||a.start.localeCompare(b.start)).slice(0,4);
-  $('#favs').hidden=!c.length;
+  const hasP=parlay(allGames().filter(g=>g.status==='upcoming'&&new Date(g.start)-now<48*36e5&&(nBig(g)||RANK.slice(0,4).includes(g.lk))).sort((a,b)=>hot(b)-hot(a)||a.start.localeCompare(b.start)));
+  $('#favs').hidden=!c.length&&!hasP;
   $('#favlist').innerHTML=c.map(g=>{const sc=g.hs!=null&&g.as!=null;const o=x=>x?`<span class="odd">${esc(price(x.price))}<small>Best price</small></span>`:'';
     return `<div class="g fv" data-id="${esc(g.id)}" role="button" tabindex="0"><div class="g-top">${isLive(g)?`<span class="l">${esc(stat(g))}</span>`:esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
     <div class="row"><span class="n">${esc(g.home)}</span><span class="s">${sc?esc(g.hs):''}</span>${g.ml?o(g.ml.home):''}</div>
     ${g.ml&&g.ml.draw?`<div class="row"><span class="n">Draw</span><span></span>${o(g.ml.draw)}</div>`:''}
     <div class="row"><span class="n">${esc(g.away)}</span><span class="s">${sc?esc(g.as):''}</span>${g.ml?o(g.ml.away):''}</div></div>`}).join('')}
+// Parlay: the one saved in Admin wins; otherwise an automatic one from the favorites (market favorite in each game).
+const am2dec=a=>{a=+a;return a>0?1+a/100:1+100/Math.abs(a)};
+function parlay(cands){const P=PARLAY&&PARLAY.legs&&PARLAY.legs.length>=2?PARLAY:null,auto=!P;let legs;
+  if(P)legs=P.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)}));
+  else legs=cands.filter(g=>g.ml&&g.ml.home&&g.ml.away).slice(0,3).map(g=>{const h=g.ml.home.price<=g.ml.away.price;
+    return {game:`${g.home} vs ${g.away}`,pick:`${h?g.home:g.away} to win`,dec:(h?g.ml.home:g.ml.away).price,start:g.start}});
+  if(legs.length<2){$('#parlay').innerHTML='';return false}
+  const tot=legs.reduce((m,l)=>m*l.dec,1);
+  $('#parlay').innerHTML=`<div class="pl"><div class="pl-h"><h3>${esc(auto?'Auto parlay':(P.title||'Swami Ji parlay'))}${!auto&&P.result?`<span class="tagr ${esc(P.result)}">${esc(P.result.toUpperCase())}</span>`:''}</h3><b>${esc(price(tot))}</b></div>
+    ${legs.map((l,i)=>`<div class="pl-l"><i>${i+1}</i><div><b>${esc(l.pick)}</b><small>${esc(l.game)}${l.start?' · '+esc(tm(l.start)):''}</small></div><span class="odd">${esc(price(l.dec))}</span></div>`).join('')}
+    <p class="note" style="margin:10px 0 0">${auto?'Built automatically from the market favorite in the biggest games on the board. Not a Swami Ji pick.':esc(P.note||'')} $10 pays about $${(10*tot).toFixed(2)} if every leg wins.${auto?` <a href="${esc(document.querySelector('#join-btn').href)}">Get our real parlays in Discord</a>`:''}</p></div>`;
+  return true}
 function renderAll(){freePick();favs();strip();mini();games();odds();news();athleteNews();record(REC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
@@ -784,7 +802,7 @@ function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.update
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 async function refresh(){const [sp,rec,fp,nw,cms,an]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json')]);
-  const c=cms||{};AN=an;FP=c['free-pick']||fp;NEWS=c.news||nw;
+  const c=cms||{};AN=an;PARLAY=c.parlay||null;FP=c['free-pick']||fp;NEWS=c.news||nw;
   const st=c.settings||{};
   if(st.discord)document.querySelectorAll('a[href^="https://discord.gg"]').forEach(a=>a.href=st.discord);
   if(st.signupForm&&st.signupField)SIGNUP={form:st.signupForm,field:st.signupField};PLAN=(sp&&sp.plan)||'';
