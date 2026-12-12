@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Admin · Swami Ji Sports Edge</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090F;--card:#111820;--line:#1C2535;--gold:#F0B429;--ink:#F0F4F8;--muted:#8391A3;--soft:#B4C0CF;--red:#EF4444;--green:#22C55E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Outfit',system-ui,sans-serif}
+h1,h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:1.5px;margin:0}
+h1{font-size:30px}h1 b{color:var(--gold);font-weight:400}h2{font-size:28px;margin-bottom:12px}
+.wrap{max-width:820px;margin:0 auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+label{display:block;font-size:14px;color:var(--soft);margin:12px 0 5px}
+input,select,textarea{width:100%;min-height:44px;font:16px 'Outfit',sans-serif;background:#0A0F18;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+textarea{min-height:180px;resize:vertical}
+input[type=color]{padding:3px;width:70px}
+input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.btn{min-height:44px;padding:0 20px;border-radius:9px;border:0;font:600 15px 'Outfit',sans-serif;cursor:pointer;background:var(--gold);color:#000}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid rgba(240,180,41,.45)}
+.btn.red{background:transparent;color:var(--red);border:1px solid rgba(239,68,68,.4)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.msg{font-size:14px;color:var(--muted)}.msg.ok{color:var(--green)}.msg.err{color:var(--red)}
+.post{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+#login{max-width:380px;margin:12vh auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<form id="login" class="card" hidden>
+  <h1>Swami Ji <b>Admin</b></h1>
+  <label for="u">Username</label><input id="u" autocomplete="username" required>
+  <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+  <div class="row"><button class="btn" type="submit">Log in</button><span class="msg" id="lmsg"></span></div>
+</form>
+
+<div id="app" hidden>
+  <header><h1>Swami Ji <b>Admin</b></h1>
+    <div class="row" style="margin:0"><span class="msg" id="who"></span><a class="btn ghost" href="/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">View site</a><button class="btn ghost" id="out">Log out</button></div></header>
+
+  <form class="card" id="fp">
+    <h2>Free pick banner</h2>
+    <div class="grid">
+      <div><label for="fp-label">Banner tag</label><input id="fp-label" name="label" placeholder="Sunday free pick"></div>
+      <div><label for="fp-league">Competition</label><input id="fp-league" name="league" placeholder="Derby della Capitale"></div>
+      <div><label for="fp-game">Game (Team A vs Team B)</label><input id="fp-game" name="game" placeholder="Lazio vs Roma"></div>
+      <div><label for="fp-pick">Pick</label><input id="fp-pick" name="pick" placeholder="Over 2.5 goals"></div>
+      <div><label for="fp-odds">Odds</label><input id="fp-odds" name="odds" placeholder="-170"></div>
+      <div><label for="fp-short">Text on the picture</label><input id="fp-short" name="short" placeholder="OVER 2.5 · -170" maxlength="24"></div>
+      <div><label for="fp-date">Date</label><input id="fp-date" name="date" type="date"></div>
+      <div><label for="fp-time">Kickoff (optional)</label><input id="fp-time" name="time" placeholder="2:00 PM CET"></div>
+      <div><label>Team colors</label><input type="color" name="c0" aria-label="Team A color"> <input type="color" name="c1" aria-label="Team B color"></div>
+      <div><label for="fp-result">Result</label><select id="fp-result" name="result"><option value="">Not played yet</option><option value="win">Win</option><option value="loss">Loss</option><option value="push">Push</option></select></div>
+    </div>
+    <p class="hint">Leave Pick empty to hide the banner.</p>
+    <div class="row"><button class="btn" type="submit">Save free pick</button><span class="msg"></span></div>
+  </form>
+
+  <div class="card">
+    <h2>Previews and news</h2>
+    <div id="posts"></div>
+    <div class="row"><button class="btn ghost" id="add">Add a post</button><button class="btn" id="savenews">Save posts</button><span class="msg" id="nmsg"></span></div>
+  </div>
+
+  <form class="card" id="st">
+    <h2>Links</h2>
+    <label for="st-discord">Discord invite link</label><input id="st-discord" name="discord" placeholder="https://discord.gg/...">
+    <label for="st-form">Email sign-up: Google Form link (ends in /formResponse)</label><input id="st-form" name="signupForm" placeholder="https://docs.google.com/forms/d/e/.../formResponse">
+    <label for="st-field">Email sign-up: field id</label><input id="st-field" name="signupField" placeholder="entry.123456789">
+    <p class="hint">Not sure about the Google Form bits? Send Claude the form's link and it will fill these in.</p>
+    <div class="row"><button class="btn" type="submit">Save links</button><span class="msg"></span></div>
+  </form>
+</div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const api=(path,body)=>fetch(path,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>({ok:r.ok,status:r.status,data:await r.json().catch(()=>({}))}));
+const say=(el,t,cls)=>{el.textContent=t;el.className='msg '+(cls||'')};
+let posts=[];
+
+async function boot(){
+  const me=await api('/api/me');
+  if(!me.ok){$('#login').hidden=false;$('#app').hidden=true;return}
+  $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='Logged in as '+me.data.user;
+  const [c,fpFile,newsFile]=await Promise.all([api('/api/content'),fetch('/data/free-pick.json').then(r=>r.json()).catch(()=>({})),fetch('/data/news.json').then(r=>r.json()).catch(()=>({posts:[]}))]);
+  const fp=c.data['free-pick']||fpFile||{};
+  const f=$('#fp');
+  for(const k of ['label','league','game','pick','odds','short','date','time','result'])f[k].value=fp[k]||'';
+  f.c0.value=(fp.colors&&fp.colors[0])||'#7EC8E3';f.c1.value=(fp.colors&&fp.colors[1])||'#8E1F2F';
+  posts=((c.data.news||newsFile||{}).posts||[]).map(p=>({...p}));drawPosts();
+  const st=c.data.settings||{};const s=$('#st');
+  s.discord.value=st.discord||'https://discord.gg/ysWMvqCke';s.signupForm.value=st.signupForm||'';s.signupField.value=st.signupField||'';
+}
+
+function drawPosts(){
+  const box=$('#posts');box.textContent='';
+  posts.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='post';
+    d.innerHTML=`<div class="grid">
+      <div><label>Tag</label><input data-k="tag" placeholder="Preview, Free pick, Injury update"></div>
+      <div><label>Sport</label><input data-k="sport" placeholder="Serie A"></div>
+      <div><label>Date</label><input data-k="date" type="date"></div>
+      <div><label><input type="checkbox" data-k="featured"> Big featured post</label></div></div>
+      <label>Title</label><input data-k="title">
+      <label>Text (leave an empty line between paragraphs)</label><textarea data-k="body"></textarea>
+      <div class="row"><button class="btn ghost" data-a="up" type="button">Move up</button><button class="btn red" data-a="del" type="button">Delete post</button></div>`;
+    d.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!p[k];else el.value=p[k]||'';
+      el.addEventListener('input',()=>{p[k]=el.type==='checkbox'?el.checked:el.value})});
+    d.querySelector('[data-a=del]').onclick=()=>{if(d.dataset.sure){posts.splice(i,1);drawPosts()}else{d.dataset.sure=1;d.querySelector('[data-a=del]').textContent='Tap again to delete'}};
+    d.querySelector('[data-a=up]').onclick=()=>{if(i>0){[posts[i-1],posts[i]]=[posts[i],posts[i-1]];drawPosts()}};
+    box.appendChild(d)});
+  if(!posts.length)box.innerHTML='<p class="msg">No posts yet.</p>';
+}
+
+$('#login').onsubmit=async e=>{e.preventDefault();say($('#lmsg'),'Checking…');
+  const r=await api('/api/login',{user:$('#u').value.trim(),pass:$('#p').value});
+  if(r.ok){$('#p').value='';boot()}else say($('#lmsg'),r.data.error||'Could not log in.','err')};
+$('#out').onclick=async()=>{await api('/api/logout',{});boot()};
+
+async function save(key,value,msg){say(msg,'Saving…');const r=await api('/api/save',{key,value});
+  if(r.status===401){say(msg,'Your login expired. Log in again.','err');setTimeout(boot,1500);return}
+  say(msg,r.ok?'Saved. The site shows it within a minute.':(r.data.error||'Could not save.'),r.ok?'ok':'err')}
+
+$('#fp').onsubmit=e=>{e.preventDefault();const f=e.target;
+  save('free-pick',{label:f.label.value,league:f.league.value,game:f.game.value,pick:f.pick.value,odds:f.odds.value,short:f.short.value,date:f.date.value,time:f.time.value,result:f.result.value,colors:[f.c0.value,f.c1.value]},f.querySelector('.msg'))};
+$('#add').onclick=()=>{const t=new Date();posts.unshift({tag:'Preview',sport:'',date:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,title:'',body:'',featured:false});drawPosts()};
+$('#savenews').onclick=()=>save('news',{posts},$('#nmsg'));
+$('#st').onsubmit=e=>{e.preventDefault();const s=e.target;save('settings',{discord:s.discord.value.trim(),signupForm:s.signupForm.value.trim(),signupField:s.signupField.value.trim()},s.querySelector('.msg'))};
+boot();
+}
+</script>
+</body>
+</html>

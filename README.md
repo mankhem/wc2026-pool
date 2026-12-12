@@ -43,3 +43,18 @@ Until `SIGNUP` is filled in, the form tells visitors to join the Discord instead
 ## Changing the wording
 
 All the text is plain HTML in `index.html`. On GitHub open the file, tap the pencil, search for the sentence, change it, Commit changes.
+
+## Cloudflare hosting with Admin login (free)
+
+The site runs on Cloudflare Pages. `/admin` has a username and password login where you edit the free pick, news posts and links. What you save there shows on the site within a minute, with no GitHub needed.
+
+1. Make a free account at dash.cloudflare.com.
+2. Storage & Databases > KV > Create. Name it `swamiji-content`.
+3. Workers & Pages > Create application > Pages > Import an existing Git repository > GitHub. Allow access to `wc2026-pool` only, then Begin setup.
+4. Production branch `main`. Framework preset None. Leave Build command and Build output directory empty. Save and Deploy.
+5. Your project > Settings > Variables and Secrets: add `ADMIN_USER`, `ADMIN_PASS` (a long password), `SESSION_SECRET` (any long random text, 30+ characters). Optional second login: `ADMIN2_USER`, `ADMIN2_PASS`. Mark the passwords as Secret.
+6. Your project > Settings > Bindings > Add > KV namespace. Variable name `CONTENT`, namespace `swamiji-content`.
+7. Deployments > latest > Retry deployment, so the settings take effect.
+8. Open `https://<your-project>.pages.dev/admin` and log in.
+
+The scores and schedule still come from the GitHub workflow, which saves `data/sports.json` and makes Cloudflare redeploy.
