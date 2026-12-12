@@ -718,14 +718,23 @@ document.querySelector('.bnav [data-live]').addEventListener('click',()=>{sportS
 const STOPW=new Set('fc cf ac as ss ssc sc afc cd rc ud rcd de la real club calcio the and hotspur united city albion hove wanderers 1907 1909 1913'.split(' '));
 const tw=n=>{const w=String(n).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z0-9]+/g)||[];const f=w.filter(x=>!STOPW.has(x)&&x.length>1);return new Set((f.length?f:w).map(x=>x.slice(0,4)))};
 const sameT=(a,b)=>{const B=tw(b);for(const x of tw(a))if(B.has(x))return true;return false};
-function mergeLive(){if(!LIVE||!LIVE.matches)return;
+let US=null;
+function mergeUS(){if(!US)return;const sc=US.scores||{},od=US.odds||{};
+  for(const s of sports)for(const g of s.games){const e=sc[g.id];
+    if(e&&(e.hs!=null||e.done)){g.status=e.done?'final':'live';g.hs=e.hs;g.as=e.as}
+    if(od[g.id]&&g.status!=='final')g.ml=od[g.id]}
+  if(Object.keys(od).length)PLAN='paid'}
+function mergeLive(){mergeUS();if(!LIVE||!LIVE.matches)return;
   for(const m of LIVE.matches){let s=sports.find(x=>x.key===m.key);if(!s)continue;
     let g=s.games.find(g=>sameT(g.home,m.home)&&sameT(g.away,m.away)&&Math.abs(new Date(g.start)-new Date(m.start))<3*36e5);
     if(!g){g={id:'fd-'+m.key+m.start+m.home,start:m.start,home:m.homeShort,away:m.awayShort,ml:null};s.games.push(g)}
     g.status=m.status;g.detail=m.detail||'';g.hs=m.hs==null?null:String(m.hs);g.as=m.as==null?null:String(m.as)}}
-async function refreshLive(){const l=await load('api/scores');if(l&&l.matches&&l.matches.length){LIVE=l;mergeLive();renderAll();stamp()}}
+async function refreshLive(){const [l,u]=await Promise.all([load('api/scores'),load('api/live')]);let ch=false;
+  if(l&&l.matches&&l.matches.length){LIVE=l;ch=true}
+  if(u&&(Object.keys(u.scores||{}).length||Object.keys(u.odds||{}).length)){US=u;ch=true}
+  if(ch){mergeLive();renderAll();stamp()}}
 let SP=null;
-function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated].filter(Boolean).sort().pop();
+function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated].filter(Boolean).sort().pop();
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 async function refresh(){const [sp,rec,fp,nw,cms,an]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json')]);
