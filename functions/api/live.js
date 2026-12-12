@@ -3,11 +3,11 @@
 //
 // Budget (paid plan, 20K/month shared with the picks bot):
 //  - Scores: 2 credits per sport, at most every 10 minutes, and only while that sport has a game in progress.
-//    About 10 sport-hours a day -> ~3,600 credits a month.
+//    About 20 sport-hours a day (college basketball included) -> ~7,200 credits a month.
 //  - Odds: 1 credit per sport, at most every 3 hours, only for sports with games in the next 2 days.
 //    8 sports -> ~1,900 credits a month.
 const BASE = "https://api.the-odds-api.com/v4";
-const SCORE_SPORTS = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb", "americanfootball_ncaaf"];
+const SCORE_SPORTS = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb", "americanfootball_ncaaf", "basketball_ncaab"];
 const ODDS_SPORTS = ["soccer_italy_serie_a", "soccer_epl", "soccer_uefa_champs_league", "soccer_spain_la_liga",
   "americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb"];
 const SCORE_TTL = 10 * 60e3, ODDS_TTL = 3 * 3600e3;
