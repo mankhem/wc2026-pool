@@ -200,7 +200,7 @@ footer b{color:var(--soft)}
 <header class="hero" id="top"><div class="wrap">
   <div>
     <h1>Bet smarter.<br><span>Every pick on the record.</span></h1>
-    <p class="lead">Live scores, schedules and the best moneyline on the board across NBA, NFL, NHL, Premier League and college hoops. Our members get value picks in Discord, found by comparing sportsbook prices with the sharpest line in the market.</p>
+    <p class="lead">Live scores, schedules and the best moneyline on the board for Serie A, the Premier League, Champions League and La Liga, plus the NBA, NFL, NHL and college hoops. Our members get value picks in Discord, found by comparing sportsbook prices with the sharpest line in the market.</p>
     <div class="cta"><a class="btn gold" href="#join">Join the Discord</a><a class="btn ghost" href="#record">See the track record</a></div>
     <div class="kpis" id="kpis"></div>
     <div class="note" id="kpi-note"></div>
@@ -244,7 +244,7 @@ footer b{color:var(--soft)}
     <div class="seg" id="fmt"><button aria-pressed="true" data-o="us">American</button><button aria-pressed="false" data-o="dec">Decimal</button></div></div>
   <div class="tabs" role="tablist" id="tabs-o"></div>
   <div class="games" id="oddsList" style="margin-top:14px"></div>
-  <p class="note">Odds move fast and may differ at your book. Data from The Odds API, refreshed every two hours.</p>
+  <p class="note">Odds move fast and may differ at your book. Data from The Odds API, refreshed every three hours.</p>
 </div></section>
 
 <section id="record"><div class="wrap">
@@ -357,7 +357,7 @@ function odds(){const s=sports.find(x=>x.key===sportO);tabs($('#tabs-o'),sportO,
 
 function record(r){const s=r&&r.summary;
   if(!s||!s.picks){$('#recBody').innerHTML='<div class="empty">The public record starts with our first graded pick. Every result, win or loss, will appear here automatically.</div>';
-    $('#kpis').innerHTML=[['Sports','5'],['Books compared','12+'],['Scans a day','2'],['Picks graded','All']].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');return}
+    $('#kpis').innerHTML=[['Leagues','8'],['Books compared','12+'],['Scans a day','2'],['Picks graded','All']].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');return}
   const sign=v=>(v>0?'+':'')+v;const pct=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%';
   const rec=`${s.wins}-${s.losses}${s.pushes?'-'+s.pushes:''}`;
   $('#kpis').innerHTML=[['Units',sign(s.units)],['Record',rec],['ROI',pct(s.roi)],['Avg CLV',s.clv==null?'–':pct(s.clv)]].map(([l,v])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');

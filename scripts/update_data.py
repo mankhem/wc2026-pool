@@ -13,13 +13,13 @@ from datetime import datetime, timezone
 BASE = "https://api.the-odds-api.com/v4"
 KEY = os.environ.get("ODDS_API_KEY", "").strip()
 SPORTS = [s.strip() for s in os.environ.get(
-    "SPORTS", "basketball_nba,americanfootball_nfl,icehockey_nhl,soccer_epl,basketball_ncaab").split(",") if s.strip()]
+    "SPORTS", "soccer_italy_serie_a,soccer_epl,soccer_uefa_champs_league,soccer_spain_la_liga,basketball_nba,americanfootball_nfl,icehockey_nhl,basketball_ncaab").split(",") if s.strip()]
 REGION = os.environ.get("REGION", "us")
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "sports.json")
 NAMES = {"basketball_nba": "NBA", "americanfootball_nfl": "NFL", "icehockey_nhl": "NHL",
          "soccer_epl": "Premier League", "basketball_ncaab": "College basketball",
          "americanfootball_ncaaf": "College football", "baseball_mlb": "MLB",
-         "soccer_uefa_champs_league": "Champions League", "mma_mixed_martial_arts": "UFC / MMA"}
+         "soccer_uefa_champs_league": "Champions League", "soccer_italy_serie_a": "Serie A", "soccer_spain_la_liga": "La Liga", "mma_mixed_martial_arts": "UFC / MMA"}
 
 
 def get(path, **params):

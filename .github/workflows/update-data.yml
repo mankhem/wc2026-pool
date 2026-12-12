@@ -1,7 +1,7 @@
 name: Update scores and odds
 on:
   schedule:
-    - cron: "15 */2 * * *"   # every 2 hours, about 5,400 Odds API credits a month for 5 sports
+    - cron: "15 */3 * * *"   # every 3 hours: 8 sports x 3 credits x 8 runs a day = about 5,800 Odds API credits a month
   workflow_dispatch: {}      # lets you run it by hand from the Actions tab
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
       - run: python scripts/update_data.py
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          SPORTS: basketball_nba,americanfootball_nfl,icehockey_nhl,soccer_epl,basketball_ncaab
+          SPORTS: soccer_italy_serie_a,soccer_epl,soccer_uefa_champs_league,soccer_spain_la_liga,basketball_nba,americanfootball_nfl,icehockey_nhl,basketball_ncaab
       - run: |
           git config user.name "sports-edge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

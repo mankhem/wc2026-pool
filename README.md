@@ -6,7 +6,7 @@ A one-page site with live scores, schedules, best moneyline odds and a public tr
 
 1. **Odds API key:** repo Settings > Secrets and variables > Actions > New repository secret. Name `ODDS_API_KEY`, value: your key.
 2. **Turn on the site:** Settings > Pages > Source: Deploy from a branch, branch `main`, folder `/ (root)`. Save.
-3. **First data refresh:** Actions tab > "Update scores and odds" > Run workflow. After that it runs by itself every 2 hours.
+3. **First data refresh:** Actions tab > "Update scores and odds" > Run workflow. After that it runs by itself every 3 hours.
 4. The Join buttons point to https://discord.gg/ysWMvqCke. Change it in `index.html` if the invite changes.
 
 ## Track record
@@ -19,7 +19,7 @@ Only picks that were posted and have been graded are exported, so live picks sta
 
 ## Odds API credits
 
-Each refresh costs 3 credits per sport (scores + moneyline odds). 5 sports every 2 hours is about 5,400 credits a month, on top of what the picks bot uses. Change the schedule in `.github/workflows/update-data.yml` or the sports list there.
+Each refresh costs 3 credits per sport (scores + moneyline odds). 8 leagues every 3 hours is about 5,800 credits a month, on top of what the picks bot uses. Change the schedule in `.github/workflows/update-data.yml` or the sports list there.
 
 ## Weekly free pick
 
