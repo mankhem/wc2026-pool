@@ -507,7 +507,7 @@ function record(r){const s=r&&r.summary;
   </tbody></table></div></div>`;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
-let REC=null,FP=null,NEWS=null,PLAN='';
+let LIVE=null,REC=null,FP=null,NEWS=null,PLAN='';
 document.querySelectorAll('[data-signup]').forEach(f=>{
   const msg=f.nextElementSibling;
   f.addEventListener('submit',async e=>{e.preventDefault();
@@ -572,6 +572,18 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeDlg()});
 document.querySelector('.bnav [data-live]').addEventListener('click',()=>{sportS='all';setFilt(allGames().some(isLive)?'live':'all')});
 
+const STOPW=new Set('fc cf ac as ss ssc sc afc cd rc ud rcd de la real club calcio the and hotspur united city albion hove wanderers 1907 1909 1913'.split(' '));
+const tw=n=>{const w=String(n).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z0-9]+/g)||[];const f=w.filter(x=>!STOPW.has(x)&&x.length>1);return new Set((f.length?f:w).map(x=>x.slice(0,4)))};
+const sameT=(a,b)=>{const B=tw(b);for(const x of tw(a))if(B.has(x))return true;return false};
+function mergeLive(){if(!LIVE||!LIVE.matches)return;
+  for(const m of LIVE.matches){let s=sports.find(x=>x.key===m.key);if(!s)continue;
+    let g=s.games.find(g=>sameT(g.home,m.home)&&sameT(g.away,m.away)&&Math.abs(new Date(g.start)-new Date(m.start))<3*36e5);
+    if(!g){g={id:'fd-'+m.key+m.start+m.home,start:m.start,home:m.homeShort,away:m.awayShort,ml:null};s.games.push(g)}
+    g.status=m.status;g.hs=m.hs==null?null:String(m.hs);g.as=m.as==null?null:String(m.as)}}
+async function refreshLive(){const l=await load('api/scores');if(l&&l.matches&&l.matches.length){LIVE=l;mergeLive();renderAll();stamp()}}
+let SP=null;
+function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated].filter(Boolean).sort().pop();
+  const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 async function refresh(){const [sp,rec,fp,nw,cms]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content')]);
   const c=cms||{};FP=c['free-pick']||fp;NEWS=c.news||nw;
@@ -581,10 +593,9 @@ async function refresh(){const [sp,rec,fp,nw,cms]=await Promise.all([load('data/
   sports=(sp&&sp.sports||[]).filter(s=>s.games.length);REC=rec;
   if(sportS!=='all'&&sportS!=='fav'&&!sports.find(s=>s.key===sportS))sportS=FAV.l.length||FAV.t.length?'fav':'all';
   if(!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;
-  const up=sp&&sp.updated?'Updated '+ago(sp.updated)+(sp.sample?' · sample data':''):'';
-  $('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and odds: '+up+'. Data from The Odds API.':'';
+  SP=sp;mergeLive();stamp();
   renderAll()}
-refresh();setInterval(refresh,5*60*1000);
+refresh().then(refreshLive);setInterval(refresh,5*60*1000);setInterval(refreshLive,60*1000);
 }
 </script>
 </body>
