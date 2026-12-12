@@ -227,7 +227,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .lh:first-child{border-top:0}.lh small{margin-left:auto;color:var(--muted);font-weight:400}
 .g1{display:grid;grid-template-columns:58px minmax(0,1fr) 64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font:inherit}
 .g1:hover{background:#151E2A}
-.g1 .t{font-size:13px;color:var(--muted);text-align:center}.g1 .t.l{color:var(--live);font-weight:700}
+.g1 .t{font-size:13px;color:var(--muted);text-align:center;line-height:1.15}.g1 .t.l{color:var(--live);font-weight:700}
 .g1 .h{text-align:right;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g1 .a{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g1 .sc{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1;background:#0A0F18;border-radius:7px;padding:5px 0}
@@ -257,6 +257,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .dlg .fol{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .dlg .fol button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--soft);padding:0 14px;cursor:pointer;font:14px 'Outfit',sans-serif}
 .dlg .fol button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.dlg .sl{display:grid;grid-template-columns:64px 1fr auto;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}.dlg .sl:first-of-type{margin-top:6px}.dlg .sl span{color:var(--muted)}.dlg .sl small{color:var(--soft)}
 .dlg .note2{background:var(--card);border:1px solid rgba(240,180,41,.4);border-radius:12px;padding:14px;margin-top:12px}
 /* bottom nav */
 .bnav{display:none}
@@ -549,7 +550,11 @@ function leagues(){
   $('#lsel').value=sportS}
 
 let SG='',PREV={},FIRSTRENDER=true;
-const stat=g=>g.status==='live'?(g.detail==='HT'?'HT':'LIVE'):g.status==='started'?'Started':g.status==='final'?'FT':hm(g.start);
+// Game clock: real clock from the league feed (NBA, NHL); for soccer an estimate from kickoff time.
+function socMin(g){if(!/^soccer/.test(g.lk||'')||g.detail==='HT')return '';const e=Math.floor((Date.now()-new Date(g.start))/6e4);if(e<0)return '';
+  if(e<=45)return Math.max(1,e)+"'";if(e<=62)return "45+'";const m=e-17;return m>90?"90+'":m+"'"}
+const clk=g=>g.detail==='HT'?'HT':g.clock||socMin(g)||'';
+const stat=g=>g.status==='live'?(clk(g)||'LIVE'):g.status==='started'?'Started':g.status==='final'?'FT':hm(g.start);
 function dayList(){const out=[];for(let i=-1;i<=5;i++){const d=new Date(Date.now()+i*864e5);
   out.push({k:ymd(d),top:i===-1?'Yesterday':i===0?'Today':i===1?'Tomorrow':d.toLocaleDateString([], {weekday:'short',...zo()}),sub:d.toLocaleDateString([], {month:'short',day:'numeric',...zo()})})}return out}
 function games(){leagues();
@@ -601,13 +606,18 @@ function details(id){const g=allGames().find(x=>x.id===id);if(!g)return;
   const fb=(t)=>`<button data-team="${esc(t)}" aria-pressed="${FAV.t.includes(t)}">★ Follow ${esc(t)}</button>`;
   $('#dlg').innerHTML=`<div class="lgn" style="color:var(--muted)">${esc(g.sp)}</div><h3 id="dlg-h">${esc(g.away)} vs ${esc(g.home)}</h3>
     <div class="vs"><b>${esc(g.away)}</b><span class="sc">${g.status==='upcoming'||(g.status==='started'&&g.hs==null)?'vs':`${esc(g.as??'')}–${esc(g.hs??'')}`}</span><b>${esc(g.home)}</b></div>
-    <div class="facts"><div>${g.status==='live'?'<b style="color:var(--live)">Live now</b>':g.status==='started'?'<b style="color:var(--live)">In progress</b> (started '+esc(tm(g.start))+'). Live score not available for this league yet.':g.status==='final'?'Final score':'Kickoff: <b>'+esc(tm(g.start))+'</b>'}</div>
+    <div class="facts"><div>${g.status==='live'?'<b style="color:var(--live)">Live now'+(clk(g)?' · '+esc(clk(g)):'')+'</b>'+(socMin(g)&&!g.clock?' <small>(minute estimated from kickoff)</small>':''):g.status==='started'?'<b style="color:var(--live)">In progress</b> (started '+esc(tm(g.start))+'). Live score not available for this league yet.':g.status==='final'?'Final score':'Kickoff: <b>'+esc(tm(g.start))+'</b>'}</div>
     ${g.ml&&(g.ml.home||g.ml.away)?`<div>Best moneyline: ${esc(g.away)} <b>${esc(price(g.ml.away?.price))}</b>${g.ml.draw?` · Draw <b>${esc(price(g.ml.draw.price))}</b>`:''} · ${esc(g.home)} <b>${esc(price(g.ml.home?.price))}</b></div>`:''}</div>
+    ${g.goals&&g.goals.length?`<div class="note2" style="border-color:var(--line)"><b>Goals</b>${g.goals.map(x=>`<div class="sl"><span>${esc(x.min)}</span><b>${esc(x.name)}</b><small>${esc(x.team||'')} ${esc(x.sc||'')}</small></div>`).join('')}</div>`:''}
+    ${g.leaders&&g.leaders.length?`<div class="note2" style="border-color:var(--line)"><b>Top scorers this game</b>${g.leaders.map(x=>`<div class="sl"><span>${esc(x.team)}</span><b>${esc(x.name)}</b><small>${esc(x.line)}</small></div>`).join('')}</div>`:''}
+    <div id="tops"></div>
     <div class="fol">${fb(g.away)}${fb(g.home)}</div>
     ${fpHit?`<div class="note2"><b>Swami Ji free pick:</b> ${esc(FP.pick)} ${esc(FP.odds||'')}</div>`:''}
     ${rel.map(p=>`<div class="note2"><b>${esc(p.title)}</b><p style="margin:6px 0 0;color:var(--soft)">${esc(String(p.body||'').split(/\n\s*\n/)[0])}</p><a href="#picks" data-close>Read the full preview</a></div>`).join('')}
     <div class="note2" style="border-color:var(--line)">Want our pick on games like this? <a href="${esc(document.querySelector('#join-btn').href)}">Join the Discord</a></div>`;
   $('#ov').hidden=false;$('#dlg-x').focus();
+  if(/^soccer_(italy_serie_a|epl|spain_la_liga|uefa_champs_league)$/.test(g.lk))load('api/scorers?league='+g.lk).then(d=>{const t=$('#tops');if(!t||!d||!d.scorers||!d.scorers.length)return;
+    t.innerHTML=`<div class="note2" style="border-color:var(--line)"><b>Top scorers · ${esc(g.sp)}</b>${d.scorers.slice(0,8).map((x,i)=>`<div class="sl"><span>${i+1}</span><b>${esc(x.name)}</b><small>${esc(x.team)} · ${x.goals} goals</small></div>`).join('')}</div>`});
   $('#dlg').querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const t=b.dataset.team;FAV.t=FAV.t.includes(t)?FAV.t.filter(x=>x!==t):[...FAV.t,t];saveFav();b.setAttribute('aria-pressed',FAV.t.includes(t));games()})}
 const closeDlg=()=>{$('#ov').hidden=true};
 
@@ -724,17 +734,24 @@ function mergeUS(){if(!US)return;const sc=US.scores||{},od=US.odds||{};
     if(e&&(e.hs!=null||e.done)){g.status=e.done?'final':'live';g.hs=e.hs;g.as=e.as}
     if(od[g.id]&&g.status!=='final')g.ml=od[g.id]}
   if(Object.keys(od).length)PLAN='paid'}
-function mergeLive(){mergeUS();if(!LIVE||!LIVE.matches)return;
+let CLK=null;
+function mergeClock(){if(!CLK||!CLK.games)return;
+  for(const c of CLK.games){const s=sports.find(x=>x.key===c.key);if(!s)continue;
+    const g=s.games.find(g=>sameT(g.home,c.home)&&sameT(g.away,c.away)&&Math.abs(new Date(g.start)-new Date(c.start))<4*36e5);if(!g)continue;
+    g.status=c.done?'final':'live';g.hs=c.hs==null?null:String(c.hs);g.as=c.as==null?null:String(c.as);
+    g.clock=c.clock||'';g.goals=c.goals||null;g.leaders=c.leaders||null}}
+function mergeLive(){mergeUS();mergeClock();if(!LIVE||!LIVE.matches)return;
   for(const m of LIVE.matches){let s=sports.find(x=>x.key===m.key);if(!s)continue;
     let g=s.games.find(g=>sameT(g.home,m.home)&&sameT(g.away,m.away)&&Math.abs(new Date(g.start)-new Date(m.start))<3*36e5);
     if(!g){g={id:'fd-'+m.key+m.start+m.home,start:m.start,home:m.homeShort,away:m.awayShort,ml:null};s.games.push(g)}
     g.status=m.status;g.detail=m.detail||'';g.hs=m.hs==null?null:String(m.hs);g.as=m.as==null?null:String(m.as)}}
-async function refreshLive(){const [l,u]=await Promise.all([load('api/scores'),load('api/live')]);let ch=false;
+async function refreshLive(){const [l,u,c]=await Promise.all([load('api/scores'),load('api/live'),load('api/clock')]);let ch=false;
+  if(c&&c.games&&c.games.length){CLK=c;ch=true}
   if(l&&l.matches&&l.matches.length){LIVE=l;ch=true}
   if(u&&(Object.keys(u.scores||{}).length||Object.keys(u.odds||{}).length)){US=u;ch=true}
   if(ch){mergeLive();renderAll();stamp()}}
 let SP=null;
-function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated].filter(Boolean).sort().pop();
+function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated,CLK&&CLK.updated].filter(Boolean).sort().pop();
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 async function refresh(){const [sp,rec,fp,nw,cms,an]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json')]);
