@@ -30,7 +30,7 @@ FEEDS = [
     ("Sky Sports", "Soccer", "https://www.skysports.com/rss/12040"),
 ]
 # Betting promos, picks and TV listings from other sites are left out.
-SKIP = re.compile(r"\bpicks?\b|odds|parlay|best bets?|prediction|sportsbook|promo|bonus|polymarket|kalshi|where to watch|how to watch|live stream|\bDFS\b|fantasy", re.I)
+SKIP = re.compile(r"\bpicks?\b|odds|parlay|best bets?|prediction|sportsbook|promo|bonus|polymarket|kalshi|bet ?365|draft ?kings|fan ?duel|betmgm|caesars|bovada|pinnacle|betrivers|espn ?bet|hard ?rock bet|fanatics sportsbook|william hill|paddy power|betfair|betway|where to watch|how to watch|live stream|\bDFS\b|fantasy", re.I)
 TAGS = [
     ("Injury", r"injur|out for|ruled out|sidelined|surgery|torn|sprain|strain|concussion|hamstring|\bACL\b|day-to-day|questionable|doubtful|setback|fitness"),
     ("Transfer", r"transfer|joins|signs for|loan|bid for|move to|swap"),
