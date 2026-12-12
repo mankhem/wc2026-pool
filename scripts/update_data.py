@@ -1,7 +1,8 @@
 """Fetch scores, schedules and best moneyline odds from The Odds API and write data/sports.json.
 
 Runs in GitHub Actions (see .github/workflows/update-data.yml). Needs ODDS_API_KEY.
-Cost per run: 3 credits per sport (scores with daysFrom = 2, odds h2h for one region = 1).
+PLAN=free costs 0 credits (schedule only). PLAN=paid costs 3 credits per league per run
+(scores with daysFrom = 2, odds h2h for one region = 1).
 """
 import json
 import os
@@ -15,6 +16,9 @@ KEY = os.environ.get("ODDS_API_KEY", "").strip()
 SPORTS = [s.strip() for s in os.environ.get(
     "SPORTS", "soccer_italy_serie_a,soccer_epl,soccer_uefa_champs_league,soccer_spain_la_liga,basketball_nba,americanfootball_nfl,icehockey_nhl,basketball_ncaab").split(",") if s.strip()]
 REGION = os.environ.get("REGION", "us")
+# PLAN=free: schedule only, from the free /events endpoint (0 credits, safe on the 500-credit free plan).
+# PLAN=paid: adds live scores, finals and best odds (3 credits per league per run).
+PLAN = os.environ.get("PLAN", "free").strip().lower()
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "sports.json")
 NAMES = {"basketball_nba": "NBA", "americanfootball_nfl": "NFL", "icehockey_nhl": "NHL",
          "soccer_epl": "Premier League", "basketball_ncaab": "College basketball",
@@ -51,7 +55,17 @@ def score_of(ev, team):
     return None
 
 
+def schedule_only(key):
+    now = datetime.now(timezone.utc).isoformat()
+    games = [{"id": ev["id"], "start": ev["commence_time"], "home": ev["home_team"], "away": ev["away_team"],
+              "status": "upcoming", "hs": None, "as": None, "ml": None}
+             for ev in get(f"/sports/{key}/events", dateFormat="iso") if ev["commence_time"] > now]
+    return {"key": key, "title": NAMES.get(key, key), "games": sorted(games, key=lambda g: g["start"])}
+
+
 def sport_block(key):
+    if PLAN != "paid":
+        return schedule_only(key)
     games = {}
     for ev in get(f"/sports/{key}/scores", daysFrom=2, dateFormat="iso"):
         live = not ev["completed"] and bool(ev.get("scores"))
@@ -72,7 +86,7 @@ def sport_block(key):
 def main():
     if not KEY:
         sys.exit("ODDS_API_KEY is not set")
-    out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sports": []}
+    out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "plan": PLAN, "sports": []}
     for key in SPORTS:
         try:
             out["sports"].append(sport_block(key))

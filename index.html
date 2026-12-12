@@ -353,7 +353,7 @@ function odds(){const s=sports.find(x=>x.key===sportO);tabs($('#tabs-o'),sportO,
     <div class="row"><span class="n">${esc(g.away)}</span><span></span>${o(g.ml.away)}</div>
     ${g.ml.draw?`<div class="row"><span class="n">Draw</span><span></span>${o(g.ml.draw)}</div>`:''}
     <div class="row"><span class="n">${esc(g.home)}</span><span></span>${o(g.ml.home)}</div></div>`).join('')
-    :`<div class="empty">No odds posted for ${esc(s?.title||'this sport')} right now.</div>`}
+    :`<div class="empty">${PLAN==='free'?'Live odds are coming soon.':'No odds posted for '+esc(s?.title||'this sport')+' right now.'}</div>`}
 
 function record(r){const s=r&&r.summary;
   if(!s||!s.picks){$('#recBody').innerHTML='<div class="empty">The public record starts with our first graded pick. Every result, win or loss, will appear here automatically.</div>';
@@ -373,7 +373,7 @@ function record(r){const s=r&&r.summary;
   </tbody></table></div></div>`;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
-let REC=null,FP=null,NEWS=null;
+let REC=null,FP=null,NEWS=null,PLAN='';
 document.querySelectorAll('[data-signup]').forEach(f=>{
   const msg=f.nextElementSibling;
   f.addEventListener('submit',async e=>{e.preventDefault();
@@ -428,7 +428,7 @@ $('#tz').onchange=e=>{TZ=e.target.value;try{localStorage.setItem('tz',TZ)}catch(
 $('#filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filter button').forEach(x=>x.setAttribute('aria-pressed',x===b));games()};
 
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-async function refresh(){const [sp,rec,fp,nw]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json')]);FP=fp;NEWS=nw;
+async function refresh(){const [sp,rec,fp,nw]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json')]);FP=fp;NEWS=nw;PLAN=(sp&&sp.plan)||'';
   sports=(sp&&sp.sports||[]).filter(s=>s.games.length);REC=rec;
   if(!sports.find(s=>s.key===sportS))sportS=(sports.find(s=>s.games.some(g=>g.status==='live'))||sports[0]||{}).key;
   if(!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;

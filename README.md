@@ -19,6 +19,9 @@ Only picks that were posted and have been graded are exported, so live picks sta
 
 ## Odds API credits
 
+The free Odds API plan has 500 credits a month. With `PLAN: free` in the workflow the site shows schedules only and uses 0 credits, so it never eats into the picks bot. Live scores and odds need `PLAN: paid` and a paid plan ($30 a month for 20,000 credits covers the bot and the site together).
+
+
 Each refresh costs 3 credits per sport (scores + moneyline odds). 8 leagues every 3 hours is about 5,800 credits a month, on top of what the picks bot uses. Change the schedule in `.github/workflows/update-data.yml` or the sports list there.
 
 ## Weekly free pick
