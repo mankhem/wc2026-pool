@@ -20,3 +20,11 @@ Only picks that were posted and have been graded are exported, so live picks sta
 ## Odds API credits
 
 Each refresh costs 3 credits per sport (scores + moneyline odds). 5 sports every 2 hours is about 5,400 credits a month, on top of what the picks bot uses. Change the schedule in `.github/workflows/update-data.yml` or the sports list there.
+
+## Weekly free pick
+
+Edit `data/free-pick.json` on GitHub (open the file, tap the pencil, change the text, Commit changes). `game` is "Team A vs Team B", `short` is the text on the picture, `colors` are the two team colors. Set `result` to `win`, `loss` or `push` after the game to show the badge. Leave `pick` empty to hide the banner.
+
+## Previews and news
+
+Add posts to `data/news.json`, newest first: `{"tag":"Preview","sport":"NFL","date":"2026-12-13","title":"...","body":"..."}`. A tag with "Injury" in it shows in red.

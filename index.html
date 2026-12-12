@@ -115,6 +115,47 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .pos{color:var(--win)}.neg{color:var(--loss)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}.stack td:empty{display:none}}
 
+/* free pick banner */
+.fp{background:var(--gold);color:#000}
+.fp .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) auto;gap:22px;align-items:center;padding-top:16px;padding-bottom:16px}
+@media(max-width:900px){.fp .wrap{grid-template-columns:minmax(0,1fr)}}
+.fp .art svg{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.fp .soon{font-size:13px;opacity:.75;margin-top:6px}
+.fp .side{display:grid;gap:6px;justify-items:start}
+.fp .tag{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;background:#000;color:var(--gold);border-radius:8px;padding:8px 12px;white-space:nowrap;justify-self:start}
+.fp .pk{font-size:17px}.fp .pk b{font-size:20px}
+.fp .pk small{display:block;font-size:14px;opacity:.8}
+.fp .btn{background:#000;color:var(--gold)}.fp .btn:hover{background:#1a1a1a}
+.fp .res{font-size:13px;margin-left:8px;background:#000}
+/* hub */
+.hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.hub{grid-template-columns:minmax(0,1fr)}}
+.hub a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;transition:.18s}
+.hub a:hover{border-color:var(--gold);transform:translateY(-2px)}
+.hub svg{width:52px;height:52px}
+.hub b{font-family:'Bebas Neue',sans-serif;font-size:28px;font-weight:400;letter-spacing:1.5px;display:block;line-height:1}
+.hub span{color:var(--muted);font-size:14px}
+.hub i{color:var(--gold);font-style:normal;font-weight:600;white-space:nowrap}
+/* news */
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.post .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.chip{background:rgba(240,180,41,.14);color:var(--gold);border-radius:5px;padding:1px 7px;font-weight:600;font-size:12px}
+.chip.inj{background:rgba(239,68,68,.15);color:var(--loss)}
+.post h3{font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;letter-spacing:0;line-height:1.3}
+.post p{margin:0;color:var(--soft);font-size:15px}
+.mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
+/* tiers */
+.tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.tiers{grid-template-columns:minmax(0,1fr)}}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.tier.vip{border-color:var(--gold);background:linear-gradient(160deg,rgba(240,180,41,.10),var(--card) 50%)}
+.tier h3{font-size:30px}.tier .who{color:var(--muted);font-size:14px;margin-bottom:12px}
+.tier ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:9px}
+.tier li{display:flex;gap:10px}.tier li::before{content:"✓";color:var(--gold);font-weight:700}
+.tier li.no{color:var(--muted)}.tier li.no::before{content:"–";color:var(--muted)}
+.chans{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chans span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--soft);background:var(--surface)}
 /* how / join */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -138,9 +179,15 @@ footer b{color:var(--soft)}
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top">Swami Ji <b>Sports Edge</b></a>
-  <div class="links"><a href="#scores">Scores</a><a href="#odds">Odds</a><a href="#record">Track record</a><a href="#how">How it works</a></div>
+  <div class="links"><a href="#scores">Scores</a><a href="#odds">Odds</a><a href="#picks">Free pick</a><a href="#record">Track record</a><a href="#vip">VIP</a><a href="#how">How it works</a></div>
   <a class="btn gold" id="nav-join" href="#join">Join Discord</a>
 </div></nav>
+
+<div class="fp" id="fp" hidden><div class="wrap">
+  <div class="art" id="fp-art"></div>
+  <div><span class="tag" id="fp-tag">Sunday free pick</span><div class="pk" id="fp-pk" style="margin-top:10px"></div></div>
+  <div class="side"><a class="btn" href="https://discord.gg/ysWMvqCke">Get every pick in Discord</a><div class="soon">Free picks by email: coming soon</div></div>
+</div></div>
 
 <header class="hero" id="top"><div class="wrap">
   <div>
@@ -155,6 +202,22 @@ footer b{color:var(--soft)}
     <div id="mini"></div>
   </div>
 </div></header>
+
+<section id="hubsec" style="padding:36px 0"><div class="wrap">
+  <div class="hub">
+    <a href="#odds"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><path d="M13 33l9-9 6 6 11-12"/><path d="M32 18h7v7"/></svg><div><b>Odds</b><span>Best price for every game</span></div><i>All odds →</i></a>
+    <a href="#picks"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><circle cx="26" cy="26" r="10"/><circle cx="26" cy="26" r="3" fill="#F0B429"/><path d="M26 10v5M26 37v5M10 26h5M37 26h5"/></svg><div><b>Picks</b><span>Free pick and our full record</span></div><i>All picks →</i></a>
+    <a href="#scores"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><path d="M15 36V24h7v12M22 36V16h8v20M30 36v-8h7v8M12 36h28"/></svg><div><b>Scoreboard</b><span>Live scores and schedule</span></div><i>All games →</i></a>
+  </div>
+</div></section>
+
+<section id="picks"><div class="wrap">
+  <div class="sec-h"><div><h2>Previews and news</h2><p>Game previews, injury notes and the free pick write-up from the Swami Ji team, plus the closest matchups on today's board.</p></div></div>
+  <div class="news" id="news"></div>
+  <h3 style="font-size:26px;margin-top:30px">Matchups to watch</h3>
+  <p class="note" style="margin-top:2px">The tightest moneylines on the board right now, where the market sees a coin flip.</p>
+  <div class="mw" id="mw"></div>
+</div></section>
 
 <section id="scores"><div class="wrap">
   <div class="sec-h"><div><h2>Scores and schedule</h2><p>Live games first, then today's and tomorrow's slate, then recent finals. Times are in your time zone.</p></div></div>
@@ -186,6 +249,22 @@ footer b{color:var(--soft)}
     <div class="step"><h3>Post only value</h3><p>A pick needs a real edge at a book you can use. Each one is checked by hand before it goes out.</p></div>
     <div class="step"><h3>Grade everything</h3><p>Results, units and closing line value are tracked for every pick, and published here.</p></div>
   </div>
+</div></section>
+
+<section id="vip"><div class="wrap">
+  <div class="sec-h"><div><h2>Free vs VIP</h2><p>Everything on this site is free. The edge is in the Discord.</p></div></div>
+  <div class="tiers">
+    <div class="tier"><h3>Free</h3><div class="who">Anyone, right here</div><ul>
+      <li>Live scores and schedules</li><li>Best moneyline odds board</li><li>Full public track record</li><li>One free pick every Sunday</li>
+      <li class="no">Daily value picks</li><li class="no">Parlay of the day</li><li class="no">Daily results recap</li><li class="no">Members-only chat</li></ul>
+      <a class="btn ghost" href="#odds">Browse the odds</a></div>
+    <div class="tier vip"><h3>VIP Discord</h3><div class="who">Members</div><ul>
+      <li>Everything in Free</li><li>Daily value picks with book, price and stake</li><li>A reason with every pick</li><li>One value parlay a day, max</li><li>Daily recap with record, units and ROI</li><li>Members-only chat with other bettors</li></ul>
+      <a class="btn gold" href="https://discord.gg/ysWMvqCke">Join the Discord</a></div>
+  </div>
+  <h3 style="font-size:26px;margin-top:36px">Inside the community</h3>
+  <p class="note" style="margin-top:2px">Channels members get access to.</p>
+  <div class="chans"><span># picks</span><span># parlay-of-the-day</span><span># daily-recap</span><span># nba</span><span># nfl</span><span># soccer</span><span># general-chat</span></div>
 </div></section>
 
 <section class="join" id="join"><div class="wrap">
@@ -275,15 +354,50 @@ function record(r){const s=r&&r.summary;
   </tbody></table></div></div>`;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
-let REC=null;
-function renderAll(){mini();games();odds();record(REC)}
+let REC=null,FP=null,NEWS=null;
+function art(f){
+  const [h,a]=String(f.game||'').split(/\s+(?:vs?\.?|v|@)\s+/i);
+  const c=f.colors&&f.colors.length===2?f.colors:['#1F6FEB','#C0392B'];
+  const col=x=>/^#[0-9a-f]{3,6}$/i.test(x)?x:'#333';
+  const t=x=>esc(String(x||'').toUpperCase());
+  return `<svg viewBox="0 0 300 150" role="img" aria-label="${esc(f.game)}">
+   <defs><clipPath id="cp"><rect width="300" height="150" rx="12"/></clipPath><pattern id="st" width="30" height="150" patternUnits="userSpaceOnUse"><rect width="15" height="150" fill="#fff" opacity=".05"/></pattern></defs>
+   <g clip-path="url(#cp)">
+    <polygon points="0,0 175,0 125,150 0,150" fill="${col(c[0])}"/><polygon points="175,0 300,0 300,150 125,150" fill="${col(c[1])}"/>
+    <rect width="300" height="150" fill="url(#st)"/><rect width="300" height="150" fill="#000" opacity=".25"/>
+    <g stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"><circle cx="150" cy="75" r="34"/><line x1="150" y1="0" x2="150" y2="150"/><rect x="-1" y="40" width="34" height="70"/><rect x="267" y="40" width="34" height="70"/></g>
+    <g transform="translate(150 75)"><circle r="20" fill="#fff"/><polygon points="0,-8 7.6,-2.5 4.7,6.5 -4.7,6.5 -7.6,-2.5" fill="#111"/><g stroke="#111" stroke-width="1.6"><line x1="0" y1="-8" x2="0" y2="-20"/><line x1="7.6" y1="-2.5" x2="19" y2="-6"/><line x1="4.7" y1="6.5" x2="11.7" y2="16"/><line x1="-4.7" y1="6.5" x2="-11.7" y2="16"/><line x1="-7.6" y1="-2.5" x2="-19" y2="-6"/></g></g>
+    <text x="70" y="82" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="34" fill="#fff" letter-spacing="1.5">${t(h)}</text>
+    <text x="232" y="82" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="34" fill="#fff" letter-spacing="1.5">${t(a)}</text>
+    <rect x="96" y="114" width="108" height="26" rx="13" fill="#000" opacity=".75"/>
+    <text x="150" y="132" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.pick)}</text>
+    <text x="150" y="24" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="11" fill="#fff" opacity=".85" letter-spacing="1">${t(f.league)}</text>
+   </g></svg>`}
+function freePick(){const f=FP;if(!f||!f.pick){$('#fp').hidden=true;return}
+  $('#fp').hidden=false;
+  const d=f.date?new Date(f.date+'T12:00:00'):null;
+  const when=d?d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}):'';
+  $('#fp-tag').textContent=f.label||'Sunday free pick';
+  $('#fp-art').innerHTML=art(f);
+  $('#fp-pk').innerHTML=`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${f.result?`<span class="res ${esc(f.result)}">${esc(String(f.result).toUpperCase())}</span>`:''}<small>${esc([f.league,when,f.time].filter(Boolean).join(' · '))}${f.sample?' · sample':''}</small>`}
+function news(){const n=(NEWS&&NEWS.posts)||[];
+  $('#news').innerHTML=n.length?n.map(p=>`<article class="post"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join('')
+    :'<div class="empty">Previews and news posts from the team will show up here.</div>';
+  if(NEWS&&NEWS.sample)$('#news').insertAdjacentHTML('beforeend','<p class="note" style="grid-column:1/-1">Sample posts for this preview.</p>');
+  const prob=x=>1/x.price;
+  const all=sports.flatMap(s=>s.games.filter(g=>g.status==='upcoming'&&g.ml&&g.ml.home&&g.ml.away&&!g.ml.draw).map(g=>({...g,sp:s.title,gap:Math.abs(prob(g.ml.home)-prob(g.ml.away))})));
+  const top=all.sort((a,b)=>a.gap-b.gap).slice(0,3);
+  $('#mw').innerHTML=top.length?top.map(g=>`<div class="g"><div class="g-top">${esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
+    <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>${esc(g.ml.away.book)}</small></span></div>
+    <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>${esc(g.ml.home.book)}</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
+function renderAll(){freePick();mini();games();odds();news();record(REC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
-  document.querySelectorAll('#fmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));odds();record(REC)}});
+  document.querySelectorAll('#fmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));odds();news();record(REC)}});
 $('#filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filter button').forEach(x=>x.setAttribute('aria-pressed',x===b));games()};
 
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-async function refresh(){const [sp,rec]=await Promise.all([load('data/sports.json'),load('data/record.json')]);
+async function refresh(){const [sp,rec,fp,nw]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json')]);FP=fp;NEWS=nw;
   sports=(sp&&sp.sports||[]).filter(s=>s.games.length);REC=rec;
   if(!sports.find(s=>s.key===sportS))sportS=(sports.find(s=>s.games.some(g=>g.status==='live'))||sports[0]||{}).key;
   if(!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;
