@@ -1,0 +1,23 @@
+name: Live soccer scores
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: update-data
+jobs:
+  scores:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/live_scores.py
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+      - run: |
+          git config user.name "sports-edge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sports.json
+          git diff --cached --quiet || (git commit -m "Live scores" && git pull --rebase && git push)

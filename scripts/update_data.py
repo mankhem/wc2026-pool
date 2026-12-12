@@ -9,7 +9,7 @@ import os
 import sys
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 BASE = "https://api.the-odds-api.com/v4"
 KEY = os.environ.get("ODDS_API_KEY", "").strip()
@@ -56,10 +56,12 @@ def score_of(ev, team):
 
 
 def schedule_only(key):
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(timezone.utc)
+    since = (now - timedelta(hours=4)).isoformat()
     games = [{"id": ev["id"], "start": ev["commence_time"], "home": ev["home_team"], "away": ev["away_team"],
-              "status": "upcoming", "hs": None, "as": None, "ml": None}
-             for ev in get(f"/sports/{key}/events", dateFormat="iso") if ev["commence_time"] > now]
+              "status": "upcoming" if ev["commence_time"] > now.isoformat() else "started",
+              "hs": None, "as": None, "ml": None}
+             for ev in get(f"/sports/{key}/events", dateFormat="iso") if ev["commence_time"] > since]
     return {"key": key, "title": NAMES.get(key, key), "games": sorted(games, key=lambda g: g["start"])}
 
 
@@ -92,6 +94,21 @@ def main():
             out["sports"].append(sport_block(key))
         except Exception as e:  # one sport failing (off-season, typo) shouldn't stop the rest
             print(f"skip {key}: {e}", file=sys.stderr)
+    # Keep live scores and recent results that live_scores.py added, so a schedule refresh doesn't wipe them.
+    try:
+        prev = {s["key"]: s for s in json.load(open(OUT)).get("sports", [])}
+    except Exception:
+        prev = {}
+    for s in out["sports"]:
+        old = {g["id"]: g for g in prev.get(s["key"], {}).get("games", [])}
+        for g in s["games"]:
+            o = old.get(g["id"])
+            if o and o.get("status") in ("live", "final") and g["status"] != "final":
+                g.update(status=o["status"], hs=o.get("hs"), **{"as": o.get("as")})
+        ids = {g["id"] for g in s["games"]}
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
+        s["games"] += [g for g in old.values() if g["id"] not in ids and g.get("status") == "final" and g["start"] > cutoff]
+        s["games"].sort(key=lambda g: g["start"])
     with open(OUT, "w") as f:
         json.dump(out, f, separators=(",", ":"))
 
