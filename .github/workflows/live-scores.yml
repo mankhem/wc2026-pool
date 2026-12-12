@@ -1,4 +1,4 @@
-name: Live soccer scores
+name: Live soccer scores and athlete news
 on:
   schedule:
     - cron: "*/15 * * * *"   # every 15 minutes (GitHub may run it a few minutes late)
@@ -16,8 +16,9 @@ jobs:
       - run: python scripts/live_scores.py
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+      - run: python scripts/news_feed.py
       - run: |
           git config user.name "sports-edge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/sports.json
-          git diff --cached --quiet || (git commit -m "Live scores" && git pull --rebase && git push)
+          git add data/sports.json data/athlete-news.json
+          git diff --cached --quiet || (git commit -m "Live scores and news" && git pull --rebase && git push)

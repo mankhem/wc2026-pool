@@ -17,7 +17,7 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           PLAN: free   # change to paid once you are on a paid Odds API plan
-          SPORTS: soccer_italy_serie_a,soccer_epl,soccer_uefa_champs_league,soccer_spain_la_liga,basketball_nba,americanfootball_nfl,icehockey_nhl,basketball_ncaab
+          SPORTS: all   # every in-season sport; schedules are free
       - run: |
           git config user.name "sports-edge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

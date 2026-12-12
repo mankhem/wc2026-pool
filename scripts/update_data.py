@@ -20,8 +20,12 @@ REGION = os.environ.get("REGION", "us")
 # PLAN=paid: adds live scores, finals and best odds (3 credits per league per run).
 PLAN = os.environ.get("PLAN", "free").strip().lower()
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "sports.json")
+GROUPS = {"soccer": "Soccer", "basketball": "Basketball", "americanfootball": "American Football",
+          "icehockey": "Ice Hockey", "baseball": "Baseball", "mma": "Mixed Martial Arts", "boxing": "Boxing",
+          "tennis": "Tennis", "cricket": "Cricket", "rugbyleague": "Rugby League", "rugbyunion": "Rugby Union",
+          "aussierules": "Aussie Rules", "golf": "Golf", "lacrosse": "Lacrosse", "handball": "Handball"}
 NAMES = {"basketball_nba": "NBA", "americanfootball_nfl": "NFL", "icehockey_nhl": "NHL",
-         "soccer_epl": "Premier League", "basketball_ncaab": "College basketball",
+         "soccer_epl": "Premier League", "icehockey_nhl": "NHL", "baseball_mlb": "MLB", "basketball_ncaab": "College basketball",
          "americanfootball_ncaaf": "College football", "baseball_mlb": "MLB",
          "soccer_uefa_champs_league": "Champions League", "soccer_italy_serie_a": "Serie A", "soccer_spain_la_liga": "La Liga", "mma_mixed_martial_arts": "UFC / MMA"}
 
@@ -85,13 +89,37 @@ def sport_block(key):
     return {"key": key, "title": NAMES.get(key, key), "games": sorted(games.values(), key=lambda g: g["start"])}
 
 
+FIRST = ["soccer_italy_serie_a", "soccer_uefa_champs_league", "soccer_epl", "soccer_spain_la_liga",
+         "americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb", "basketball_ncaab",
+         "americanfootball_ncaaf", "mma_mixed_martial_arts"]
+# In paid mode only these get live scores and odds (3 credits each per run); every other sport stays schedule-only.
+PAID_SPORTS = [s.strip() for s in os.environ.get("PAID_SPORTS", ",".join(FIRST[:8])).split(",") if s.strip()]
+
+
+def sport_list():
+    """SPORTS=all: every in-season sport The Odds API lists (the /sports call is free)."""
+    if SPORTS != ["all"]:
+        return [{"key": k, "title": NAMES.get(k, k), "group": ""} for k in SPORTS]
+    active = [s for s in get("/sports") if s.get("active") and not s.get("has_outrights")]
+    rank = lambda s: (FIRST.index(s["key"]) if s["key"] in FIRST else 99, s["group"], s["title"])
+    return [{"key": s["key"], "title": NAMES.get(s["key"], s["title"]), "group": s["group"]} for s in sorted(active, key=rank)]
+
+
 def main():
+    global PLAN
     if not KEY:
         sys.exit("ODDS_API_KEY is not set")
     out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "plan": PLAN, "sports": []}
-    for key in SPORTS:
+    plan = PLAN
+    for sp in sport_list():
+        key = sp["key"]
         try:
-            out["sports"].append(sport_block(key))
+            PLAN = plan if key in PAID_SPORTS else "free"
+            block = sport_block(key)
+            block["title"] = sp["title"] if sp["group"] else block["title"]
+            block["group"] = sp["group"] or GROUPS.get(key.split("_")[0], "")
+            if block["games"]:
+                out["sports"].append(block)
         except Exception as e:  # one sport failing (off-season, typo) shouldn't stop the rest
             print(f"skip {key}: {e}", file=sys.stderr)
     # Keep live scores and recent results that live_scores.py added, so a schedule refresh doesn't wipe them.
