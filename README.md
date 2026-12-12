@@ -7,7 +7,7 @@ A one-page site with live scores, schedules, best moneyline odds and a public tr
 1. **Odds API key:** repo Settings > Secrets and variables > Actions > New repository secret. Name `ODDS_API_KEY`, value: your key.
 2. **Turn on the site:** Settings > Pages > Source: Deploy from a branch, branch `main`, folder `/ (root)`. Save.
 3. **First data refresh:** Actions tab > "Update scores and odds" > Run workflow. After that it runs by itself every 2 hours.
-4. **Discord link:** in `index.html`, replace `https://discord.gg/REPLACE_ME` with your invite link.
+4. The Join buttons point to https://discord.gg/ysWMvqCke. Change it in `index.html` if the invite changes.
 
 ## Track record
 
