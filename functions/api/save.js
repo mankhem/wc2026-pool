@@ -18,12 +18,16 @@ const clean = {
       title: clip(p.title, 140), body: clip(p.body, 6000), featured: !!p.featured,
     })),
   }),
-  parlay: v => ({
-    title: clip(v.title, 60), date: /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : "", note: clip(v.note, 300),
-    result: ["", "win", "loss", "push"].includes(v.result) ? v.result : "",
-    legs: (Array.isArray(v.legs) ? v.legs : []).slice(0, 8).map(l => ({ game: clip(l.game, 80), pick: clip(l.pick, 80), odds: clip(l.odds, 8).trim() }))
-      .filter(l => l.pick && /^[+-]?\d{3,5}$/.test(l.odds)),
-  }),
+  parlay: v => {
+    const one = c => ({
+      title: clip(c.title, 60), date: /^\d{4}-\d{2}-\d{2}$/.test(c.date) ? c.date : "", note: clip(c.note, 300),
+      result: ["", "win", "loss", "push"].includes(c.result) ? c.result : "",
+      legs: (Array.isArray(c.legs) ? c.legs : []).slice(0, 8).map(l => ({ game: clip(l.game, 80), pick: clip(l.pick, 80), odds: clip(l.odds, 8).trim() }))
+        .filter(l => l.pick && /^[+-]?\d{3,5}$/.test(l.odds)),
+    });
+    const cards = (Array.isArray(v.cards) ? v.cards : [v]).slice(0, 3).map(one).filter(c => c.legs.length >= 2);
+    return { cards };
+  },
   settings: v => ({
     discord: url(v.discord), signupForm: url(v.signupForm), signupField: /^entry\.\d+$/.test(v.signupField || "") ? v.signupField : "",
   }),

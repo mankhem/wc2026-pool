@@ -147,7 +147,8 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .post p{margin:0;color:var(--soft);font-size:15px}
 .post.wide{grid-column:1/-1;border-color:rgba(240,180,41,.45)}.post.wide h3{font-size:24px}.post.wide p{font-size:16px;max-width:70ch}.post.wide p:first-of-type{color:var(--gold);font-weight:600}
 .fv{cursor:pointer;border-color:rgba(240,180,41,.45)}.fv:hover{background:#151E2A}.fv .s{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--live)}.fv .g-top .l{color:var(--live);font-weight:700}
-.pl{margin-top:14px;background:linear-gradient(135deg,#1A1405,#111821);border:1px solid var(--gold);border-radius:14px;padding:18px}
+.pls{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:14px}
+.pl{background:linear-gradient(135deg,#1A1405,#111821);border:1px solid var(--gold);border-radius:14px;padding:18px}
 .pl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.pl-h h3{margin:0;font-size:26px}.pl-h b{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold)}
 .pl-l{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.pl-l i{font-style:normal;color:var(--muted)}.pl-l small{display:block;color:var(--muted)}
 .pl .tagr{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;font-family:'Outfit',sans-serif}.pl .win{background:#12391F;color:#5BE38A}.pl .loss{background:#3A1515;color:#FF7A7A}.pl .push{background:#262B33;color:#C9CED6}
@@ -739,16 +740,21 @@ function favs(){const now=Date.now();
     <div class="row"><span class="n">${esc(g.away)}</span><span class="s">${sc?esc(g.as):''}</span>${g.ml?o(g.ml.away):''}</div></div>`}).join('')}
 // Parlay: the one saved in Admin wins; otherwise an automatic one from the favorites (market favorite in each game).
 const am2dec=a=>{a=+a;return a>0?1+a/100:1+100/Math.abs(a)};
-function parlay(cands){const P=PARLAY&&PARLAY.legs&&PARLAY.legs.length>=2?PARLAY:null,auto=!P;let legs;
-  if(P)legs=P.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)}));
-  else legs=cands.filter(g=>g.ml&&g.ml.home&&g.ml.away).slice(0,3).map(g=>{const h=g.ml.home.price<=g.ml.away.price;
-    return {game:`${g.home} vs ${g.away}`,pick:`${h?g.home:g.away} to win`,dec:(h?g.ml.home:g.ml.away).price,start:g.start}});
-  if(legs.length<2){$('#parlay').innerHTML='';return false}
-  const tot=legs.reduce((m,l)=>m*l.dec,1);
-  $('#parlay').innerHTML=`<div class="pl"><div class="pl-h"><h3>${esc(auto?'Auto parlay':(P.title||'Swami Ji parlay'))}${!auto&&P.result?`<span class="tagr ${esc(P.result)}">${esc(P.result.toUpperCase())}</span>`:''}</h3><b>${esc(price(tot))}</b></div>
+function plCard(t,legs,o){const tot=legs.reduce((m,l)=>m*l.dec,1);
+  return `<div class="pl"><div class="pl-h"><h3>${esc(t)}${o.result?`<span class="tagr ${esc(o.result)}">${esc(o.result.toUpperCase())}</span>`:''}</h3><b>${esc(price(tot))}</b></div>
     ${legs.map((l,i)=>`<div class="pl-l"><i>${i+1}</i><div><b>${esc(l.pick)}</b><small>${esc(l.game)}${l.start?' · '+esc(tm(l.start)):''}</small></div><span class="odd">${esc(price(l.dec))}</span></div>`).join('')}
-    <p class="note" style="margin:10px 0 0">${auto?'Built automatically from the market favorite in the biggest games on the board. Not a Swami Ji pick.':esc(P.note||'')} $10 pays about $${(10*tot).toFixed(2)} if every leg wins.${auto?` <a href="${esc(document.querySelector('#join-btn').href)}">Get our real parlays in Discord</a>`:''}</p></div>`;
-  return true}
+    <p class="note" style="margin:10px 0 0">${o.auto?'Built automatically from the market favorites on the board. Not a Swami Ji pick.':esc(o.note||'')} $10 pays about $${(10*tot).toFixed(2)} if every leg wins.${o.auto?` <a href="${esc(document.querySelector('#join-btn').href)}">Get our real parlays in Discord</a>`:''}</p></div>`}
+const favLeg=g=>{const h=g.ml.home.price<=g.ml.away.price;return {game:`${g.home} vs ${g.away}`,pick:`${h?g.home:g.away} to win`,dec:(h?g.ml.home:g.ml.away).price,start:g.start}};
+function parlay(cands){const P=PARLAY||{};const set=(P.cards||(P.legs?[P]:[])).filter(c=>c.legs&&c.legs.length>=2);let html='';
+  if(set.length)html=set.map(c=>plCard(c.title||'Swami Ji parlay',c.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)})),c)).join('');
+  else{const ok=g=>g.ml&&g.ml.home&&g.ml.away;
+    const soc=cands.filter(ok).slice(0,3).map(favLeg);
+    const now=Date.now(),us=['basketball_nba','icehockey_nhl','americanfootball_nfl','basketball_ncaab','americanfootball_ncaaf'];
+    const usg=allGames().filter(g=>g.status==='upcoming'&&us.includes(g.lk)&&new Date(g.start)-now<24*36e5&&ok(g))
+      .sort((a,b)=>Math.min(a.ml.home.price,a.ml.away.price)-Math.min(b.ml.home.price,b.ml.away.price)).slice(0,3).map(favLeg);
+    if(soc.length>=2)html+=plCard('Auto parlay · big soccer games',soc,{auto:1});
+    if(usg.length>=2)html+=plCard('Auto parlay · US sports favorites',usg,{auto:1})}
+  $('#parlay').innerHTML=html?`<div class="pls">${html}</div>`:'';return !!html}
 function renderAll(){freePick();favs();strip();mini();games();odds();news();athleteNews();record(REC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
