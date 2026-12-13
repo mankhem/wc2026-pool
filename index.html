@@ -377,7 +377,7 @@ footer b{color:var(--soft)}
 </div></section>
 
 <section id="sgp" style="padding:36px 0 0" hidden><div class="wrap">
-  <div class="sec-h"><div><h2>Same-game parlay ideas</h2><p>Themed parlays for the biggest soccer and NFL games, built automatically from the best prices on the board. Not Swami Ji picks.</p></div></div>
+  <div class="sec-h"><div><h2>Same-game parlay of the day</h2><p>One parlay per sport, built from the most likely legs on the biggest game. Built automatically, not Swami Ji picks.</p></div></div>
   <div id="sgplist"></div>
 </div></section>
 
@@ -859,20 +859,23 @@ function legGrade(l,g){if(g.status!=='final'||g.hs==null||g.as==null)return '';c
   return 'ng'}
 const MARK={win:'<b class="lw" title="Won">✓</b>',loss:'<b class="ll" title="Lost">✗</b>',push:'<small class="ln" title="Push">push</small>',ng:'<small class="ln" title="Needs match stats">n/g</small>'};
 async function sgp(){const now=Date.now();
-  const gs=allGames().filter(g=>PROPL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&(FAVIDS.includes(g.id)||((isLive(g)||g.status==='final')&&now-new Date(g.start)<24*36e5&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))))
-    .sort((a,b)=>(a.status==='final')-(b.status==='final')||hot(b)-hot(a)).slice(0,6)
-    .concat(allGames().filter(g=>SAUL.includes(g.lk)&&/nassr/i.test(g.home+' '+g.away)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&new Date(g.start)-now<48*36e5&&now-new Date(g.start)<24*36e5).slice(0,1))
-    .concat(allGames().filter(g=>NFLL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&Math.abs(new Date(g.start)-now)<24*36e5)
-      .sort((a,b)=>{const o=g=>g.status==='upcoming'?0:g.status==='final'?2:1;return o(a)-o(b)||a.start.localeCompare(b.start)}).slice(0,3));
+  const soc=allGames().filter(g=>PROPL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&(FAVIDS.includes(g.id)||((isLive(g)||g.status==='final')&&now-new Date(g.start)<24*36e5&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))))
+    .sort((a,b)=>(a.status==='final')-(b.status==='final')||hot(b)-hot(a)).slice(0,2);
+  const sau=allGames().filter(g=>SAUL.includes(g.lk)&&/nassr/i.test(g.home+' '+g.away)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&new Date(g.start)-now<48*36e5&&now-new Date(g.start)<24*36e5).slice(0,1);
+  const nfl=allGames().filter(g=>NFLL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&Math.abs(new Date(g.start)-now)<24*36e5)
+      .sort((a,b)=>{const o=g=>g.status==='upcoming'?0:g.status==='final'?2:1;return o(a)-o(b)||a.start.localeCompare(b.start)}).slice(0,2);
+  // One parlay per sport: the first game that has prices, and its most likely idea (lowest combined price).
   const rows=[];
-  for(const g of gs){const p=await getProps(g);if(!p)continue;const ideas=NFLL.includes(g.lk)?nflIdeas(g,p):SAUL.includes(g.lk)?nassrIdeas(g,p):sgpIdeas(g,p);if(!ideas.length)continue;
+  for(const fam of [soc,sau,nfl])for(const g of fam){const p=await getProps(g);if(!p)continue;let ideas=NFLL.includes(g.lk)?nflIdeas(g,p):SAUL.includes(g.lk)?nassrIdeas(g,p):sgpIdeas(g,p);
+    const ng=s=>s.legs.filter(l=>l.g.k==='stat').length,pr=s=>s.legs.reduce((m,l)=>m*l.d,1);
+    ideas=ideas.filter(s=>s.legs.every(l=>l&&l.d>1)).sort((a,b)=>ng(a)-ng(b)||pr(a)-pr(b)).slice(0,1);if(!ideas.length)continue;
     const fin=g.status==='final'&&g.hs!=null,when=fin?`Final ${g.hs}-${g.as}`:isLive(g)?`In play · ${stat(g)}`:tm(g.start);
     rows.push(`<div class="sgl"><div class="sgl-h">${icon(NFLL.includes(g.lk)?'American Football':'Soccer')}${esc(g.sp)} · ${esc(when)}</div><div class="sgr">${ideas.map(s=>{const tot=s.legs.reduce((m,l)=>m*l.d,1);
       const gr=s.legs.map(l=>legGrade(l,g)),lost=gr.includes('loss'),ng=gr.includes('ng');
       const badge=!fin?'':lost?'<span class="res loss">LOSS</span>':ng?'<span class="res push" title="Player and stat legs need match stats">PART GRADED</span>':gr.includes('win')?'<span class="res win">WIN</span>':'<span class="res push">PUSH</span>';
       return `<div class="sgc"><h4>${esc(s.t)}<span class="kits">${kit(g.home)}${kit(g.away)}</span></h4><div class="gm">${esc(g.home)} v ${esc(g.away)} ${badge}</div>
       <ul>${s.legs.map((l,i)=>`<li>${l.i}<span>${esc(l.x)}</span><small>${gr[i]?MARK[gr[i]]:esc(price(l.d))}</small></li>`).join('')}</ul>
-      <div class="pay"><b>${esc(price(tot))}</b><span>${fin?'Price before kickoff':`$10 returns about $${(10*tot).toFixed(0)}`}</span></div></div>`}).join('')}</div></div>`)}
+      <div class="pay"><b>${esc(price(tot))}</b><span>${fin?'Price before kickoff':`$10 returns about $${(10*tot).toFixed(0)}`}</span></div></div>`}).join('')}</div></div>`);break}
   const html=rows.join('')+(rows.length?'<p class="note">Prices are the legs multiplied together. Same-game parlays are priced differently at each book, so your price will vary. 21+, bet responsibly. After the game, winner, spread, total and both-teams-to-score legs are marked ✓ or ✗. Player legs (scorers, touchdowns, yards, shots) and corners show n/g (not graded) because they need match stats.</p>':'');
   if(html!==SGPH){SGPH=html;$('#sgplist').innerHTML=html}$('#sgp').hidden=!rows.length}
 let SGPH='';
