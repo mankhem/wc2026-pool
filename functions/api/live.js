@@ -25,7 +25,7 @@ const CRICKET_OK = ["cricket_test_match", "cricket_odi", "cricket_international_
 const okCricket = k => !k.startsWith("cricket_") || CRICKET_OK.includes(k);
 // Soccer odds: only each country's top division, the European cups and the big domestic cups (no 2nd divisions, women's or minor leagues).
 const SOCCER_OK = ["soccer_epl", "soccer_spain_la_liga", "soccer_italy_serie_a", "soccer_germany_bundesliga", "soccer_france_ligue_one",
-  "soccer_netherlands_eredivisie", "soccer_portugal_primeira_liga", "soccer_turkey_super_league", "soccer_mexico_ligamx", "soccer_usa_mls",
+  "soccer_netherlands_eredivisie", "soccer_portugal_primeira_liga", "soccer_mexico_ligamx", "soccer_usa_mls",
   "soccer_spl", "soccer_belgium_first_div", "soccer_brazil_campeonato", "soccer_argentina_primera_division", "soccer_saudi_arabia_pro_league",
   "soccer_uefa_champs_league", "soccer_uefa_europa_league", "soccer_uefa_europa_conference_league", "soccer_uefa_nations_league",
   "soccer_fifa_world_cup", "soccer_fa_cup", "soccer_england_efl_cup", "soccer_spain_copa_del_rey", "soccer_italy_coppa_italia",
