@@ -8,7 +8,7 @@
 //    Up to 20 sports -> at most ~4,800 credits a month.
 //  - Cricket/rugby/AFL live scores while in play -> ~1,500 credits a month.
 //  - Golf tournament winners: ~240 a month.
-//  - Big-game extra markets (api/props.js): soccer capped at ~960, NFL ~300 a month.
+//  - Big-game extra markets (api/props.js): soccer capped at ~960, NFL ~300, Al Nassr games ~50 a month.
 //  Worst case total about 14,950 a month.
 const BASE = "https://api.the-odds-api.com/v4";
 const SCORE_SPORTS = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb", "americanfootball_ncaaf", "basketball_ncaab"];

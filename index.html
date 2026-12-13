@@ -789,7 +789,15 @@ function news(){const n=(NEWS&&NEWS.posts)||[];
     <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>Best price</small></span></div>
     <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>Best price</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
 const PROPS={};const getProps=g=>PROPS[g.id]||(PROPS[g.id]=fetch(`api/props?sport=${g.lk}&event=${g.id}${g.status==='upcoming'?'':'&after=1'}`).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>d&&d.props));
-const NFLL=['americanfootball_nfl'];
+const NFLL=['americanfootball_nfl'];const SAUL=['soccer_saudi_arabia_pro_league'];
+function nassrIdeas(g,p){const ml=(g.ml&&g.ml.home&&g.ml.away)?g.ml:(p.ml&&p.ml.home&&p.ml.away?p.ml:null),side=/nassr/i.test(g.home)?'home':'away',nt=g[side];
+  const np=ml?ml[side].price:null,t=p.total,b=p.btts,sc=p.scorers||[],cr=sc.find(s=>/ronaldo/i.test(s.name)),out=[];
+  const W={i:kit(nt),x:`${nt} to win`,d:np,g:{k:'win',side}},T=t&&{i:ball,x:`Over ${t.line} goals`,d:t.over,g:{k:'tot',side:'over',line:t.line}},BY=b&&b.yes&&{i:ball,x:'Both teams to score',d:b.yes,g:{k:'btts',v:'yes'}};
+  if(np&&cr)out.push({t:'Ronaldo special',legs:[W,{i:ball,x:`${cr.name} to score`,d:cr.price,g:{k:'stat'}}].concat(T?[T]:[])});
+  if(np&&T)out.push({t:'Al Nassr in command',legs:[W,T]});
+  if(T&&BY)out.push({t:'Goals in the desert',legs:[T,BY]});
+  if(np&&BY&&!T)out.push({t:'Al Nassr in command',legs:[W,BY]});
+  return out}
 let FAVIDS=[];const PROPL=['soccer_italy_serie_a','soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_france_ligue_one'];
 function favs(){const now=Date.now();
   const c=allGames().filter(g=>(isLive(g)||(g.status==='upcoming'&&new Date(g.start)-now<48*36e5))&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))
@@ -853,10 +861,11 @@ const MARK={win:'<b class="lw" title="Won">✓</b>',loss:'<b class="ll" title="L
 async function sgp(){const now=Date.now();
   const gs=allGames().filter(g=>PROPL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&(FAVIDS.includes(g.id)||((isLive(g)||g.status==='final')&&now-new Date(g.start)<24*36e5&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))))
     .sort((a,b)=>(a.status==='final')-(b.status==='final')||hot(b)-hot(a)).slice(0,6)
+    .concat(allGames().filter(g=>SAUL.includes(g.lk)&&/nassr/i.test(g.home+' '+g.away)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&new Date(g.start)-now<48*36e5&&now-new Date(g.start)<24*36e5).slice(0,1))
     .concat(allGames().filter(g=>NFLL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&Math.abs(new Date(g.start)-now)<24*36e5)
       .sort((a,b)=>{const o=g=>g.status==='upcoming'?0:g.status==='final'?2:1;return o(a)-o(b)||a.start.localeCompare(b.start)}).slice(0,3));
   const rows=[];
-  for(const g of gs){const p=await getProps(g);if(!p)continue;const ideas=NFLL.includes(g.lk)?nflIdeas(g,p):sgpIdeas(g,p);if(!ideas.length)continue;
+  for(const g of gs){const p=await getProps(g);if(!p)continue;const ideas=NFLL.includes(g.lk)?nflIdeas(g,p):SAUL.includes(g.lk)?nassrIdeas(g,p):sgpIdeas(g,p);if(!ideas.length)continue;
     const fin=g.status==='final'&&g.hs!=null,when=fin?`Final ${g.hs}-${g.as}`:isLive(g)?`In play · ${stat(g)}`:tm(g.start);
     rows.push(`<div class="sgl"><div class="sgl-h">${icon(NFLL.includes(g.lk)?'American Football':'Soccer')}${esc(g.sp)} · ${esc(when)}</div><div class="sgr">${ideas.map(s=>{const tot=s.legs.reduce((m,l)=>m*l.d,1);
       const gr=s.legs.map(l=>legGrade(l,g)),lost=gr.includes('loss'),ng=gr.includes('ng');

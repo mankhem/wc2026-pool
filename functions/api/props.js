@@ -7,6 +7,8 @@ const BASE = "https://api.the-odds-api.com/v4";
 const FAMILY = {
   soccer: { leagues: ["soccer_italy_serie_a", "soccer_epl", "soccer_spain_la_liga", "soccer_germany_bundesliga", "soccer_france_ligue_one"],
     markets: "player_goal_scorer_anytime,alternate_totals_corners,btts,player_shots_on_target", cap: 32 },
+  // Al Nassr (Ronaldo) games only: main total, BTTS and goalscorers; US + EU books for better Saudi coverage.
+  saudi: { leagues: ["soccer_saudi_arabia_pro_league"], markets: "totals,btts,player_goal_scorer_anytime", regions: "us,eu", cap: 12 },
   nfl: { leagues: ["americanfootball_nfl"], markets: "spreads,totals,player_anytime_td,player_pass_yds", cap: 24 },
 };
 const TTL = 12 * 3600e3;
@@ -36,7 +38,7 @@ export async function onRequestGet({ env, request }) {
   if (hit && Date.now() - hit.t < TTL) return new Response(JSON.stringify({ props: hit.d }), { headers });
   const day = `prcap:${fam === "soccer" ? "" : fam + ":"}${new Date().toISOString().slice(0, 10)}`, used = +(await env.CONTENT.get(day) || 0);
   if (used >= FAMILY[fam].cap) return new Response(JSON.stringify({ props: hit ? hit.d : null }), { headers });
-  const r = await fetch(`${BASE}/sports/${sport}/events/${ev}/odds?${new URLSearchParams({ apiKey: env.ODDS_API_KEY, regions: "us", markets: FAMILY[fam].markets, oddsFormat: "decimal" })}`);
+  const r = await fetch(`${BASE}/sports/${sport}/events/${ev}/odds?${new URLSearchParams({ apiKey: env.ODDS_API_KEY, regions: FAMILY[fam].regions || "us", markets: FAMILY[fam].markets, oddsFormat: "decimal" })}`);
   const cost = +(r.headers.get("x-requests-last") || 4);
   await env.CONTENT.put(day, String(used + cost), { expirationTtl: 2 * 86400 });
   if (!r.ok) return new Response(JSON.stringify({ props: hit ? hit.d : null }), { headers });
@@ -49,7 +51,7 @@ export async function onRequestGet({ env, request }) {
   }
   const vals = m => Object.values(best[m] || {});
   let d;
-  if (fam === "soccer") {
+  if (fam === "soccer" || fam === "saudi") {
     const scorers = vals("player_goal_scorer_anytime").filter(o => o.name === "Yes" && o.who).sort((a, b) => a.price - b.price).slice(0, 8)
       .map(o => ({ name: o.who, price: o.price }));
     const bt = vals("btts"), btts = bt.length ? { yes: (bt.find(o => o.name === "Yes") || {}).price || null, no: (bt.find(o => o.name === "No") || {}).price || null } : null;
@@ -57,7 +59,7 @@ export async function onRequestGet({ env, request }) {
     const shots = vals("player_shots_on_target").filter(o => o.name === "Over" && o.who && o.point === 0.5).sort((a, b) => a.price - b.price).slice(0, 6)
       .map(o => ({ name: o.who, price: o.price }));
     if (!scorers.length && !btts && !corners && !shots.length && hit) return new Response(JSON.stringify({ props: hit.d }), { headers });
-    d = { scorers, btts, corners, shots };
+    d = { scorers, btts, corners, shots, total: mainLine(vals("totals"), "Over", "Under") };
   } else {
     const home = e.home_team, away = e.away_team;
     // spread: the home line with the most books quoting it, best price on each side at that line
