@@ -29,7 +29,9 @@ button{font:inherit;color:inherit}
 /* nav */
 nav{position:sticky;top:0;z-index:10;background:rgba(7,9,15,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:18px;height:62px}
-.logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:10px}.logo img{width:34px;height:34px;display:block}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:10px}@media(max-width:600px){.tzn svg{display:none}.tzn{margin-right:0}.tzn select{padding:4px 6px;font-size:13px}}
+.tzn{display:inline-flex;align-items:center;gap:6px;color:var(--soft);margin-left:auto;margin-right:10px}.tzn select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:600 14px 'Outfit',sans-serif}
+.logo img{width:34px;height:34px;display:block}
 .brandmark{display:block;width:clamp(120px,18vw,220px);height:auto;margin:0 0 22px;filter:drop-shadow(0 0 24px rgba(240,180,41,.25))}
 .footlogo{width:90px;height:auto;display:block;margin-bottom:10px;opacity:.9}
 .logo b{color:var(--gold);font-weight:400}
@@ -312,6 +314,7 @@ footer b{color:var(--soft)}
 <nav><div class="wrap">
   <a class="logo" href="#top"><img src="img/logo-mark.png" alt="" width="34" height="34">Swami Ji <b>Sports Edge</b></a>
   <div class="links"><a href="#scores">Scores</a><a href="#odds">Odds</a><a href="#picks">Free pick</a><a href="#news-feed">News</a><a href="#record">Track record</a><a href="#vip">VIP</a><a href="#how">How it works</a></div>
+  <label class="tzn" title="Time zone"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><select id="tz" aria-label="Time zone"><option value="America/New_York">ET</option><option value="America/Chicago">CT</option><option value="America/Denver">MT</option><option value="America/Phoenix">AZ</option><option value="America/Los_Angeles">PT</option><option value="America/Anchorage">AKT</option><option value="Pacific/Honolulu">HT</option><option value="America/Puerto_Rico">AT</option><option value="Europe/London">GMT</option><option value="Europe/Paris">CET</option><option value="Asia/Kolkata">IST</option><option value="local">My device</option></select></label>
   <a class="btn gold" id="nav-join" href="#join">Join Discord</a>
 </div></nav>
 
@@ -401,9 +404,7 @@ footer b{color:var(--soft)}
 
 <section id="scores"><div class="wrap">
   <div class="sec-h"><div><h2>Scores and schedule</h2><p>Every sport and league we cover, grouped by day. Tap a game for details, tap a star to follow a league or team.</p></div>
-    <label class="tzl">Time zone <select id="tz">
-      <option value="">My time</option><option value="America/New_York">US Eastern</option><option value="America/Chicago">US Central</option><option value="America/Los_Angeles">US Pacific</option>
-      <option value="America/Curacao">Curaçao</option><option value="Europe/London">UK</option><option value="Europe/Amsterdam">Netherlands / Central Europe</option><option value="Asia/Kolkata">India</option></select></label></div>
+    <p class="note" style="margin:0">All times in <b id="tzname">ET</b>. Change it at the top of the page.</p></div>
   <div class="board2">
     <aside class="side2">
       <input id="q" type="search" placeholder="Search team, player or league" aria-label="Search team, player or league" autocomplete="off">
@@ -509,12 +510,14 @@ let fmt='us',sports=[],sportS='',sportO='',filt=new Date().toLocaleDateString('e
 try{fmt=localStorage.getItem('fmt')||'us'}catch(e){}
 const am=d=>d>=2?'+'+Math.round((d-1)*100):'-'+Math.round(100/(d-1));
 const price=d=>d==null?'–':fmt==='us'?am(d):d.toFixed(2);
-let TZ='';try{TZ=localStorage.getItem('tz')||''}catch(e){}
-const zo=()=>TZ?{timeZone:TZ}:{};
+let TZ='America/New_York';try{TZ=localStorage.getItem('tz2')||TZ}catch(e){}
+const zo=()=>TZ&&TZ!=='local'?{timeZone:TZ}:{};
+const zname=()=>{const o=[...document.querySelectorAll('#tz option')].find(x=>x.value===TZ);return o?(o.value==='local'?'your device time':o.textContent):'ET'};
 const ymd=d=>d.toLocaleDateString('en-CA',zo());
+filt=ymd(new Date());
 const tm=iso=>{const d=new Date(iso),t=new Date(),tom=new Date(Date.now()+864e5);
-  const day=ymd(d)===ymd(t)?'Today':ymd(d)===ymd(tom)?'Tomorrow':d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',...zo()});
-  return day+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short',...zo()})};
+  const day=ymd(d)===ymd(t)?'Today':ymd(d)===ymd(tom)?'Tomorrow':d.toLocaleDateString('en-US', {weekday:'short',month:'short',day:'numeric',...zo()});
+  return day+' '+d.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',timeZoneName:'short',...zo()})};
 const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(iso).toLocaleDateString()};
 const order={live:0,started:0,upcoming:1,final:2};
 const isLive=g=>g.status==='live'||g.status==='started';
@@ -547,7 +550,7 @@ const allGames=()=>sports.flatMap(s=>s.games.map(g=>({...g,lk:s.key,sp:s.title})
 const isFavG=g=>FAV.l.includes(g.lk)||FAV.t.includes(g.home)||FAV.t.includes(g.away);
 const dayLabel=iso=>{const d=new Date(iso),t=new Date(),tom=new Date(Date.now()+864e5);
   return ymd(d)===ymd(t)?'Today':ymd(d)===ymd(tom)?'Tomorrow':d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric',...zo()})};
-const hm=iso=>new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',...zo()});
+const hm=iso=>new Date(iso).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',...zo()});
 
 const ICON={
  'Soccer':'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z" fill="currentColor"/>',
@@ -739,13 +742,23 @@ function art(f){
     <text x="150" y="132" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.pick)}</text>
     <text x="150" y="24" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="11" fill="#fff" opacity=".85" letter-spacing="1">${t(f.league)}</text>
    </g></svg>`}
+// "12:30 CET", "1:00 PM ET", "20:45 GMT" + date -> real time, so it shows in the visitor's chosen zone.
+const OFF={UTC:0,GMT:0,BST:1,CET:1,CEST:2,EET:2,IST:5.5,ET:null,EST:-5,EDT:-4,CT:null,CST:-6,CDT:-5,MT:null,MST:-7,MDT:-6,PT:null,PST:-8,PDT:-7};
+function fpKick(f){const m=/^\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*([a-z]{2,4})\s*$/i.exec(f.time||'');if(!m||!f.date)return null;
+  let h=+m[1]%12+(m[3]&&/pm/i.test(m[3])?12:0);if(!m[3])h=+m[1];const z=m[4].toUpperCase();
+  let off=OFF[z];if(off===undefined)return null;
+  if(off===null){const base={ET:-5,CT:-6,MT:-7,PT:-8}[z];const probe=new Date(f.date+'T12:00:00Z');
+    const us=new Date(probe.toLocaleString('en-US',{timeZone:{ET:'America/New_York',CT:'America/Chicago',MT:'America/Denver',PT:'America/Los_Angeles'}[z]}));
+    off=Math.round((us-new Date(probe.toLocaleString('en-US',{timeZone:'UTC'})))/36e5);if(isNaN(off))off=base}
+  const t=Date.parse(f.date+'T00:00:00Z')+(h*60+(+m[2]||0)-off*60)*6e4;return isNaN(t)?null:new Date(t)}
 function freePick(){const f=FP;if(!f||!f.pick){$('#fp').hidden=true;return}
   $('#fp').hidden=false;
-  const d=f.date?new Date(f.date+'T12:00:00'):null;
-  const when=d?d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}):'';
+  const ko=fpKick(f);let when='',time=f.time||'';
+  if(ko){when=ko.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',...zo()});time=ko.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short',...zo()})}
+  else if(f.date)when=new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
   $('#fp-tag').textContent=f.label||'Sunday free pick';
   $('#fp-art').innerHTML=art(f);
-  $('#fp-pk').innerHTML=`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${f.result?`<span class="res ${esc(f.result)}">${esc(String(f.result).toUpperCase())}</span>`:''}<small>${esc([f.league,when,f.time].filter(Boolean).join(' · '))}${f.sample?' · sample':''}</small>`}
+  $('#fp-pk').innerHTML=`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${f.result?`<span class="res ${esc(f.result)}">${esc(String(f.result).toUpperCase())}</span>`:''}<small>${esc([f.league,when,time].filter(Boolean).join(' · '))}${f.sample?' · sample':''}</small>`}
 function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'<div class="empty">Previews and news posts from the team will show up here.</div>';
@@ -811,8 +824,8 @@ function renderAll(){freePick();favs();sgp();strip();mini();games();odds();news(
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
   document.querySelectorAll('#fmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));odds();news();record(REC)}});
-$('#tz').value=TZ;if($('#tz').value!==TZ){TZ='';$('#tz').value=''}
-$('#tz').onchange=e=>{const wasToday=filt===ymd(new Date());TZ=e.target.value;if(wasToday)filt=ymd(new Date());try{localStorage.setItem('tz',TZ)}catch(err){}renderAll()};
+$('#tz').value=TZ;if($('#tz').value!==TZ){TZ='America/New_York';$('#tz').value=TZ}$('#tzname').textContent=zname();
+$('#tz').onchange=e=>{const wasToday=filt===ymd(new Date());TZ=e.target.value;if(wasToday)filt=ymd(new Date());try{localStorage.setItem('tz2',TZ)}catch(err){}$('#tzname').textContent=zname();renderAll()};
 const setFilt=f=>{filt=f;limit=40;games()};
 $('#days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)setFilt(b.dataset.d)};
 $('#stabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){SG=b.dataset.g;sportS='all';limit=40;games()}};
