@@ -907,6 +907,9 @@ function mergeClock(){if(!CLK||!CLK.games)return;
     g.clock=c.clock||'';g.goals=c.goals||null;g.leaders=c.leaders||null}}
 // Don't trust a stale schedule file: work out started/ended from the clock.
 const DUR=k=>/^soccer/.test(k)?2.4:/^basketball/.test(k)?2.8:/^icehockey/.test(k)?3:/^americanfootball/.test(k)?3.8:/^baseball/.test(k)?3.6:/^cricket/.test(k)?9:/^(mma|boxing)/.test(k)?6:3;
+// Some leagues only for one team's games (Saudi Pro League: Ronaldo's Al Nassr).
+const ONLY_TEAM={soccer_saudi_arabia_pro_league:/nassr/i};
+const onlyTeams=s=>ONLY_TEAM[s.key]?{...s,games:s.games.filter(g=>ONLY_TEAM[s.key].test(g.home+' '+g.away))}:s;
 function ageGames(){const now=Date.now();
   for(const s of sports)for(const g of s.games){const t=new Date(g.start).getTime(),end=t+DUR(s.key)*36e5;
     if(g.status==='upcoming'&&t<=now)g.status=now<end?'started':'final';
@@ -930,7 +933,7 @@ async function refresh(){const [sp,rec,fp,nw,cms,an]=await Promise.all([load('da
   const st=c.settings||{};
   if(st.discord)document.querySelectorAll('a[href^="https://discord.gg"]').forEach(a=>a.href=st.discord);
   if(st.signupForm&&st.signupField)SIGNUP={form:st.signupForm,field:st.signupField};PLAN=(sp&&sp.plan)||'';
-  sports=(sp&&sp.sports||[]).filter(s=>s.games.length);REC=rec;
+  sports=(sp&&sp.sports||[]).map(onlyTeams).filter(s=>s.games.length);REC=rec;
   if(sportS!=='all'&&sportS!=='fav'&&!sports.find(s=>s.key===sportS))sportS=FAV.l.length||FAV.t.length?'fav':'all';
   if(!refresh.done){refresh.done=1;filt=sports.some(x=>x.games.some(isLive))?'live':ymd(new Date())}
   if(!String(sportO).startsWith('golf:')&&!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;

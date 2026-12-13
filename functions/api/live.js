@@ -64,7 +64,9 @@ export async function onRequestGet({ env, request }) {
   let sched = { sports: [] };
   try { sched = await (await env.ASSETS.fetch(new URL("/data/sports.json", request.url))).json(); } catch {}
   const now = Date.now();
-  const games = k => (sched.sports.find(s => s.key === k) || { games: [] }).games;
+  // Saudi Pro League: only Al Nassr (Ronaldo) games count, so it takes an odds slot only when they play.
+  const ONLY_TEAM = { soccer_saudi_arabia_pro_league: /nassr/i };
+  const games = k => ((sched.sports.find(s => s.key === k) || { games: [] }).games).filter(g => !ONLY_TEAM[k] || ONLY_TEAM[k].test(`${g.home} ${g.away}`));
   const inPlay = k => games(k).some(g => { const t = Date.parse(g.start); return t < now && t > now - 4 * 3600e3 && g.status !== "final"; });
   const soon = k => games(k).some(g => { const t = Date.parse(g.start); return t > now && t < now + 48 * 3600e3; });
 
