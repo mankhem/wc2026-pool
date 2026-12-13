@@ -17,7 +17,20 @@ const SCORE_GROUPS = ["Cricket", "Rugby League", "Rugby Union", "Aussie Rules"];
 const ODDS_FIRST = ["soccer_italy_serie_a", "soccer_epl", "soccer_uefa_champs_league", "soccer_spain_la_liga",
   "americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb"];
 // Odds for every in-season sport in these groups too, up to MAX_ODDS sports in total (1 credit each per 3 hours).
-const ODDS_GROUPS = ["Mixed Martial Arts", "Boxing", "Tennis", "Cricket", "Rugby League", "Rugby Union", "Aussie Rules", "Soccer", "Basketball", "Ice Hockey"];
+const ODDS_GROUPS = ["Mixed Martial Arts", "Boxing", "Tennis", "Cricket", "Rugby League", "Rugby Union", "Aussie Rules", "Soccer"];
+// College basketball stays in; other basketball/hockey leagues (Euroleague, AHL, Liiga, PWHL, SHL...) are left out.
+const ODDS_EXTRA = ["basketball_ncaab"];
+// Cricket: only internationals and the IPL.
+const CRICKET_OK = ["cricket_test_match", "cricket_odi", "cricket_international_t20", "cricket_ipl"];
+const okCricket = k => !k.startsWith("cricket_") || CRICKET_OK.includes(k);
+// Soccer odds: only each country's top division, the European cups and the big domestic cups (no 2nd divisions, women's or minor leagues).
+const SOCCER_OK = ["soccer_epl", "soccer_spain_la_liga", "soccer_italy_serie_a", "soccer_germany_bundesliga", "soccer_france_ligue_one",
+  "soccer_netherlands_eredivisie", "soccer_portugal_primeira_liga", "soccer_turkey_super_league", "soccer_mexico_ligamx", "soccer_usa_mls",
+  "soccer_spl", "soccer_belgium_first_div", "soccer_brazil_campeonato", "soccer_argentina_primera_division", "soccer_saudi_arabia_pro_league",
+  "soccer_uefa_champs_league", "soccer_uefa_europa_league", "soccer_uefa_europa_conference_league", "soccer_uefa_nations_league",
+  "soccer_fifa_world_cup", "soccer_fa_cup", "soccer_england_efl_cup", "soccer_spain_copa_del_rey", "soccer_italy_coppa_italia",
+  "soccer_germany_dfb_pokal", "soccer_france_coupe_de_france"];
+const okSoccer = k => !k.startsWith("soccer_") || SOCCER_OK.includes(k);
 const MAX_ODDS = 20; // trimmed from 24 to make room for big-game extra markets (api/props.js)
 // Golf: The Odds API only has tournament-winner prices (majors). Free /sports list cached 12 h,
 // winner odds cached 12 h: about 4 tournaments x 2 a day = ~240 credits a month.
@@ -55,9 +68,10 @@ export async function onRequestGet({ env, request }) {
   const inPlay = k => games(k).some(g => { const t = Date.parse(g.start); return t < now && t > now - 4 * 3600e3 && g.status !== "final"; });
   const soon = k => games(k).some(g => { const t = Date.parse(g.start); return t > now && t < now + 48 * 3600e3; });
 
-  const byGroup = gs => sched.sports.filter(s => gs.includes(s.group)).map(s => s.key);
+  // In the order of the group list, so fight nights (MMA, boxing) come before the long soccer list.
+  const byGroup = gs => gs.flatMap(g => sched.sports.filter(s => s.group === g).map(s => s.key)).filter(okCricket);
   const scoreSports = [...new Set([...SCORE_SPORTS, ...byGroup(SCORE_GROUPS)])];
-  const oddsSports = [...new Set([...ODDS_FIRST, ...byGroup(ODDS_GROUPS)])].filter(soon).slice(0, MAX_ODDS);
+  const oddsSports = [...new Set([...ODDS_FIRST, ...ODDS_EXTRA, ...byGroup(ODDS_GROUPS)])].filter(okSoccer).filter(soon).slice(0, MAX_ODDS);
   const scores = {}, odds = {}, golf = [];
   await Promise.all([
     ...scoreSports.filter(inPlay).map(async k => {
