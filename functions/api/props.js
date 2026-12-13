@@ -1,10 +1,10 @@
 // Extra markets for the big soccer games: anytime goalscorer, total corners, both teams to score.
-// Costs 1 credit per market returned per call (so up to 3 per game). Each game is cached 12 hours,
-// and a daily cap stops spending after DAILY_CAP credits: at most ~720 credits a month.
+// Costs 1 credit per market returned per call (so up to 4 per game, shots on target included). Each game is cached 12 hours,
+// and a daily cap stops spending after DAILY_CAP credits: at most ~960 credits a month.
 const BASE = "https://api.the-odds-api.com/v4";
 const LEAGUES = ["soccer_italy_serie_a", "soccer_epl", "soccer_spain_la_liga", "soccer_germany_bundesliga", "soccer_france_ligue_one"];
-const MARKETS = "player_goal_scorer_anytime,alternate_totals_corners,btts";
-const TTL = 12 * 3600e3, DAILY_CAP = 24;
+const MARKETS = "player_goal_scorer_anytime,alternate_totals_corners,btts,player_shots_on_target";
+const TTL = 12 * 3600e3, DAILY_CAP = 32;
 
 const empty = h => new Response('{"props":null}', { headers: h });
 
@@ -41,7 +41,9 @@ export async function onRequestGet({ env, request }) {
     if (!corners || gap < corners.gap) corners = { line: +pt, over: x.Over, under: x.Under, gap };
   }
   if (corners) delete corners.gap;
-  const d = { scorers, btts, corners };
+  const shots = vals("player_shots_on_target").filter(o => o.name === "Over" && o.who && o.point === 0.5).sort((a, b) => a.price - b.price).slice(0, 6)
+    .map(o => ({ name: o.who, price: o.price }));
+  const d = { scorers, btts, corners, shots };
   await env.CONTENT.put(key, JSON.stringify({ t: Date.now(), d }), { expirationTtl: 3 * 86400 });
   return new Response(JSON.stringify({ props: d }), { headers });
 }
