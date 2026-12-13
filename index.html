@@ -167,6 +167,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .sgc h4{margin:0;font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sgc .kits{display:flex;gap:4px}.sgc .gm{font-weight:600;margin-top:-6px}
 .sgc ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.sgc li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;font-size:14px;color:var(--soft)}.sgc li small{color:var(--muted)}
+.sgc .lw{color:#5BE38A}.sgc .ll{color:#FF7A7A}.sgc .ln{color:var(--muted);font-size:11px}.sgc .gm .res{margin-left:6px;font-size:11px;vertical-align:middle}
 .sgc .pay{margin-top:auto;background:#0A0F18;border-radius:10px;padding:10px;text-align:center}.sgc .pay b{display:block;font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold);line-height:1}.sgc .pay span{font-size:13px;color:var(--muted)}
 .mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
 /* tiers */
@@ -787,7 +788,7 @@ function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#mw-wrap').hidden=!top.length;$('#mw').innerHTML=top.length?top.map(g=>`<div class="g"><div class="g-top">${esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
     <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>Best price</small></span></div>
     <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>Best price</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
-const PROPS={};const getProps=g=>PROPS[g.id]||(PROPS[g.id]=fetch(`api/props?sport=${g.lk}&event=${g.id}`).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>d&&d.props));
+const PROPS={};const getProps=g=>PROPS[g.id]||(PROPS[g.id]=fetch(`api/props?sport=${g.lk}&event=${g.id}${g.status==='upcoming'?'':'&after=1'}`).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>d&&d.props));
 let FAVIDS=[];const PROPL=['soccer_italy_serie_a','soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_france_ligue_one'];
 function favs(){const now=Date.now();
   const c=allGames().filter(g=>(isLive(g)||(g.status==='upcoming'&&new Date(g.start)-now<48*36e5))&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))
@@ -821,21 +822,34 @@ function parlay(cands){const P=PARLAY||{};const set=(P.cards||(P.legs?[P]:[])).f
 const kit=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;
   return `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z" fill="hsl(${h} 65% 55%)" stroke="#0A0F18" stroke-width="1"/></svg>`};
 const ball='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F0F4F8"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z" fill="#0A0F18"/></svg>';
-function sgpIdeas(g,p){const out=[],fav=g.ml&&g.ml.home&&g.ml.away?(g.ml.home.price<=g.ml.away.price?'home':'away'):null;
-  const ft=fav?g[fav]:null,fp=fav?g.ml[fav].price:null,sc=p.scorers||[],sh=p.shots||[],c=p.corners,b=p.btts;
-  if(b&&b.yes&&c&&c.over&&sc[0])out.push({t:'End to end action',legs:[{i:ball,x:'Both teams to score',d:b.yes},{i:ball,x:`Over ${c.line} total corners`,d:c.over},{i:ball,x:`${sc[0].name} to score`,d:sc[0].price}]});
-  if(ft&&b&&b.no&&c&&c.over)out.push({t:`${ft.split(' ').slice(-1)[0]} in command`,legs:[{i:kit(ft),x:`${ft} to win`,d:fp},{i:kit(ft),x:'Both teams to score: No',d:b.no},{i:ball,x:`Over ${c.line} total corners`,d:c.over}]});
-  if(sh.length>=2&&b&&b.yes)out.push({t:'Target practice',legs:[{i:ball,x:`${sh[0].name}: 1+ shots on target`,d:sh[0].price},{i:ball,x:`${sh[1].name}: 1+ shots on target`,d:sh[1].price},{i:ball,x:'Both teams to score',d:b.yes}]});
-  if(ft&&sc.length>=2)out.push({t:'Goal hunters',legs:[{i:kit(ft),x:`${ft} to win`,d:fp},{i:ball,x:`${sc[0].name} to score`,d:sc[0].price},{i:ball,x:`${sc[1].name} to score`,d:sc[1].price}]});
+function sgpIdeas(g,p){const ml=(g.ml&&g.ml.home&&g.ml.away)?g.ml:(p.ml&&p.ml.home&&p.ml.away?p.ml:null);
+  const out=[],fav=ml?(ml.home.price<=ml.away.price?'home':'away'):null;
+  const ft=fav?g[fav]:null,fp=fav?ml[fav].price:null,sc=p.scorers||[],sh=p.shots||[],c=p.corners,b=p.btts;
+  const BY={k:'btts',v:'yes'},BN={k:'btts',v:'no'},W={k:'win',side:fav},S={k:'stat'};
+  if(b&&b.yes&&c&&c.over&&sc[0])out.push({t:'End to end action',legs:[{i:ball,x:'Both teams to score',d:b.yes,g:BY},{i:ball,x:`Over ${c.line} total corners`,d:c.over,g:S},{i:ball,x:`${sc[0].name} to score`,d:sc[0].price,g:S}]});
+  if(ft&&b&&b.no&&c&&c.over)out.push({t:`${ft.replace(/\b(fc|bc|ac|as|ss|ssc|cf|afc|sc|cd|ud|rc|club)\b\.?/ig,'').replace(/\s+/g,' ').trim()} in command`,legs:[{i:kit(ft),x:`${ft} to win`,d:fp,g:W},{i:kit(ft),x:'Both teams to score: No',d:b.no,g:BN},{i:ball,x:`Over ${c.line} total corners`,d:c.over,g:S}]});
+  if(sh.length>=2&&b&&b.yes)out.push({t:'Target practice',legs:[{i:ball,x:`${sh[0].name}: 1+ shots on target`,d:sh[0].price,g:S},{i:ball,x:`${sh[1].name}: 1+ shots on target`,d:sh[1].price,g:S},{i:ball,x:'Both teams to score',d:b.yes,g:BY}]});
+  if(ft&&sc.length>=2)out.push({t:'Goal hunters',legs:[{i:kit(ft),x:`${ft} to win`,d:fp,g:W},{i:ball,x:`${sc[0].name} to score`,d:sc[0].price,g:S},{i:ball,x:`${sc[1].name} to score`,d:sc[1].price,g:S}]});
   return out}
-async function sgp(){const gs=allGames().filter(g=>FAVIDS.includes(g.id)&&PROPL.includes(g.lk)&&g.status==='upcoming'&&/^[a-f0-9]{32}$/.test(g.id));
+// Grade a leg from the final score: 'win', 'loss' or 'ng' (not graded: needs match stats).
+function legGrade(l,g){if(g.status!=='final'||g.hs==null||g.as==null)return '';const h=+g.hs,a=+g.as;
+  if(l.g.k==='btts'){const y=h>0&&a>0;return (l.g.v==='yes'?y:!y)?'win':'loss'}
+  if(l.g.k==='win'){const m=l.g.side==='home'?h-a:a-h;return m>0?'win':'loss'}
+  return 'ng'}
+const MARK={win:'<b class="lw" title="Won">✓</b>',loss:'<b class="ll" title="Lost">✗</b>',ng:'<small class="ln" title="Needs match stats">n/g</small>'};
+async function sgp(){const now=Date.now();
+  const gs=allGames().filter(g=>PROPL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&(FAVIDS.includes(g.id)||((isLive(g)||g.status==='final')&&now-new Date(g.start)<24*36e5&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))))
+    .sort((a,b)=>(a.status==='final')-(b.status==='final')||hot(b)-hot(a)).slice(0,6);
   const rows=[];
   for(const g of gs){const p=await getProps(g);if(!p)continue;const ideas=sgpIdeas(g,p);if(!ideas.length)continue;
-    rows.push(`<div class="sgl"><div class="sgl-h">${icon('Soccer')}${esc(g.sp)} · ${esc(tm(g.start))}</div><div class="sgr">${ideas.map(s=>{const tot=s.legs.reduce((m,l)=>m*l.d,1);
-      return `<div class="sgc"><h4>${esc(s.t)}<span class="kits">${kit(g.home)}${kit(g.away)}</span></h4><div class="gm">${esc(g.home)} v ${esc(g.away)}</div>
-      <ul>${s.legs.map(l=>`<li>${l.i}<span>${esc(l.x)}</span><small>${esc(price(l.d))}</small></li>`).join('')}</ul>
-      <div class="pay"><b>${esc(price(tot))}</b><span>$10 returns about $${(10*tot).toFixed(0)}</span></div></div>`}).join('')}</div></div>`)}
-  const html=rows.join('')+(rows.length?'<p class="note">Prices are the legs multiplied together. Same-game parlays are priced differently at each book, so your price will vary. 21+, bet responsibly.</p>':'');
+    const fin=g.status==='final'&&g.hs!=null,when=fin?`Final ${g.hs}-${g.as}`:isLive(g)?`In play · ${stat(g)}`:tm(g.start);
+    rows.push(`<div class="sgl"><div class="sgl-h">${icon('Soccer')}${esc(g.sp)} · ${esc(when)}</div><div class="sgr">${ideas.map(s=>{const tot=s.legs.reduce((m,l)=>m*l.d,1);
+      const gr=s.legs.map(l=>legGrade(l,g)),lost=gr.includes('loss'),ng=gr.includes('ng');
+      const badge=!fin?'':lost?'<span class="res loss">LOSS</span>':ng?'<span class="res push" title="Scorer, corners and shots legs need match stats">PART GRADED</span>':'<span class="res win">WIN</span>';
+      return `<div class="sgc"><h4>${esc(s.t)}<span class="kits">${kit(g.home)}${kit(g.away)}</span></h4><div class="gm">${esc(g.home)} v ${esc(g.away)} ${badge}</div>
+      <ul>${s.legs.map((l,i)=>`<li>${l.i}<span>${esc(l.x)}</span><small>${gr[i]?MARK[gr[i]]:esc(price(l.d))}</small></li>`).join('')}</ul>
+      <div class="pay"><b>${esc(price(tot))}</b><span>${fin?'Price before kickoff':`$10 returns about $${(10*tot).toFixed(0)}`}</span></div></div>`}).join('')}</div></div>`)}
+  const html=rows.join('')+(rows.length?'<p class="note">Prices are the legs multiplied together. Same-game parlays are priced differently at each book, so your price will vary. 21+, bet responsibly. After the game, winner and both-teams-to-score legs are marked ✓ or ✗. Scorer, corners and shots legs show n/g (not graded) because they need match stats.</p>':'');
   if(html!==SGPH){SGPH=html;$('#sgplist').innerHTML=html}$('#sgp').hidden=!rows.length}
 let SGPH='';
 function renderAll(){freePick();favs();sgp();strip();mini();games();odds();news();athleteNews();record(REC)}

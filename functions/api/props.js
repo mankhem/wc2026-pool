@@ -13,6 +13,8 @@ export async function onRequestGet({ env, request }) {
   const q = new URL(request.url).searchParams, sport = q.get("sport") || "", ev = q.get("event") || "";
   if (!env.ODDS_API_KEY || !env.CONTENT || !LEAGUES.includes(sport) || !/^[a-f0-9]{32}$/.test(ev)) return empty(headers);
   const key = "pr:" + ev, hit = await env.CONTENT.get(key, "json");
+  if (hit && q.get("after") === "1") return new Response(JSON.stringify({ props: hit.d }), { headers }); // finished/live game: cached only, no credits
+  if (!hit && q.get("after") === "1") return empty(headers);
   if (hit && Date.now() - hit.t < TTL) return new Response(JSON.stringify({ props: hit.d }), { headers });
   // daily spend cap
   const day = "prcap:" + new Date().toISOString().slice(0, 10), used = +(await env.CONTENT.get(day) || 0);
@@ -43,7 +45,10 @@ export async function onRequestGet({ env, request }) {
   if (corners) delete corners.gap;
   const shots = vals("player_shots_on_target").filter(o => o.name === "Over" && o.who && o.point === 0.5).sort((a, b) => a.price - b.price).slice(0, 6)
     .map(o => ({ name: o.who, price: o.price }));
-  const d = { scorers, btts, corners, shots };
+  if (!scorers.length && !btts && !corners && !shots.length && hit) return new Response(JSON.stringify({ props: hit.d }), { headers }); // game over: keep the last good data
+  let ml = hit && hit.d && hit.d.ml || null;
+  try { const od = await env.CONTENT.get("od:" + sport, "json"); if (od && od.d && od.d[ev]) ml = od.d[ev]; } catch {}
+  const d = { scorers, btts, corners, shots, ml };
   await env.CONTENT.put(key, JSON.stringify({ t: Date.now(), d }), { expirationTtl: 3 * 86400 });
   return new Response(JSON.stringify({ props: d }), { headers });
 }
