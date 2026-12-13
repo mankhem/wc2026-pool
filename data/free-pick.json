@@ -1,15 +1,19 @@
 {
- "label": "Sunday free pick",
- "game": "Lazio vs Roma",
- "league": "Derby della Capitale",
- "pick": "Over 2.5 goals",
- "odds": "-170",
+ "label": "Free pick",
+ "game": "Bills vs Packers",
+ "league": "NFL",
+ "sport": "American Football",
+ "pick": "Over 51.5 points",
+ "odds": "",
  "date": "2026-12-13",
- "time": "6:30 AM ET",
- "result": "win",
- "short": "OVER 2.5 · -170",
+ "time": "8:20 PM ET",
+ "result": "",
+ "short": "OVER 51.5",
+ "note": "",
  "colors": [
-  "#7EC8E3",
-  "#8E1F2F"
- ]
+  "#00338D",
+  "#203731"
+ ],
+ "called": "2026-12-13",
+ "updated": "2026-12-13T19:44:20+00:00"
 }

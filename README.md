@@ -17,6 +17,10 @@ A one-page site with live scores, schedules, best moneyline odds and a public tr
 
 Only picks that were posted and have been graded are exported, so live picks stay in the Discord.
 
+Free picks count in the public record too (1 unit each at the posted odds). Graded free picks live in `data/free-picks.json` plus Cloudflare KV `fp-history`: when a new free pick is saved in Admin, the old one moves there by itself with its result (set in Admin, or worked out from the final score).
+
+**Standing rule for every track record entry:** show the date the pick was called, the sport and league, the game, the pick and odds, the final score and the result (plus profit in units).
+
 ## Odds API credits
 
 The free Odds API plan has 500 credits a month. With `PLAN: free` in the workflow the site shows schedules only and uses 0 credits, so it never eats into the picks bot. Live scores and odds need `PLAN: paid` and a paid plan ($30 a month for 20,000 credits covers the bot and the site together).
@@ -25,6 +29,9 @@ The free Odds API plan has 500 credits a month. With `PLAN: free` in the workflo
 Each refresh costs 3 credits per sport (scores + moneyline odds). 8 leagues every 3 hours is about 5,800 credits a month, on top of what the picks bot uses. Change the schedule in `.github/workflows/update-data.yml` or the sports list there.
 
 ## Weekly free pick
+
+**Standing rule for every pick banner (free pick and any future ones):** show Sport · League · day · kickoff time, for example "American Football · NFL · Sunday, Dec 13 · 8:20 PM ET". The site finds the sport, league and kickoff from the schedule by the team names, so in Admin you only need the teams and the pick. The write-up (Admin "Write-up") always goes under the pick.
+
 
 Edit `data/free-pick.json` on GitHub (open the file, tap the pencil, change the text, Commit changes). `game` is "Team A vs Team B", `short` is the text on the picture, `colors` are the two team colors. Set `result` to `win`, `loss` or `push` after the game to show the badge. Leave `pick` empty to hide the banner.
 

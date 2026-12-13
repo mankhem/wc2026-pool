@@ -1,0 +1,6 @@
+{
+ "note": "Free picks already graded. New ones are added automatically (Cloudflare KV fp-history) when the next free pick is saved in Admin.",
+ "picks": [
+  {"called": "2026-12-13", "gameDate": "2026-12-13", "sport": "Soccer", "league": "Serie A", "game": "Lazio vs Roma", "pick": "Over 2.5 goals", "odds": "-170", "final": "Lazio 2-1 Roma", "result": "win"}
+ ]
+}
