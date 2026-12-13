@@ -5,11 +5,11 @@
 //  - Scores: 2 credits per sport, at most every 10 minutes, and only while that sport has a game in progress.
 //    About 20 sport-hours a day (college basketball included) -> ~7,200 credits a month.
 //  - Odds: 1 credit per sport, at most every 3 hours, only for sports with games in the next 2 days.
-//    Up to 21 sports -> at most ~5,000 credits a month.
+//    Up to 20 sports -> at most ~4,800 credits a month.
 //  - Cricket/rugby/AFL live scores while in play -> ~1,500 credits a month.
 //  - Golf tournament winners: ~240 a month.
-//  - Big-game extra markets (api/props.js): capped at ~960 a month.
-//  Worst case total about 14,850 a month.
+//  - Big-game extra markets (api/props.js): soccer capped at ~960, NFL ~300 a month.
+//  Worst case total about 14,950 a month.
 const BASE = "https://api.the-odds-api.com/v4";
 const SCORE_SPORTS = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb", "americanfootball_ncaaf", "basketball_ncaab"];
 // Also try live scores for these sport groups (The Odds API covers scores for some of them; unsupported ones are skipped for a day).
@@ -18,7 +18,7 @@ const ODDS_FIRST = ["soccer_italy_serie_a", "soccer_epl", "soccer_uefa_champs_le
   "americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb"];
 // Odds for every in-season sport in these groups too, up to MAX_ODDS sports in total (1 credit each per 3 hours).
 const ODDS_GROUPS = ["Mixed Martial Arts", "Boxing", "Tennis", "Cricket", "Rugby League", "Rugby Union", "Aussie Rules", "Soccer", "Basketball", "Ice Hockey"];
-const MAX_ODDS = 21; // trimmed from 24 to make room for big-game extra markets (api/props.js)
+const MAX_ODDS = 20; // trimmed from 24 to make room for big-game extra markets (api/props.js)
 // Golf: The Odds API only has tournament-winner prices (majors). Free /sports list cached 12 h,
 // winner odds cached 12 h: about 4 tournaments x 2 a day = ~240 credits a month.
 const GOLF_TTL = 12 * 3600e3;

@@ -377,7 +377,7 @@ footer b{color:var(--soft)}
 </div></section>
 
 <section id="sgp" style="padding:36px 0 0" hidden><div class="wrap">
-  <div class="sec-h"><div><h2>Same-game parlay ideas</h2><p>Themed parlays for the biggest games, built automatically from the best prices on the board. Not Swami Ji picks.</p></div></div>
+  <div class="sec-h"><div><h2>Same-game parlay ideas</h2><p>Themed parlays for the biggest soccer and NFL games, built automatically from the best prices on the board. Not Swami Ji picks.</p></div></div>
   <div id="sgplist"></div>
 </div></section>
 
@@ -789,6 +789,7 @@ function news(){const n=(NEWS&&NEWS.posts)||[];
     <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>Best price</small></span></div>
     <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>Best price</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
 const PROPS={};const getProps=g=>PROPS[g.id]||(PROPS[g.id]=fetch(`api/props?sport=${g.lk}&event=${g.id}${g.status==='upcoming'?'':'&after=1'}`).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>d&&d.props));
+const NFLL=['americanfootball_nfl'];
 let FAVIDS=[];const PROPL=['soccer_italy_serie_a','soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_france_ligue_one'];
 function favs(){const now=Date.now();
   const c=allGames().filter(g=>(isLive(g)||(g.status==='upcoming'&&new Date(g.start)-now<48*36e5))&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))
@@ -831,25 +832,39 @@ function sgpIdeas(g,p){const ml=(g.ml&&g.ml.home&&g.ml.away)?g.ml:(p.ml&&p.ml.ho
   if(sh.length>=2&&b&&b.yes)out.push({t:'Target practice',legs:[{i:ball,x:`${sh[0].name}: 1+ shots on target`,d:sh[0].price,g:S},{i:ball,x:`${sh[1].name}: 1+ shots on target`,d:sh[1].price,g:S},{i:ball,x:'Both teams to score',d:b.yes,g:BY}]});
   if(ft&&sc.length>=2)out.push({t:'Goal hunters',legs:[{i:kit(ft),x:`${ft} to win`,d:fp,g:W},{i:ball,x:`${sc[0].name} to score`,d:sc[0].price,g:S},{i:ball,x:`${sc[1].name} to score`,d:sc[1].price,g:S}]});
   return out}
-// Grade a leg from the final score: 'win', 'loss' or 'ng' (not graded: needs match stats).
+const sgn=n=>(n>0?'+':'')+n;
+function nflIdeas(g,p){const ml=(g.ml&&g.ml.home&&g.ml.away)?g.ml:(p.ml&&p.ml.home&&p.ml.away?p.ml:null),sp=p.spread,t=p.total,td=p.tds||[],qb=p.pass||[];
+  const fav=sp?(sp.home.point<0?'home':'away'):ml?(ml.home.price<=ml.away.price?'home':'away'):null,dog=fav==='home'?'away':'home';
+  const ft=fav?g[fav]:null,dt=fav?g[dog]:null,out=[],S={k:'stat'};
+  const nick=n=>String(n).split(' ').slice(-1)[0];
+  if(t&&td.length>=2)out.push({t:'Shootout',legs:[{i:ball,x:`Over ${t.line} total points`,d:t.over,g:{k:'tot',side:'over',line:t.line}},{i:ball,x:`${td[0].name} anytime TD`,d:td[0].price,g:S},{i:ball,x:`${td[1].name} anytime TD`,d:td[1].price,g:S}]});
+  if(sp&&ft&&td[0]&&qb[0])out.push({t:`${nick(ft)} roll`,legs:[{i:kit(ft),x:`${ft} ${sgn(sp[fav].point)}`,d:sp[fav].price,g:{k:'spr',side:fav,point:sp[fav].point}},{i:ball,x:`${td[0].name} anytime TD`,d:td[0].price,g:S},{i:ball,x:`${qb[0].name} over ${qb[0].line} pass yds`,d:qb[0].over,g:S}]});
+  if(qb.length>=2&&t)out.push({t:'Air raid',legs:[{i:ball,x:`${qb[0].name} over ${qb[0].line} pass yds`,d:qb[0].over,g:S},{i:ball,x:`${qb[1].name} over ${qb[1].line} pass yds`,d:qb[1].over,g:S},{i:ball,x:`Over ${t.line} total points`,d:t.over,g:{k:'tot',side:'over',line:t.line}}]});
+  if(t&&sp&&ml&&ft)out.push({t:'Grind it out',legs:[{i:ball,x:`Under ${t.line} total points`,d:t.under,g:{k:'tot',side:'under',line:t.line}},{i:kit(dt),x:`${dt} ${sgn(sp[dog].point)}`,d:sp[dog].price,g:{k:'spr',side:dog,point:sp[dog].point}},{i:kit(ft),x:`${ft} to win`,d:ml[fav].price,g:{k:'win',side:fav}}]});
+  return out}
+// Grade a leg from the final score: 'win', 'loss', 'push' or 'ng' (not graded: needs player/match stats).
 function legGrade(l,g){if(g.status!=='final'||g.hs==null||g.as==null)return '';const h=+g.hs,a=+g.as;
+  if(l.g.k==='tot'){const d=(h+a)-l.g.line;return d===0?'push':(l.g.side==='over'?d>0:d<0)?'win':'loss'}
+  if(l.g.k==='spr'){const m=(l.g.side==='home'?h-a:a-h)+l.g.point;return m===0?'push':m>0?'win':'loss'}
   if(l.g.k==='btts'){const y=h>0&&a>0;return (l.g.v==='yes'?y:!y)?'win':'loss'}
   if(l.g.k==='win'){const m=l.g.side==='home'?h-a:a-h;return m>0?'win':'loss'}
   return 'ng'}
-const MARK={win:'<b class="lw" title="Won">✓</b>',loss:'<b class="ll" title="Lost">✗</b>',ng:'<small class="ln" title="Needs match stats">n/g</small>'};
+const MARK={win:'<b class="lw" title="Won">✓</b>',loss:'<b class="ll" title="Lost">✗</b>',push:'<small class="ln" title="Push">push</small>',ng:'<small class="ln" title="Needs match stats">n/g</small>'};
 async function sgp(){const now=Date.now();
   const gs=allGames().filter(g=>PROPL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&(FAVIDS.includes(g.id)||((isLive(g)||g.status==='final')&&now-new Date(g.start)<24*36e5&&(nBig(g)||RANK.slice(0,4).includes(g.lk)))))
-    .sort((a,b)=>(a.status==='final')-(b.status==='final')||hot(b)-hot(a)).slice(0,6);
+    .sort((a,b)=>(a.status==='final')-(b.status==='final')||hot(b)-hot(a)).slice(0,6)
+    .concat(allGames().filter(g=>NFLL.includes(g.lk)&&/^[a-f0-9]{32}$/.test(g.id)&&!(g.status==='final'&&g.hs==null)&&Math.abs(new Date(g.start)-now)<24*36e5)
+      .sort((a,b)=>{const o=g=>g.status==='upcoming'?0:g.status==='final'?2:1;return o(a)-o(b)||a.start.localeCompare(b.start)}).slice(0,3));
   const rows=[];
-  for(const g of gs){const p=await getProps(g);if(!p)continue;const ideas=sgpIdeas(g,p);if(!ideas.length)continue;
+  for(const g of gs){const p=await getProps(g);if(!p)continue;const ideas=NFLL.includes(g.lk)?nflIdeas(g,p):sgpIdeas(g,p);if(!ideas.length)continue;
     const fin=g.status==='final'&&g.hs!=null,when=fin?`Final ${g.hs}-${g.as}`:isLive(g)?`In play · ${stat(g)}`:tm(g.start);
-    rows.push(`<div class="sgl"><div class="sgl-h">${icon('Soccer')}${esc(g.sp)} · ${esc(when)}</div><div class="sgr">${ideas.map(s=>{const tot=s.legs.reduce((m,l)=>m*l.d,1);
+    rows.push(`<div class="sgl"><div class="sgl-h">${icon(NFLL.includes(g.lk)?'American Football':'Soccer')}${esc(g.sp)} · ${esc(when)}</div><div class="sgr">${ideas.map(s=>{const tot=s.legs.reduce((m,l)=>m*l.d,1);
       const gr=s.legs.map(l=>legGrade(l,g)),lost=gr.includes('loss'),ng=gr.includes('ng');
-      const badge=!fin?'':lost?'<span class="res loss">LOSS</span>':ng?'<span class="res push" title="Scorer, corners and shots legs need match stats">PART GRADED</span>':'<span class="res win">WIN</span>';
+      const badge=!fin?'':lost?'<span class="res loss">LOSS</span>':ng?'<span class="res push" title="Player and stat legs need match stats">PART GRADED</span>':gr.includes('win')?'<span class="res win">WIN</span>':'<span class="res push">PUSH</span>';
       return `<div class="sgc"><h4>${esc(s.t)}<span class="kits">${kit(g.home)}${kit(g.away)}</span></h4><div class="gm">${esc(g.home)} v ${esc(g.away)} ${badge}</div>
       <ul>${s.legs.map((l,i)=>`<li>${l.i}<span>${esc(l.x)}</span><small>${gr[i]?MARK[gr[i]]:esc(price(l.d))}</small></li>`).join('')}</ul>
       <div class="pay"><b>${esc(price(tot))}</b><span>${fin?'Price before kickoff':`$10 returns about $${(10*tot).toFixed(0)}`}</span></div></div>`}).join('')}</div></div>`)}
-  const html=rows.join('')+(rows.length?'<p class="note">Prices are the legs multiplied together. Same-game parlays are priced differently at each book, so your price will vary. 21+, bet responsibly. After the game, winner and both-teams-to-score legs are marked ✓ or ✗. Scorer, corners and shots legs show n/g (not graded) because they need match stats.</p>':'');
+  const html=rows.join('')+(rows.length?'<p class="note">Prices are the legs multiplied together. Same-game parlays are priced differently at each book, so your price will vary. 21+, bet responsibly. After the game, winner, spread, total and both-teams-to-score legs are marked ✓ or ✗. Player legs (scorers, touchdowns, yards, shots) and corners show n/g (not graded) because they need match stats.</p>':'');
   if(html!==SGPH){SGPH=html;$('#sgplist').innerHTML=html}$('#sgp').hidden=!rows.length}
 let SGPH='';
 function renderAll(){freePick();favs();sgp();strip();mini();games();odds();news();athleteNews();record(REC)}
