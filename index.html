@@ -254,7 +254,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .g1 .a{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g1 .sc{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1;background:#0A0F18;border-radius:7px;padding:5px 0}
 .g1 .sc.l{color:var(--live)}.g1 .sc.v{font-family:'Outfit',sans-serif;font-size:13px;color:var(--muted);background:none}
-.g1 .od{display:flex;gap:4px}.g1 .od .odd{min-width:50px;padding:3px 5px;font-size:13px}
+.g1 .od{display:flex;gap:4px;align-items:center}.g1 .pg{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);line-height:1.1;max-width:44px;text-align:right}.g1 .od .odd{min-width:50px;padding:3px 5px;font-size:13px}
 @media(max-width:600px){.g1{grid-template-columns:46px minmax(0,1fr) 52px minmax(0,1fr);gap:6px;padding:10px 8px;font-size:14px}.g1 .od{display:none}.g1 .t{font-size:12px}}
 @keyframes flash{0%,100%{background:none}20%,60%{background:rgba(240,180,41,.28)}}
 .g1.flash{animation:flash 2.4s ease 2}
@@ -629,7 +629,7 @@ function games(){leagues();
     <span class="h ${win(g,'h')?'lose':''}">${esc(g.home)}</span>
     <span class="sc ${isLive(g)?'l':''} ${sc?'':'v'}">${sc?`${esc(g.hs)} - ${esc(g.as)}`:'vs'}</span>
     <span class="a ${win(g,'a')?'lose':''}">${esc(g.away)}</span>
-    <span class="od">${g.ml&&g.ml.away&&g.ml.home?`<span class="odd">${esc(price(g.ml.home.price))}</span><span class="odd">${esc(price(g.ml.away.price))}</span>`:''}</span></button>`}).join('')}`).join('')}</div>`;
+    <span class="od">${g.ml&&g.ml.away&&g.ml.home?`${isLive(g)?'<small class="pg">Pre-game</small>':''}<span class="odd">${esc(price(g.ml.home.price))}</span><span class="odd">${esc(price(g.ml.away.price))}</span>`:''}</span></button>`}).join('')}`).join('')}</div>`;
   Object.assign(PREV,fresh);FIRSTRENDER=false}
 
 function strip(){const all=allGames();const live=all.filter(isLive).sort((a,b)=>hot(b)-hot(a)||rk(a)-rk(b));
@@ -648,7 +648,7 @@ function details(id){const g=allGames().find(x=>x.id===id);if(!g)return;
   $('#dlg').innerHTML=`<div class="lgn" style="color:var(--muted)">${esc(g.sp)}</div><h3 id="dlg-h">${esc(g.away)} vs ${esc(g.home)}</h3>
     <div class="vs"><b>${esc(g.away)}</b><span class="sc">${g.status==='upcoming'||(g.status==='started'&&g.hs==null)?'vs':`${esc(g.as??'')}–${esc(g.hs??'')}`}</span><b>${esc(g.home)}</b></div>
     <div class="facts"><div>${g.status==='live'?'<b style="color:var(--live)">Live now'+(clk(g)?' · '+esc(clk(g)):'')+'</b>'+(socMin(g)&&!g.clock?' <small>(minute estimated from kickoff)</small>':''):g.status==='started'?'<b style="color:var(--live)">In progress</b> (started '+esc(tm(g.start))+'). Live score not available for this league yet.':g.status==='final'?'Final score':'Kickoff: <b>'+esc(tm(g.start))+'</b>'}</div>
-    ${g.ml&&(g.ml.home||g.ml.away)?`<div>Best moneyline: ${esc(g.away)} <b>${esc(price(g.ml.away?.price))}</b>${g.ml.draw?` · Draw <b>${esc(price(g.ml.draw.price))}</b>`:''} · ${esc(g.home)} <b>${esc(price(g.ml.home?.price))}</b></div>`:''}</div>
+    ${g.ml&&(g.ml.home||g.ml.away)?`<div>${isLive(g)||g.status==='final'?'Pre-game moneyline':'Best moneyline'}: ${esc(g.away)} <b>${esc(price(g.ml.away?.price))}</b>${g.ml.draw?` · Draw <b>${esc(price(g.ml.draw.price))}</b>`:''} · ${esc(g.home)} <b>${esc(price(g.ml.home?.price))}</b></div>`:''}</div>
     ${g.goals&&g.goals.length?`<div class="note2" style="border-color:var(--line)"><b>Goals</b>${g.goals.map(x=>`<div class="sl"><span>${esc(x.min)}</span><b>${esc(x.name)}</b><small>${esc(x.team||'')} ${esc(x.sc||'')}</small></div>`).join('')}</div>`:''}
     ${g.leaders&&g.leaders.length?`<div class="note2" style="border-color:var(--line)"><b>Top scorers this game</b>${g.leaders.map(x=>`<div class="sl"><span>${esc(x.team)}</span><b>${esc(x.name)}</b><small>${esc(x.line)}</small></div>`).join('')}</div>`:''}
     <div id="props"></div>
@@ -683,7 +683,7 @@ function odds(){const hasO=s=>s.games.some(g=>g.status!=='final'&&g.ml&&(g.ml.ho
   const s=sports.find(x=>x.key===sportO);
   const gs=s?s.games.filter(g=>g.status!=='final'&&g.ml&&(g.ml.home||g.ml.away)).sort((a,b)=>a.start.localeCompare(b.start)):[];
   const o=x=>`<span class="odd">${x?esc(price(x.price)):'–'}<small>${x?'Best price':''}</small></span>`;
-  $('#oddsList').innerHTML=gs.length?gs.map(g=>`<div class="g"><div class="g-top">${status(g)}<span>Best moneyline</span></div>
+  $('#oddsList').innerHTML=gs.length?gs.map(g=>`<div class="g"><div class="g-top">${status(g)}<span>${isLive(g)?'Pre-game odds':'Best moneyline'}</span></div>
     <div class="row"><span class="n">${esc(g.away)}</span><span></span>${o(g.ml.away)}</div>
     ${g.ml.draw?`<div class="row"><span class="n">Draw</span><span></span>${o(g.ml.draw)}</div>`:''}
     <div class="row"><span class="n">${esc(g.home)}</span><span></span>${o(g.ml.home)}</div></div>`).join('')
@@ -795,7 +795,7 @@ function favs(){const now=Date.now();
   const hasP=parlay(allGames().filter(g=>g.status==='upcoming'&&new Date(g.start)-now<48*36e5&&(nBig(g)||RANK.slice(0,4).includes(g.lk))).sort((a,b)=>hot(b)-hot(a)||a.start.localeCompare(b.start)));
   $('#favs').hidden=!c.length&&!hasP;FAVIDS=c.map(g=>g.id);
   $('#favlist').innerHTML=c.map(g=>{const sc=g.hs!=null&&g.as!=null;const o=x=>x?`<span class="odd">${esc(price(x.price))}<small>Best price</small></span>`:'';
-    return `<div class="g fv" data-id="${esc(g.id)}" role="button" tabindex="0"><div class="g-top">${isLive(g)?`<span class="l">${esc(stat(g))}</span>`:esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
+    return `<div class="g fv" data-id="${esc(g.id)}" role="button" tabindex="0"><div class="g-top">${isLive(g)?`<span class="l">${esc(stat(g))}</span>`:esc(tm(g.start))}<span>${isLive(g)&&g.ml?'Pre-game odds · ':''}${esc(g.sp)}</span></div>
     <div class="row"><span class="n">${esc(g.home)}</span><span class="s">${sc?esc(g.hs):''}</span>${g.ml?o(g.ml.home):''}</div>
     ${g.ml&&g.ml.draw?`<div class="row"><span class="n">Draw</span><span></span>${o(g.ml.draw)}</div>`:''}
     <div class="row"><span class="n">${esc(g.away)}</span><span class="s">${sc?esc(g.as):''}</span>${g.ml?o(g.ml.away):''}</div>
