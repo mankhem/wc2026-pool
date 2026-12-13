@@ -751,14 +751,30 @@ function fpKick(f){const m=/^\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*([a-z]{2,4})
     const us=new Date(probe.toLocaleString('en-US',{timeZone:{ET:'America/New_York',CT:'America/Chicago',MT:'America/Denver',PT:'America/Los_Angeles'}[z]}));
     off=Math.round((us-new Date(probe.toLocaleString('en-US',{timeZone:'UTC'})))/36e5);if(isNaN(off))off=base}
   const t=Date.parse(f.date+'T00:00:00Z')+(h*60+(+m[2]||0)-off*60)*6e4;return isNaN(t)?null:new Date(t)}
+// Grade the free pick by itself once its game is final (uses the scores the site already has; no credits).
+function fpGame(f){const t=String(f.game||'').split(/\s+(?:vs\.?|v\.?|-|@)\s+/i);if(t.length<2)return null;
+  const day=f.date?Date.parse(f.date+'T12:00:00Z'):null;
+  return allGames().find(g=>((sameT(g.home,t[0])&&sameT(g.away,t[1]))||(sameT(g.home,t[1])&&sameT(g.away,t[0])))&&(!day||Math.abs(new Date(g.start)-day)<36*36e5))||null}
+function fpGrade(f,g){if(!g||g.status!=='final'||g.hs==null||g.as==null)return '';
+  const h=+g.hs,a=+g.as,tot=h+a,pk=String(f.pick||''),cmp=(x,y)=>x>y?'win':x<y?'loss':'push';let m;
+  if(m=/\bover\s*([\d.]+)/i.exec(pk))return cmp(tot,+m[1]);
+  if(m=/\bunder\s*([\d.]+)/i.exec(pk))return cmp(+m[1],tot);
+  if(/both teams to score|\bbtts\b/i.test(pk))return (/\bno\b/i.test(pk)?(h===0||a===0):(h>0&&a>0))?'win':'loss';
+  if(/^\s*draw\b/i.test(pk))return h===a?'win':'loss';
+  const side=sameT(pk.replace(/[-+][\d.]+.*$|\b(to win|ml|moneyline|win)\b.*$/ig,''),g.home)?'h':sameT(pk.replace(/[-+][\d.]+.*$|\b(to win|ml|moneyline|win)\b.*$/ig,''),g.away)?'a':null;
+  if(!side)return '';const mine=side==='h'?h:a,theirs=side==='h'?a:h;
+  if(m=/([-+]\d+(?:\.\d+)?)\s*$/.exec(pk.replace(/\s*(goals?|points?|runs?)\s*$/i,'')))return cmp(mine+ +m[1],theirs);
+  if(/\b(to win|ml|moneyline|win)\b/i.test(pk))return mine>theirs?'win':mine<theirs?'loss':(/soccer/.test(g.lk)?'loss':'push');
+  return ''}
 function freePick(){const f=FP;if(!f||!f.pick){$('#fp').hidden=true;return}
+  const fg=fpGame(f),auto=!f.result?fpGrade(f,fg):'',res=f.result||auto,fin=fg&&fg.status==='final'&&fg.hs!=null?` · Final ${fg.home} ${fg.hs}-${fg.as} ${fg.away}`:'';
   $('#fp').hidden=false;
   const ko=fpKick(f);let when='',time=f.time||'';
   if(ko){when=ko.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',...zo()});time=ko.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short',...zo()})}
   else if(f.date)when=new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
   $('#fp-tag').textContent=f.label||'Sunday free pick';
   $('#fp-art').innerHTML=art(f);
-  $('#fp-pk').innerHTML=`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${f.result?`<span class="res ${esc(f.result)}">${esc(String(f.result).toUpperCase())}</span>`:''}<small>${esc([f.league,when,time].filter(Boolean).join(' · '))}${f.sample?' · sample':''}</small>`}
+  $('#fp-pk').innerHTML=`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:''}<small>${esc([f.league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>`}
 function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'<div class="empty">Previews and news posts from the team will show up here.</div>';
