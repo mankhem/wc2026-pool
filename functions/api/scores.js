@@ -1,7 +1,10 @@
 // Live soccer scores straight from football-data.org, cached for 60 seconds.
 // Needs FOOTBALL_DATA_TOKEN in the Cloudflare project's Variables and Secrets.
 // With the cache, a busy site still makes about one call a minute (free plan allows 10).
-const COMPS = { SA: "soccer_italy_serie_a", PL: "soccer_epl", PD: "soccer_spain_la_liga", CL: "soccer_uefa_champs_league" };
+// Every top league the free plan covers.
+const COMPS = { SA: "soccer_italy_serie_a", PL: "soccer_epl", PD: "soccer_spain_la_liga", CL: "soccer_uefa_champs_league",
+  BL1: "soccer_germany_bundesliga", FL1: "soccer_france_ligue_one", DED: "soccer_netherlands_eredivisie", PPL: "soccer_portugal_primeira_liga",
+  BSA: "soccer_brazil_campeonato", WC: "soccer_fifa_world_cup" };
 const STATUS = { IN_PLAY: "live", PAUSED: "live", FINISHED: "final", AWARDED: "final" };
 
 export async function onRequestGet({ env, request, waitUntil }) {

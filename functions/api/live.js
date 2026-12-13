@@ -7,9 +7,10 @@
 //  - Odds: 1 credit per sport, at most every 3 hours, only for sports with games in the next 2 days.
 //    Up to 20 sports -> at most ~4,800 credits a month.
 //  - Cricket/rugby/AFL live scores while in play -> ~1,500 credits a month.
+//  - Soccer scores for top leagues football-data does not cover (Belgium, Scotland, Liga MX, MLS, Europa, cups) while in play -> ~1,000.
 //  - Golf tournament winners: ~240 a month.
 //  - Big-game extra markets (api/props.js): soccer capped at ~960, NFL ~300, Al Nassr games ~50 a month.
-//  Worst case total about 14,950 a month.
+//  Typical about 11,000; worst case about 15,500 a month (bot not included).
 const BASE = "https://api.the-odds-api.com/v4";
 const SCORE_SPORTS = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb", "americanfootball_ncaaf", "basketball_ncaab"];
 // Also try live scores for these sport groups (The Odds API covers scores for some of them; unsupported ones are skipped for a day).
@@ -72,7 +73,11 @@ export async function onRequestGet({ env, request }) {
 
   // In the order of the group list, so fight nights (MMA, boxing) come before the long soccer list.
   const byGroup = gs => gs.flatMap(g => sched.sports.filter(s => s.group === g).map(s => s.key)).filter(okCricket);
-  const scoreSports = [...new Set([...SCORE_SPORTS, ...byGroup(SCORE_GROUPS)])];
+  // Top soccer leagues that football-data's free plan does not cover get scores here, only while a game is in play.
+  const FD_FREE = ["soccer_italy_serie_a", "soccer_epl", "soccer_spain_la_liga", "soccer_uefa_champs_league", "soccer_germany_bundesliga",
+    "soccer_france_ligue_one", "soccer_netherlands_eredivisie", "soccer_portugal_primeira_liga", "soccer_brazil_campeonato", "soccer_fifa_world_cup"];
+  const soccerScores = SOCCER_OK.filter(k => !FD_FREE.includes(k));
+  const scoreSports = [...new Set([...SCORE_SPORTS, ...byGroup(SCORE_GROUPS), ...soccerScores])];
   const oddsSports = [...new Set([...ODDS_FIRST, ...ODDS_EXTRA, ...byGroup(ODDS_GROUPS)])].filter(okSoccer).filter(soon).slice(0, MAX_ODDS);
   const scores = {}, odds = {}, golf = [];
   await Promise.all([

@@ -542,7 +542,7 @@ function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:
   const byHot=(a,b)=>hot(b)-hot(a)||rk(a)-rk(b);const pick=[...all.filter(isLive).sort(byHot),...all.filter(g=>g.status==='upcoming'&&new Date(g.start)-Date.now()<24*36e5).sort((a,b)=>byHot(a,b)||a.start.localeCompare(b.start)),...all.filter(g=>g.status==='final').sort((a,b)=>b.start.localeCompare(a.start))].slice(0,6);
   $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
     <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b><span>${esc(g.as??'')}</span></div>
-    <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?'Started':g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
+    <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
     <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games right now.':'Game schedules appear here after the first data update.')+'</div>'}
 
 let FAV={l:[],t:[]};try{FAV={l:[],t:[],...JSON.parse(localStorage.getItem('favs')||'{}')}}catch(e){}
@@ -596,7 +596,7 @@ let SG='',PREV={},FIRSTRENDER=true;
 function socMin(g){if(!/^soccer/.test(g.lk||'')||g.detail==='HT')return '';const e=Math.floor((Date.now()-new Date(g.start))/6e4);if(e<0)return '';
   if(e<=45)return Math.max(1,e)+"'";if(e<=62)return "45+'";const m=e-17;return m>90?"90+'":m+"'"}
 const clk=g=>g.detail==='HT'?'HT':g.clock||socMin(g)||'';
-const stat=g=>g.status==='live'?(clk(g)||'LIVE'):g.status==='started'?'Started':g.status==='final'?'FT':hm(g.start);
+const stat=g=>g.status==='live'?(clk(g)||'LIVE'):g.status==='started'?(clk(g)||'Started'):g.status==='final'?'FT':hm(g.start);
 function dayList(){const out=[];for(let i=-1;i<=5;i++){const d=new Date(Date.now()+i*864e5);
   out.push({k:ymd(d),top:i===-1?'Yesterday':i===0?'Today':i===1?'Tomorrow':d.toLocaleDateString([], {weekday:'short',...zo()}),sub:d.toLocaleDateString([], {month:'short',day:'numeric',...zo()})})}return out}
 function games(){leagues();
@@ -918,7 +918,9 @@ function mergeClock(){if(!CLK||!CLK.games)return;
 const DUR=k=>/^soccer/.test(k)?2.4:/^basketball/.test(k)?2.8:/^icehockey/.test(k)?3:/^americanfootball/.test(k)?3.8:/^baseball/.test(k)?3.6:/^cricket/.test(k)?9:/^(mma|boxing)/.test(k)?6:3;
 // Some leagues only for one team's games (Saudi Pro League: Ronaldo's Al Nassr).
 const ONLY_TEAM={soccer_saudi_arabia_pro_league:/nassr/i};
-const onlyTeams=s=>ONLY_TEAM[s.key]?{...s,games:s.games.filter(g=>ONLY_TEAM[s.key].test(g.home+' '+g.away))}:s;
+// Soccer: only top leagues, European cups and big domestic cups (same list as the odds).
+const SOC_OK=['soccer_epl','soccer_spain_la_liga','soccer_italy_serie_a','soccer_germany_bundesliga','soccer_france_ligue_one','soccer_netherlands_eredivisie','soccer_portugal_primeira_liga','soccer_mexico_ligamx','soccer_usa_mls','soccer_spl','soccer_belgium_first_div','soccer_brazil_campeonato','soccer_argentina_primera_division','soccer_saudi_arabia_pro_league','soccer_uefa_champs_league','soccer_uefa_europa_league','soccer_uefa_europa_conference_league','soccer_uefa_nations_league','soccer_fifa_world_cup','soccer_fa_cup','soccer_england_efl_cup','soccer_spain_copa_del_rey','soccer_italy_coppa_italia','soccer_germany_dfb_pokal','soccer_france_coupe_de_france'];
+const onlyTeams=s=>(/^soccer_/.test(s.key)&&!SOC_OK.includes(s.key))?{...s,games:[]}:ONLY_TEAM[s.key]?{...s,games:s.games.filter(g=>ONLY_TEAM[s.key].test(g.home+' '+g.away))}:s;
 function ageGames(){const now=Date.now();
   for(const s of sports)for(const g of s.games){const t=new Date(g.start).getTime(),end=t+DUR(s.key)*36e5;
     if(g.status==='upcoming'&&t<=now)g.status=now<end?'started':'final';
