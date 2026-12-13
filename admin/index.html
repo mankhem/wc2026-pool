@@ -121,6 +121,13 @@ input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
     <div class="row"><button class="btn ghost" id="add">Add a post</button><button class="btn" id="savenews">Save posts</button><span class="msg" id="nmsg"></span></div>
   </div>
 
+  <div class="card" id="mem">
+    <h2>Members (email sign-ups)</h2>
+    <p class="msg" id="mem-n">Loading…</p>
+    <div id="mem-list" style="max-height:260px;overflow:auto;font-size:14px"></div>
+    <div class="row"><a class="btn" href="/api/members?csv=1" style="text-decoration:none;display:inline-flex;align-items:center">Download as spreadsheet (CSV)</a></div>
+  </div>
+
   <form class="card" id="st">
     <h2>Links</h2>
     <label for="st-discord">Discord invite link</label><input id="st-discord" name="discord" placeholder="https://discord.gg/...">
@@ -152,6 +159,9 @@ async function boot(){
   const plv=c.data.parlay||{};const cards=plv.cards||(plv.legs?[plv]:[]);const P=$('#pl');
   cards.slice(0,3).forEach((x,j)=>{const c=j+1;P['t'+c].value=x.title||'';P['d'+c].value=x.date||'';P['n'+c].value=x.note||'';P['r'+c].value=x.result||'';
     (x.legs||[]).slice(0,6).forEach((l,i)=>{P[`g${c}_${i+1}`].value=l.game||'';P[`p${c}_${i+1}`].value=l.pick||'';P[`o${c}_${i+1}`].value=l.odds||''})});
+  api('/api/members').then(r=>{const n=$('#mem-n');if(!r.ok){n.textContent='Could not load members.';return}
+    n.textContent=r.data.count?`${r.data.count} people signed up.`:'No sign-ups yet.';
+    const L=$('#mem-list');L.textContent='';(r.data.members||[]).forEach(m=>{const d=document.createElement('div');d.textContent=`${m.email} · ${String(m.created||'').slice(0,10)}${m.verified?' · verified':''}`;L.appendChild(d)})});
   const st=c.data.settings||{};const s=$('#st');
   s.discord.value=st.discord||'https://discord.gg/ysWMvqCke';s.signupForm.value=st.signupForm||'';s.signupField.value=st.signupField||'';
 }

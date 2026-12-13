@@ -52,3 +52,20 @@ export async function currentUser(env, request) {
 
 export const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
+
+// ---- Site members (email sign-up). Cookie sje_member, signed with SESSION_SECRET, valid 1 year.
+export async function makeMemberCookie(env, email, tier) {
+  const payload = btoa(JSON.stringify({ e: email, t: tier || "free", exp: Math.floor(Date.now() / 1000) + 365 * DAY }));
+  const sig = await hmac(env.SESSION_SECRET, payload);
+  return `sje_member=${payload}.${sig}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${365 * DAY}`;
+}
+export const clearMemberCookie = "sje_member=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+export async function currentMember(env, request) {
+  if (!env.SESSION_SECRET) return null;
+  const m = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)sje_member=([^;]+)/);
+  if (!m) return null;
+  const [payload, sig] = m[1].split(".");
+  if (!payload || !sig || !same(sig, await hmac(env.SESSION_SECRET, payload))) return null;
+  try { const d = JSON.parse(atob(payload)); return d.exp > Date.now() / 1000 ? { email: d.e, tier: d.t } : null; } catch { return null; }
+}
+export const normEmail = v => { const e = String(v || "").trim().toLowerCase(); return /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/.test(e) ? e : ""; };

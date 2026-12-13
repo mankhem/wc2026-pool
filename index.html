@@ -169,6 +169,9 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .sgc ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.sgc li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;font-size:14px;color:var(--soft)}.sgc li small{color:var(--muted)}
 .sgc .lw{color:#5BE38A}.sgc .ll{color:#FF7A7A}.sgc .ln{color:var(--muted);font-size:11px}.sgc .gm .res{margin-left:6px;font-size:11px;vertical-align:middle}
 .sgc .pay{margin-top:auto;background:#0A0F18;border-radius:10px;padding:10px;text-align:center}.sgc .pay b{display:block;font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold);line-height:1}.sgc .pay span{font-size:13px;color:var(--muted)}
+body.locked .lk{display:none!important}.gate{display:none}body.locked .gate{display:flex;flex-direction:column;gap:12px;justify-content:center;text-align:center;align-items:center;padding:28px}
+.gate h3{margin:0;font-size:34px}.gate p{margin:0;color:var(--soft);max-width:420px}.gate form{display:flex;gap:8px;width:100%;max-width:420px;flex-wrap:wrap}.gate input{flex:1;min-width:180px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0A0F18;color:var(--ink);padding:0 12px;font:16px 'Outfit',sans-serif}
+.lockcta{display:none}body.locked .lockcta{display:block;text-align:center;padding:30px 0}
 .mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
 /* tiers */
 .tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -320,7 +323,7 @@ footer b{color:var(--soft)}
   <a class="btn gold" id="nav-join" href="#join">Join Discord</a>
 </div></nav>
 
-<div class="strip" id="strip" hidden><div class="wrap"><b id="strip-h"></b><div class="strip-s" id="strip-s"></div></div></div>
+<div class="strip lk" id="strip" hidden><div class="wrap"><b id="strip-h"></b><div class="strip-s" id="strip-s"></div></div></div>
 
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
@@ -364,7 +367,15 @@ footer b{color:var(--soft)}
     <div class="kpis" id="kpis"></div>
     <div class="note" id="kpi-note"></div>
   </div>
-  <div class="board" aria-live="polite">
+  <div class="board gate" id="gate">
+    <img src="img/logo-mark.png" alt="" width="64" height="64">
+    <h3>See everything free</h3>
+    <p>Sign up with your email to unlock live scores, odds on every game, same-game parlays, athlete news and our full track record.</p>
+    <form id="gate-f"><input type="email" name="email" required placeholder="you@email.com" aria-label="Your email" autocomplete="email"><button class="btn gold" type="submit">Unlock the site</button></form>
+    <form id="gate-c" hidden><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" aria-label="6-digit code" autocomplete="one-time-code"><button class="btn gold" type="submit">Confirm</button></form>
+    <div class="note" id="gate-msg">Free. No card needed. One email a week with the Sunday free pick.</div>
+  </div>
+  <div class="board lk" aria-live="polite">
     <div class="board-h"><h3><span class="dot"></span>Right now</h3><span class="note" id="upd" style="margin:0"></span></div>
     <div id="mini"></div>
   </div>
@@ -376,12 +387,14 @@ footer b{color:var(--soft)}
   <div id="parlay"></div>
 </div></section>
 
-<section id="sgp" style="padding:36px 0 0" hidden><div class="wrap">
+<section class="lk" id="sgp" style="padding:36px 0 0" hidden><div class="wrap">
   <div class="sec-h"><div><h2>Same-game parlay ideas</h2><p>Themed parlays for the biggest games, built automatically from the best prices on the board. Not Swami Ji picks.</p></div></div>
   <div id="sgplist"></div>
 </div></section>
 
-<section id="hubsec" style="padding:36px 0"><div class="wrap">
+<div class="lockcta"><div class="wrap"><p class="note" style="font-size:16px">Scores, odds, parlays, news and the track record are for members. <a href="#top" data-gototgate>Sign up free</a> to see everything.</p></div></div>
+
+<section class="lk" id="hubsec" style="padding:36px 0"><div class="wrap">
   <div class="hub">
     <a href="#odds"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><path d="M13 33l9-9 6 6 11-12"/><path d="M32 18h7v7"/></svg><div><b>Odds</b><span>Best price for every game</span></div><i>All odds →</i></a>
     <a href="#picks"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><circle cx="26" cy="26" r="10"/><circle cx="26" cy="26" r="3" fill="#F0B429"/><path d="M26 10v5M26 37v5M10 26h5M37 26h5"/></svg><div><b>Picks</b><span>Free pick and our full record</span></div><i>All picks →</i></a>
@@ -389,7 +402,7 @@ footer b{color:var(--soft)}
   </div>
 </div></section>
 
-<section id="picks"><div class="wrap">
+<section class="lk" id="picks"><div class="wrap">
   <div class="sec-h"><div><h2>Previews and news</h2><p>Game previews, injury notes and the free pick write-up from the Swami Ji team, plus the closest matchups on today's board.</p></div></div>
   <div class="news" id="news"></div>
   <div id="mw-wrap"><h3 style="font-size:26px;margin-top:30px">Matchups to watch</h3>
@@ -397,7 +410,7 @@ footer b{color:var(--soft)}
   <div class="mw" id="mw"></div></div>
 </div></section>
 
-<section id="news-feed"><div class="wrap">
+<section class="lk" id="news-feed"><div class="wrap">
   <div class="sec-h"><div><h2>Athlete news</h2><p>Injuries, contracts, transfers, trades and retirements from around the sports world. Tap a headline to read the full story at the source.</p></div></div>
   <div class="tabs" id="an-tabs" role="tablist"></div>
   <div class="an" id="an"></div>
@@ -405,7 +418,7 @@ footer b{color:var(--soft)}
   <p class="note" id="an-note"></p>
 </div></section>
 
-<section id="scores"><div class="wrap">
+<section class="lk" id="scores"><div class="wrap">
   <div class="sec-h"><div><h2>Scores and schedule</h2><p>Every sport and league we cover, grouped by day. Tap a game for details, tap a star to follow a league or team.</p></div>
     <p class="note" style="margin:0">All times in <b id="tzname">ET</b>. Change it at the top of the page.</p></div>
   <div class="board2">
@@ -426,7 +439,7 @@ footer b{color:var(--soft)}
   </div>
 </div></section>
 
-<section id="odds"><div class="wrap">
+<section class="lk" id="odds"><div class="wrap">
   <div class="sec-h"><div><h2>Best odds on the board</h2><p>The best moneyline price available for each upcoming game, across the books we track. Line shopping alone adds up over a season.</p></div>
     <div class="seg" id="fmt"><button aria-pressed="true" data-o="us">American</button><button aria-pressed="false" data-o="dec">Decimal</button></div></div>
   <div class="tabs" role="tablist" id="tabs-o"></div>
@@ -434,7 +447,7 @@ footer b{color:var(--soft)}
   <p class="note">Odds move fast and may differ at your book. Data from The Odds API, refreshed every three hours.</p>
 </div></section>
 
-<section id="record"><div class="wrap">
+<section class="lk" id="record"><div class="wrap">
   <div class="sec-h"><div><h2>Public track record</h2><p>Every pick we post in Discord is graded automatically after the game, wins and losses alike. Picks show up here once they are settled, so members always get them first.</p></div></div>
   <div id="recBody"></div>
 </div></section>
@@ -717,16 +730,27 @@ function athleteNews(){const items=(AN&&AN.items)||[];
   $('#an').innerHTML=list.length?list.map(i=>`<a href="${esc(i.link)}" target="_blank" rel="noopener nofollow"><span class="meta"><span class="chip ${esc(i.tag)}">${esc(i.tag)}</span><span>${esc(i.sport)}</span></span><b>${esc(i.title)}</b><span class="meta">${esc(i.source)}${i.date?' · '+esc(ago(i.date)):''}</span></a>`).join('')
     :'<div class="empty">Headlines appear here after the first news update.</div>';
   $('#an-note').textContent=AN&&AN.updated?'Headlines from Yahoo Sports, BBC Sport, Sky Sports and CBS Sports, refreshed every hour. Stories open on their sites.':''}
-document.querySelectorAll('[data-signup]').forEach(f=>{
-  const msg=f.nextElementSibling;
-  f.addEventListener('submit',async e=>{e.preventDefault();
-    const email=f.email.value.trim();if(!email)return;
-    if(!SIGNUP.form||!SIGNUP.field){msg.textContent='Email sign-up opens soon. Join the Discord to get the free pick today.';return}
+// Members: email sign-up unlocks the site (instant, or with an emailed code when the server has it switched on).
+let MEMBER=null,PENDING='';
+const post=(u,b)=>fetch(u,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,status:r.status,d:await r.json().catch(()=>({}))})).catch(()=>({ok:false,d:{}}));
+function unlock(m){MEMBER=m;document.body.classList.remove('locked');renderAll()}
+async function signup(email,msg,onCode){const r=await post('api/register',{email});
+  if(r.ok&&r.d.member){unlock(r.d.member);msg.textContent="You're in. Welcome to Swami Ji Sports Edge.";return}
+  if(r.ok&&r.d.need==='code'){PENDING=email;msg.textContent=`We sent a 6-digit code to ${email}. Enter it below.`;onCode&&onCode();return}
+  msg.textContent=r.d.error||'That did not go through. Please try again.'}
+$('#gate-f').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
+  await signup(e.target.email.value.trim(),$('#gate-msg'),()=>{$('#gate-f').hidden=true;$('#gate-c').hidden=false;$('#gate-c').code.focus()});b.disabled=false};
+$('#gate-c').onsubmit=async e=>{e.preventDefault();const r=await post('api/verify',{email:PENDING,code:e.target.code.value.trim()});
+  if(r.ok&&r.d.member){unlock(r.d.member);$('#gate-msg').textContent="You're in."}else $('#gate-msg').textContent=r.d.error||'Wrong code.'};
+document.querySelectorAll('[data-signup]').forEach(f=>{const msg=f.nextElementSibling;
+  f.addEventListener('submit',async e=>{e.preventDefault();const email=f.email.value.trim();if(!email)return;
+    if(MEMBER){msg.textContent="You're already signed up. The free pick comes every Sunday.";return}
     f.querySelector('button').disabled=true;
-    try{await fetch(SIGNUP.form,{method:'POST',mode:'no-cors',body:new URLSearchParams({[SIGNUP.field]:email})});
-      f.reset();msg.textContent="You're in. The next free pick comes to your inbox."}
-    catch(err){msg.textContent='That did not go through. Please try again.'}
+    await signup(email,msg,()=>{location.hash='top';$('#gate-f').hidden=true;$('#gate-c').hidden=false;$('#gate-msg').textContent=msg.textContent});
     f.querySelector('button').disabled=false})});
+document.addEventListener('click',e=>{const ln=e.target.closest('a[href^="#"]');if(document.body.classList.contains('locked')&&ln&&/^#(scores|odds|record|news-feed|picks|hubsec|sgp)$/.test(ln.getAttribute('href'))){e.preventDefault();e.stopPropagation();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#gate-f').email.focus(),400);return}
+  if(e.target.closest('[data-gototgate]')){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#gate-f').email.focus(),400)}});
+fetch('api/whoami',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&'member' in d){if(d.member)MEMBER=d.member;else document.body.classList.add('locked')}}).catch(()=>{});
 function art(f){
   const [h,a]=String(f.game||'').split(/\s+(?:vs?\.?|v|@)\s+/i);
   const c=f.colors&&f.colors.length===2?f.colors:['#1F6FEB','#C0392B'];
