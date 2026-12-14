@@ -37,6 +37,8 @@ PAGES_PROJECT = os.environ.get("PAGES_PROJECT", "swamiji-sports-edge")
 LIVE_URL = os.environ.get("LIVE_URL", "https://www.swamijisportsedge.com")
 # Optional: comma-separated Discord user IDs allowed to make requests. Empty = anyone
 # who can see the (private) channel.
+# Draft PR that Claude watches; a comment on it wakes Claude within seconds.
+INBOX_PR = os.environ.get("INBOX_PR", "").strip()
 ALLOWED = {x.strip() for x in os.environ.get("ALLOWED_USER_IDS", "").split(",") if x.strip()}
 
 WORKING = "🔨"
@@ -186,6 +188,14 @@ def author_name(msg):
     return a.get("global_name") or a.get("username") or "someone"
 
 
+def ring(text):
+    if INBOX_PR:
+        try:
+            gh("POST", f"/repos/{REPO}/issues/{INBOX_PR}/comments", {"body": text})
+        except RuntimeError as err:
+            print("inbox comment failed:", err)
+
+
 def label(n, add=(), remove=()):
     if add:
         gh("POST", f"/repos/{REPO}/issues/{n}/labels", {"labels": list(add)})
@@ -223,6 +233,7 @@ def handle_new_messages(channel, bot_id):
                {"body": f"**{who}** (Discord):\n\n{text}"})
             label(n, add=["todo"], remove=["awaiting-ok", "waiting-answer", "question", "preview-ready"])
             react(channel, msg["id"], SEEN)
+            ring(f"📨 Follow-up on request #{n}")
             say(channel, f"📝 Added to request #{n}. Claude will update it and post a new preview here.",
                 reply_to=msg["id"])
             continue
@@ -236,9 +247,10 @@ def handle_new_messages(channel, bot_id):
         new = gh("POST", f"/repos/{REPO}/issues",
                  {"title": title or "Website request", "body": body, "labels": ["request", "todo"]})
         react(channel, msg["id"], SEEN)
+        ring(f"📨 New request #{new['number']}")
         say(channel,
-            f"📝 Got it, this is **request #{new['number']}**. Claude checks for requests every hour "
-            f"and adds 🔨 here when it starts. The preview link comes next. "
+            f"📝 Got it, this is **request #{new['number']}**. Claude starts on it within a few minutes "
+            f"and adds 🔨 here when it does. The preview link comes next. "
             f"Reply to this message to add details.",
             reply_to=msg["id"])
         print("Opened issue", new["number"])
@@ -377,6 +389,7 @@ def check_approvals(channel):
             label(n, add=["todo"], remove=["awaiting-ok"])
             say(channel, f"⚠️ Request #{n} couldn't go live yet (it clashes with a newer change). "
                          "Claude will fix it and post a fresh preview.", reply_to=msg_id)
+            ring(f"📨 Request #{n} was approved but the merge failed; please update the branch")
             continue
         gh("DELETE", f"/repos/{REPO}/git/refs/heads/request-{n}", ok404=True)
         gh("PATCH", f"/repos/{REPO}/issues/{n}", {"state": "closed", "state_reason": "completed"})

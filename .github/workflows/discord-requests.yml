@@ -32,6 +32,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PAGES_PROJECT: swamiji-sports-edge
           LIVE_URL: https://www.swamijisportsedge.com
+          INBOX_PR: "8"   # draft PR Claude watches; the bot comments there to wake Claude
           REQUESTS_CHANNEL_NAME: requests
           # Optional: only these Discord user IDs can make requests (comma-separated)
           ALLOWED_USER_IDS: ""
