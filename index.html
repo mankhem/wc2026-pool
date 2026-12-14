@@ -718,7 +718,7 @@ function record(r){r=withFree(r);const s=r&&r.summary;
   </tbody></table></div></div>`;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
-let FPH=[];let PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
+let FPH=[];let NBAP=null,PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
 const AN_TABS=[['all','All'],['Injury','Injuries'],['Contract','Contracts'],['Transfer','Transfers'],['Trade','Trades'],['Retirement','Retirements'],['Coach','Coaches']];
 function athleteNews(){const items=(AN&&AN.items)||[];
   const tabs=AN_TABS.filter(([k])=>k==='all'||items.some(i=>i.tag===k));
@@ -834,7 +834,11 @@ function plCard(t,legs,o){const tot=legs.reduce((m,l)=>m*l.dec,1);
     <p class="note" style="margin:10px 0 0">${o.auto?'Built automatically from the market favorites on the board. Not a Swami Ji pick.':esc(o.note||'')} $10 pays about $${(10*tot).toFixed(2)} if every leg wins.${o.auto?` <a href="${esc(document.querySelector('#join-btn').href)}">Get our real parlays in Discord</a>`:''}</p></div>`}
 const favLeg=g=>{const h=g.ml.home.price<=g.ml.away.price;return {game:`${g.home} vs ${g.away}`,pick:`${h?g.home:g.away} to win`,dec:(h?g.ml.home:g.ml.away).price,start:g.start}};
 function parlay(cands){const P=PARLAY||{};const set=(P.cards||(P.legs?[P]:[])).filter(c=>c.legs&&c.legs.length>=2);let html='';
-  if(set.length)html=set.map(c=>plCard(c.title||'Swami Ji parlay',c.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)})),c)).join('');
+  // NBA Parlay of the Day (data/nba-parlay.json, made each morning by the picks engine's method). Shown for 30 hours.
+  const N=NBAP,nba=N&&N.available&&N.legs&&N.legs.length>=2&&Date.now()-new Date(N.generated_at)<30*36e5
+    ?plCard(N.title||'NBA Parlay of the Day',N.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds_american),start:l.start})),{note:[N.note,N.disclaimer].filter(Boolean).join(' ')}):'';
+  if(set.length)html=nba+set.map(c=>plCard(c.title||'Swami Ji parlay',c.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)})),c)).join('');
+  else if(nba)html=nba;
   else{const ok=g=>g.ml&&g.ml.home&&g.ml.away;
     const soc=cands.filter(ok).slice(0,3).map(favLeg);
     const now=Date.now(),us=['basketball_nba','icehockey_nhl','americanfootball_nfl','basketball_ncaab','americanfootball_ncaaf'];
@@ -958,12 +962,13 @@ let SP=null;
 function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated,CLK&&CLK.updated].filter(Boolean).sort().pop();
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json')]);
+async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json'),load('data/nba-parlay.json')]);
   // A file or the Admin data can fail to load for a moment (e.g. while the site redeploys).
   // Then keep what is already on screen instead of blanking it.
   const part=!cms||!fp;
   // Pinned athlete news (data/athlete-pinned.json) shows first until its 'until' date passes.
   if(an&&pin&&pin.items){const now=new Date().toISOString(),p=pin.items.filter(i=>i&&i.title&&(!i.until||i.until>now));an.items=[...p,...(an.items||[]).filter(i=>!p.some(q=>q.link===i.link))]}
+  NBAP=nbap||NBAP;
   const c=cms||{};AN=an||AN;PARLAY=c.parlay||(cms?null:PARLAY);NEWS=c.news||nw||NEWS;
   // Free pick: the newer of the Admin copy and the file (by 'updated').
   {const prev=FP,k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k;
