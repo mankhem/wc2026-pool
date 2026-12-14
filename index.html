@@ -271,6 +271,14 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .strip-s{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .strip-s button{flex:none;scroll-snap-align:start;min-height:36px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 12px;color:var(--soft);font:14px 'Outfit',sans-serif;cursor:pointer;white-space:nowrap}
 .strip-s button b{color:var(--ink);font-weight:600}
+/* all sports bar at the top */
+.sbar{background:#0B0F17;border-bottom:1px solid var(--line)}
+.sbar .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+.sbar .wrap::-webkit-scrollbar{display:none}
+@media(min-width:901px){.sbar .wrap{flex-wrap:wrap;overflow:visible}}
+.sbar button{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--soft);cursor:pointer;font:500 14px 'Outfit',sans-serif;white-space:nowrap}
+.sbar button:hover,.sbar button[aria-current=true]{color:var(--gold);border-color:var(--gold)}
+.sbar small{opacity:.7;font-size:12px}.sbar i{font-style:normal;background:var(--live);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px}
 /* details */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:grid;place-items:end center}
 @media(min-width:700px){.ov{place-items:center}}
@@ -324,6 +332,7 @@ footer b{color:var(--soft)}
   <a class="btn gold" id="nav-join" href="#today">Today's picks</a>
 </div></nav>
 
+<div class="sbar" id="sbar" role="navigation" aria-label="All sports" hidden><div class="wrap" id="sbar-s"></div></div>
 <div class="strip" id="strip" hidden><div class="wrap"><b id="strip-h"></b><div class="strip-s" id="strip-s"></div></div></div>
 
 <div class="fp" id="fp" hidden><div class="wrap">
@@ -602,6 +611,9 @@ function games(){leagues();
   grps.sort((x,y)=>((order2.indexOf(x)+1)||99)-((order2.indexOf(y)+1)||99)||x.localeCompare(y));
   const lc=g=>all.filter(x=>isLive(x)&&(!g||groupOf(x.lk)===g)).length;
   $('#stabs').innerHTML=[['','All sports'],...grps.map(g=>[g,g])].map(([g,l])=>{const n=lc(g);return `<button role="tab" data-g="${esc(g)}" aria-selected="${SG===g}">${g?icon(g):''}${esc(l)}${n?`<i>${n}</i>`:''}</button>`}).join('');
+  const gc=g=>all.filter(x=>groupOf(x.lk)===g).length;
+  $('#sbar').hidden=!grps.length;
+  $('#sbar-s').innerHTML=grps.map(g=>{const n=lc(g);return `<button data-g="${esc(g)}" aria-current="${SG===g}">${icon(g)}${esc(g)}${n?`<i>${n} live</i>`:`<small>${gc(g)}</small>`}</button>`}).join('');
   if(SG)base=base.filter(g=>groupOf(g.lk)===SG);
   // day picker
   const nl=base.filter(isLive).length;
@@ -924,6 +936,7 @@ $('#tz').value=TZ;if($('#tz').value!==TZ){TZ='America/New_York';$('#tz').value=T
 $('#tz').onchange=e=>{const wasToday=filt===ymd(new Date());TZ=e.target.value;if(wasToday)filt=ymd(new Date());try{localStorage.setItem('tz2',TZ)}catch(err){}$('#tzname').textContent=zname();renderAll()};
 const setFilt=f=>{filt=f;limit=40;games()};
 $('#days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)setFilt(b.dataset.d)};
+$('#sbar-s').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;SG=b.dataset.g;sportS='all';$('#q').value='';limit=40;games();document.getElementById('scores').scrollIntoView({behavior:'smooth'})};
 $('#stabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){SG=b.dataset.g;sportS='all';limit=40;games()}};
 const pickLeague=k=>{sportS=k;SG='';$('#q').value='';limit=40;games()};
 $('#chips').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pickLeague(b.dataset.k)};
