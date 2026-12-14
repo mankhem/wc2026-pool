@@ -39,6 +39,7 @@ LIVE_URL = os.environ.get("LIVE_URL", "https://www.swamijisportsedge.com")
 # who can see the (private) channel.
 ALLOWED = {x.strip() for x in os.environ.get("ALLOWED_USER_IDS", "").split(",") if x.strip()}
 
+WORKING = "🔨"
 SEEN = "👀"
 OK = "✅"
 CANCEL = "❌"
@@ -47,6 +48,7 @@ VIEW, SEND, EMBED, HISTORY, REACT = 1024, 2048, 16384, 65536, 64
 LABELS = {
     "request": ("5865F2", "Came from the Discord #requests channel"),
     "todo": ("FBCA04", "Waiting for Claude to work on it"),
+    "working": ("F9D0C4", "Claude is working on it (bot adds 🔨 in Discord)"),
     "preview-ready": ("0E8A16", "Claude finished; preview link not yet sent to Discord"),
     "awaiting-ok": ("1D76DB", "Preview sent; waiting for a ✅ in Discord"),
     "question": ("D876E3", "Claude asked something; not yet sent to Discord"),
@@ -235,8 +237,9 @@ def handle_new_messages(channel, bot_id):
                  {"title": title or "Website request", "body": body, "labels": ["request", "todo"]})
         react(channel, msg["id"], SEEN)
         say(channel,
-            f"📝 Got it, this is **request #{new['number']}**. Claude will pick it up shortly and post a "
-            f"preview link here. Reply to this message to add details.",
+            f"📝 Got it, this is **request #{new['number']}**. Claude checks for requests every hour "
+            f"and adds 🔨 here when it starts. The preview link comes next. "
+            f"Reply to this message to add details.",
             reply_to=msg["id"])
         print("Opened issue", new["number"])
 
@@ -315,6 +318,14 @@ def send_previews(channel):
         label(n, add=["awaiting-ok"], remove=["preview-ready"])
 
 
+def mark_working(channel):
+    for issue in open_request_issues("working"):
+        m = re.search(r"<!-- discord-message:(\d+) -->", issue.get("body") or "")
+        if m:
+            react(channel, m.group(1), WORKING)
+        label(issue["number"], remove=["working"])
+
+
 def send_questions(channel):
     for issue in open_request_issues("question"):
         n = issue["number"]
@@ -384,10 +395,20 @@ def main():
     ensure_labels()
     me = dc("GET", "/users/@me")
     channel = find_channel(me["id"])
-    handle_new_messages(channel, me["id"])
-    send_questions(channel)
-    send_previews(channel)
-    check_approvals(channel)
+    # GitHub's timer is unreliable on this repo, so each run keeps checking for a while.
+    end = time.time() + 60 * float(os.environ.get("LOOP_MINUTES", "0"))
+    while True:
+        try:
+            handle_new_messages(channel, me["id"])
+            mark_working(channel)
+            send_questions(channel)
+            send_previews(channel)
+            check_approvals(channel)
+        except Exception as err:  # keep looping; one bad call shouldn't stop the bot
+            print("cycle failed:", err)
+        if time.time() + 30 > end:
+            break
+        time.sleep(30)
 
 
 if __name__ == "__main__":

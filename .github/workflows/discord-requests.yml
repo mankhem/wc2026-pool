@@ -8,6 +8,8 @@ on:
   workflow_dispatch: {}
   push:                     # also run right away when Claude pushes a request branch
     branches: [main, "request-*"]
+  issue_comment:            # Claude's hourly check comments on the "Bot heartbeat" issue to restart the bot
+    types: [created, edited]
 permissions:
   contents: write        # merge approved changes, delete finished branches
   issues: write          # create requests, labels and comments
@@ -17,8 +19,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
+    if: github.event_name != 'issue_comment' || github.event.issue.title == 'Bot heartbeat'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 62
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,3 +35,5 @@ jobs:
           REQUESTS_CHANNEL_NAME: requests
           # Optional: only these Discord user IDs can make requests (comma-separated)
           ALLOWED_USER_IDS: ""
+          # Each run keeps checking Discord every 30 seconds for this long (GitHub's own timer is unreliable).
+          LOOP_MINUTES: ${{ github.event_name == 'push' && '10' || '58' }}
