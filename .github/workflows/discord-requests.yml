@@ -14,12 +14,13 @@ permissions:
   contents: write        # merge approved changes, delete finished branches
   issues: write          # create requests, labels and comments
   pull-requests: write   # merge or close Claude's changes
-concurrency:
-  group: discord-requests
-  cancel-in-progress: false
 jobs:
   sync:
     if: github.event_name != 'issue_comment' || github.event.issue.title == 'Bot heartbeat'
+    # Job-level, so skipped runs (comments on other issues) never bump a waiting run out of the queue.
+    concurrency:
+      group: discord-requests
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 62
     steps:
@@ -37,4 +38,4 @@ jobs:
           # Optional: only these Discord user IDs can make requests (comma-separated)
           ALLOWED_USER_IDS: ""
           # Each run keeps checking Discord every 30 seconds for this long (GitHub's own timer is unreliable).
-          LOOP_MINUTES: ${{ github.event_name == 'push' && '10' || '58' }}
+          LOOP_MINUTES: "58"
