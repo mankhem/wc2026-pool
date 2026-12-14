@@ -124,7 +124,6 @@ input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
 
   <form class="card" id="st">
     <h2>Links</h2>
-    <label for="st-discord">Discord invite link</label><input id="st-discord" name="discord" placeholder="https://discord.gg/...">
     <label for="st-form">Email sign-up: Google Form link (ends in /formResponse)</label><input id="st-form" name="signupForm" placeholder="https://docs.google.com/forms/d/e/.../formResponse">
     <label for="st-field">Email sign-up: field id</label><input id="st-field" name="signupField" placeholder="entry.123456789">
     <p class="hint">Not sure about the Google Form bits? Send Claude the form's link and it will fill these in.</p>
@@ -154,7 +153,7 @@ async function boot(){
   cards.slice(0,3).forEach((x,j)=>{const c=j+1;P['t'+c].value=x.title||'';P['d'+c].value=x.date||'';P['n'+c].value=x.note||'';P['r'+c].value=x.result||'';
     (x.legs||[]).slice(0,6).forEach((l,i)=>{P[`g${c}_${i+1}`].value=l.game||'';P[`p${c}_${i+1}`].value=l.pick||'';P[`o${c}_${i+1}`].value=l.odds||''})});
   const st=c.data.settings||{};const s=$('#st');
-  s.discord.value=st.discord||'https://discord.gg/ysWMvqCke';s.signupForm.value=st.signupForm||'';s.signupField.value=st.signupField||'';
+  s.signupForm.value=st.signupForm||'';s.signupField.value=st.signupField||'';
 }
 
 function drawPosts(){
@@ -197,7 +196,7 @@ $('#pl').onsubmit=e=>{e.preventDefault();const P=e.target,msg=P.querySelector('.
   save('parlay',{cards},msg)};
 $('#add').onclick=()=>{const t=new Date();posts.unshift({tag:'Preview',sport:'',date:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,title:'',body:'',featured:false});drawPosts()};
 $('#savenews').onclick=()=>save('news',{posts},$('#nmsg'));
-$('#st').onsubmit=e=>{e.preventDefault();const s=e.target;save('settings',{discord:s.discord.value.trim(),signupForm:s.signupForm.value.trim(),signupField:s.signupField.value.trim()},s.querySelector('.msg'))};
+$('#st').onsubmit=e=>{e.preventDefault();const s=e.target;save('settings',{signupForm:s.signupForm.value.trim(),signupField:s.signupField.value.trim()},s.querySelector('.msg'))};
 boot();
 }
 </script>
