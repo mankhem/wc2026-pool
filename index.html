@@ -730,8 +730,9 @@ function parlayArt(f){
   return `<svg viewBox="0 0 300 150" role="img" aria-label="${esc(L.map(l=>l.pick).join(' + '))}"><defs><clipPath id="cpp"><rect width="300" height="150" rx="12"/></clipPath></defs><g clip-path="url(#cpp)">
     ${L.map((l,i)=>`<rect y="${i*h}" width="300" height="${h}" fill="${col(c[i%c.length])}"/><rect y="${i*h}" width="300" height="${h}" fill="#000" opacity=".25"/>
     <text x="16" y="${i*h+h/2+11}" font-family="Bebas Neue,Impact,sans-serif" font-size="${L.length>2?24:32}" fill="#fff" letter-spacing="1.5">${esc(String(l.pick).toUpperCase())}</text>`).join('')}
-    <rect x="196" y="${75-13}" width="94" height="26" rx="13" fill="#000" opacity=".8"/>
-    <text x="243" y="80" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.odds||'PARLAY')}</text></g></svg>`}
+    <rect x="166" y="${75-13}" width="80" height="26" rx="13" fill="#000" opacity=".8"/>
+    <text x="206" y="80" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.odds||'PARLAY')}</text>
+    ${/basketball|nba|ncaab/i.test((f.sport||'')+' '+(f.league||''))?'<g transform="translate(272 75)"><circle r="19" fill="#E8762B" stroke="#111" stroke-width="1.5"/><g stroke="#111" stroke-width="1.5" fill="none"><line x1="-19" y1="0" x2="19" y2="0"/><line x1="0" y1="-19" x2="0" y2="19"/><path d="M-13 -13 Q-5 0 -13 13 M13 -13 Q5 0 13 13"/></g></g>':''}</g></svg>`}
 function art(f){
   if(f.legs&&f.legs.length>=2)return parlayArt(f);
   const [h,a]=String(f.game||'').split(/\s+(?:vs?\.?|v|@|\+)\s+/i);
