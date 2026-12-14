@@ -127,14 +127,19 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 
 /* free pick banner */
 .fp{background:var(--gold);color:#000}
-.fp .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) auto;gap:22px;align-items:center;padding-top:16px;padding-bottom:16px}
-@media(max-width:900px){.fp .wrap{grid-template-columns:minmax(0,1fr)}}
+.fp .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,300px);gap:20px 36px;align-items:center;padding-top:24px;padding-bottom:24px}
+.fp .fpnote{grid-column:1/-1;margin:0;padding-top:16px;border-top:1px solid rgba(0,0,0,.18);column-count:2;column-gap:44px;font-size:15px;line-height:1.55}
+@media(max-width:900px){.fp .wrap{grid-template-columns:minmax(0,1fr)}.fp .fpnote{column-count:1}}
 .fp .art svg{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .fp .soon{font-size:13px;opacity:.75;margin-top:6px}
-.fp .side{display:grid;gap:6px;justify-items:start}
+.fp .side{display:grid;gap:10px;justify-self:end;width:100%;max-width:300px}
+.fp .side h4{margin:0;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.5px;line-height:1}
+.fp .side .btn{width:100%;justify-content:center;text-align:center}
+.fp .side .sub{flex-direction:column}.fp .side .sub input{flex:none;width:100%}
+@media(max-width:900px){.fp .side{justify-self:stretch;max-width:none}}
 .fp .tag{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;background:#000;color:var(--gold);border-radius:8px;padding:8px 12px;white-space:nowrap;justify-self:start}
 .fp .pk{font-size:17px}.fp .pk b{font-size:20px}
-.fp .pk small{display:block;font-size:14px;opacity:.8}.fp .fpl{margin:6px 0 4px;padding-left:22px;font-size:17px}.fp .fpl b{font-size:18px}.fp .fpl span{opacity:.75;font-size:14px}.fp .fpn{margin:8px 0 0;font-size:15px;line-height:1.45;max-width:60ch}
+.fp .pk small{display:block;font-size:14px;opacity:.8}.fp .fpl{margin:6px 0 4px;padding-left:22px;font-size:17px}.fp .fpl b{font-size:18px}.fp .fpl span{opacity:.75;font-size:14px}
 .fp .btn{background:#000;color:var(--gold)}.fp .btn:hover{background:#1a1a1a}
 .fp .res{font-size:13px;margin-left:8px;background:#000}
 /* hub */
@@ -185,7 +190,6 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .sub{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .sub input{flex:1 1 200px;min-height:44px;border-radius:9px;border:1px solid rgba(0,0,0,.3);padding:0 14px;font:16px 'Outfit',sans-serif;background:#fff;color:#000}
 .sub.dark input{background:#0A0F18;border-color:var(--line);color:var(--ink)}
-.fp .side{min-width:min(100%,340px)}
 .tzl{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px}
 .tzl select{min-height:44px;font:16px 'Outfit',sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:0 10px}
 [hidden]{display:none!important}
@@ -325,7 +329,8 @@ footer b{color:var(--soft)}
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
   <div><span class="tag" id="fp-tag">Sunday free pick</span><div class="pk" id="fp-pk" style="margin-top:10px"></div></div>
-  <div class="side"><a class="btn" href="#today">See today's picks</a><form class="sub" data-signup><input type="email" name="email" required placeholder="Email for free picks" aria-label="Email for free picks" autocomplete="email"><button class="btn" type="submit">Send me free picks</button></form><div class="soon" data-signup-msg></div></div>
+  <div class="side"><a class="btn" href="#today">See today's picks</a><h4>Free picks by email</h4><form class="sub" data-signup><input type="email" name="email" required placeholder="Email for free picks" aria-label="Email for free picks" autocomplete="email"><button class="btn" type="submit">Send me free picks</button></form><div class="soon" data-signup-msg></div></div>
+  <p class="fpnote" id="fp-note" hidden></p>
 </div></div>
 
 <header class="hero" id="top">
@@ -732,7 +737,7 @@ function parlayArt(f){
     <text x="16" y="${i*h+h/2+11}" font-family="Bebas Neue,Impact,sans-serif" font-size="${L.length>2?24:32}" fill="#fff" letter-spacing="1.5">${esc(String(l.pick).toUpperCase())}</text>`).join('')}
     <rect x="166" y="${75-13}" width="80" height="26" rx="13" fill="#000" opacity=".8"/>
     <text x="206" y="80" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.odds||'PARLAY')}</text>
-    ${/basketball|nba|ncaab/i.test((f.sport||'')+' '+(f.league||''))?'<g transform="translate(272 75)"><circle r="19" fill="#E8762B" stroke="#111" stroke-width="1.5"/><g stroke="#111" stroke-width="1.5" fill="none"><line x1="-19" y1="0" x2="19" y2="0"/><line x1="0" y1="-19" x2="0" y2="19"/><path d="M-13 -13 Q-5 0 -13 13 M13 -13 Q5 0 13 13"/></g></g>':''}</g></svg>`}
+    ${/basketball|nba|ncaab/i.test((f.sport||'')+' '+(f.league||''))?`<g transform="${L.length>2?'translate(280 20) scale(.7)':'translate(272 75)'}"><circle r="19" fill="#E8762B" stroke="#111" stroke-width="1.5"/><g stroke="#111" stroke-width="1.5" fill="none"><line x1="-19" y1="0" x2="19" y2="0"/><line x1="0" y1="-19" x2="0" y2="19"/><path d="M-13 -13 Q-5 0 -13 13 M13 -13 Q5 0 13 13"/></g></g>`:''}</g></svg>`}
 function art(f){
   if(f.legs&&f.legs.length>=2)return parlayArt(f);
   const [h,a]=String(f.game||'').split(/\s+(?:vs?\.?|v|@|\+)\s+/i);
@@ -792,7 +797,8 @@ function freePick(){const f=FP;if(!f||!f.pick){$('#fp').hidden=true;return}
   else if(f.date)when=new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
   $('#fp-tag').textContent=f.label||'Sunday free pick';
   $('#fp-art').innerHTML=art(f);
-  $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<b>${esc(f.pick)} ${esc(f.odds||'')}</b><ol class="fpl">${f.legs.map(l=>`<li><b>${esc(l.pick)}</b>${l.game?` <span>${esc(l.game)}${l.time?' · '+esc(l.time):''}</span>`:''}</li>`).join('')}</ol>`:`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>`)+`${res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:''}<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>${f.note?`<p class="fpn">${esc(f.note)}</p>`:''}`}
+  $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<b>${esc(f.pick)} ${esc(f.odds||'')}</b><ol class="fpl">${f.legs.map(l=>`<li><b>${esc(l.pick)}</b>${l.game?` <span>${esc(l.game)}${l.time?' · '+esc(l.time):''}</span>`:''}</li>`).join('')}</ol>`:`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>`)+`${res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:''}<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>`;
+  $('#fp-note').textContent=f.note||'';$('#fp-note').hidden=!f.note}
 function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'<div class="empty">Previews and news posts from the team will show up here.</div>';
