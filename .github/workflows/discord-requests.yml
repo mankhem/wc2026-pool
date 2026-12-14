@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: "*/5 * * * *"   # every 5 minutes (GitHub may run it a few minutes late)
   workflow_dispatch: {}
+  push:                     # also run right away when Claude pushes a request branch
+    branches: [main, "request-*"]
 permissions:
   contents: write        # merge approved changes, delete finished branches
   issues: write          # create requests, labels and comments
