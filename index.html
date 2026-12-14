@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Swami Ji Sports Edge</title>
-<meta name="claude:search" content="A sports betting community website with live scores, game schedules and best available moneyline odds across major sports, plus a public, verified track record of graded picks. Dark night-stadium look with gold accents. Visitors browse scores by sport and join the paid Discord for live picks. Similar to a sportsbook odds board or a handicapper's results page.">
-<meta name="description" content="Swami Ji sees the Edge. Live scores, schedules, best odds and a fully public track record. Join the Swami Ji Sports Edge Discord for value picks.">
+<meta name="claude:search" content="A sports betting community website with live scores, game schedules and best available moneyline odds across major sports, plus a public, verified track record of graded picks. Dark night-stadium look with gold accents. Visitors browse scores by sport and see the daily value picks. Similar to a sportsbook odds board or a handicapper's results page.">
+<meta name="description" content="Swami Ji sees the Edge. Live scores, schedules, best odds and a fully public track record. Daily value picks, graded in public.">
 <link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -315,9 +315,9 @@ footer b{color:var(--soft)}
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><img src="img/logo-mark.png" alt="" width="34" height="34">Swami Ji <b>Sports Edge</b></a>
-  <div class="links"><a href="#scores">Scores</a><a href="#odds">Odds</a><a href="#picks">Free pick</a><a href="#news-feed">News</a><a href="#record">Track record</a><a href="#vip">VIP</a><a href="#how">How it works</a></div>
+  <div class="links"><a href="#scores">Scores</a><a href="#odds">Odds</a><a href="#picks">Free pick</a><a href="#news-feed">News</a><a href="#record">Track record</a><a href="#today">Picks</a><a href="#how">How it works</a></div>
   <label class="tzn" title="Time zone"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><select id="tz" aria-label="Time zone"><option value="America/New_York">ET</option><option value="America/Chicago">CT</option><option value="America/Denver">MT</option><option value="America/Phoenix">AZ</option><option value="America/Los_Angeles">PT</option><option value="America/Anchorage">AKT</option><option value="Pacific/Honolulu">HT</option><option value="America/Puerto_Rico">AT</option><option value="Europe/London">GMT</option><option value="Europe/Paris">CET</option><option value="Asia/Kolkata">IST</option><option value="local">My device</option></select></label>
-  <a class="btn gold" id="nav-join" href="#join">Join Discord</a>
+  <a class="btn gold" id="nav-join" href="#today">Today's picks</a>
 </div></nav>
 
 <div class="strip" id="strip" hidden><div class="wrap"><b id="strip-h"></b><div class="strip-s" id="strip-s"></div></div></div>
@@ -325,7 +325,7 @@ footer b{color:var(--soft)}
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
   <div><span class="tag" id="fp-tag">Sunday free pick</span><div class="pk" id="fp-pk" style="margin-top:10px"></div></div>
-  <div class="side"><a class="btn" href="https://discord.gg/ysWMvqCke">Get every pick in Discord</a><form class="sub" data-signup><input type="email" name="email" required placeholder="Email for free picks" aria-label="Email for free picks" autocomplete="email"><button class="btn" type="submit">Send me free picks</button></form><div class="soon" data-signup-msg></div></div>
+  <div class="side"><a class="btn" href="#today">See today's picks</a><form class="sub" data-signup><input type="email" name="email" required placeholder="Email for free picks" aria-label="Email for free picks" autocomplete="email"><button class="btn" type="submit">Send me free picks</button></form><div class="soon" data-signup-msg></div></div>
 </div></div>
 
 <header class="hero" id="top">
@@ -359,8 +359,8 @@ footer b{color:var(--soft)}
     <img class="brandmark" src="img/logo-full.png" alt="Swami Ji Sports Edge" width="803" height="900">
     <p class="slogan">Swami Ji sees the Edge</p>
     <h1>Bet smarter.<br><span>Every pick on the record.</span></h1>
-    <p class="lead">Live scores and schedules for 50+ sports and leagues, from Serie A, the Premier League and the Champions League to the NFL, NBA, NHL, UFC, tennis and cricket, plus the latest athlete news. Our members get value picks in Discord, found by comparing sportsbook prices with the sharpest line in the market.</p>
-    <div class="cta"><a class="btn gold" href="#join">Join the Discord</a><a class="btn ghost" href="#record">See the track record</a></div>
+    <p class="lead">Live scores and schedules for 50+ sports and leagues, from Serie A, the Premier League and the Champions League to the NFL, NBA, NHL, UFC, tennis and cricket, plus the latest athlete news. Our daily value picks are posted right here, found by comparing sportsbook prices with the sharpest line in the market.</p>
+    <div class="cta"><a class="btn gold" href="#today">Today's picks</a><a class="btn ghost" href="#record">See the track record</a></div>
     <div class="kpis" id="kpis"></div>
     <div class="note" id="kpi-note"></div>
   </div>
@@ -435,7 +435,7 @@ footer b{color:var(--soft)}
 </div></section>
 
 <section id="record"><div class="wrap">
-  <div class="sec-h"><div><h2>Public track record</h2><p>Every pick we post in Discord is graded automatically after the game, wins and losses alike. Picks show up here once they are settled, so members always get them first.</p></div></div>
+  <div class="sec-h"><div><h2>Public track record</h2><p>Every pick we post is graded automatically after the game, wins and losses alike.</p></div></div>
   <div id="recBody"></div>
 </div></section>
 
@@ -449,41 +449,27 @@ footer b{color:var(--soft)}
   </div>
 </div></section>
 
-<section id="vip"><div class="wrap">
-  <div class="sec-h"><div><h2>Free vs VIP</h2><p>Everything on this site is free. The edge is in the Discord.</p></div></div>
-  <div class="tiers">
-    <div class="tier"><h3>Free</h3><div class="who">Anyone, right here</div><ul>
-      <li>Live scores and schedules</li><li>Best moneyline odds board</li><li>Full public track record</li><li>One free pick every Sunday</li>
-      <li class="no">Daily value picks</li><li class="no">Parlay of the day</li><li class="no">Daily results recap</li><li class="no">Members-only chat</li></ul>
-      <a class="btn ghost" href="#odds">Browse the odds</a></div>
-    <div class="tier vip"><h3>VIP Discord</h3><div class="who">Members</div><ul>
-      <li>Everything in Free</li><li>Daily value picks with book, price and stake</li><li>A reason with every pick</li><li>One value parlay a day, max</li><li>Daily recap with record, units and ROI</li><li>Members-only chat with other bettors</li></ul>
-      <a class="btn gold" href="https://discord.gg/ysWMvqCke">Join the Discord</a></div>
-  </div>
-  <h3 style="font-size:26px;margin-top:36px">Inside the community</h3>
-  <p class="note" style="margin-top:2px">Channels members get access to.</p>
-  <div class="chans"><span># picks</span><span># parlay-of-the-day</span><span># daily-recap</span><span># nba</span><span># nfl</span><span># soccer</span><span># general-chat</span></div>
+<section id="today"><div class="wrap">
+  <div class="sec-h"><div><h2>Today's picks</h2><p>Value picks checked by hand before they go out, with the price, stake and a short reason. Every one is graded after the game.</p></div></div>
+  <div id="todayBody"><div class="empty">Today's picks show up here as soon as they are approved.</div></div>
 </div></section>
 
 <section class="join" id="join"><div class="wrap">
   <div>
-    <h2>Join Swami Ji Sports Edge</h2>
+    <h2>Get the free pick by email</h2>
     <ul>
-      <li>Daily value picks with the book, price and stake size</li>
+      <li>One email a week with the Sunday free pick</li>
       <li>A short reason for every pick, not just a team name</li>
-      <li>Daily recap with record, units and ROI</li>
-      <li>A community of bettors who shop lines and track results</li>
+      <li>Every result graded in public on this site</li>
     </ul>
-    <a class="btn gold" id="join-btn" href="https://discord.gg/ysWMvqCke">Join the Discord</a>
-    <h3 style="font-size:24px;margin-top:28px">Not ready to join? Get the free pick by email</h3>
-    <form class="sub dark" data-signup><input type="email" name="email" required placeholder="you@email.com" aria-label="Your email" autocomplete="email"><button class="btn gold" type="submit">Subscribe</button></form>
+        <form class="sub dark" data-signup><input type="email" name="email" required placeholder="you@email.com" aria-label="Your email" autocomplete="email"><button class="btn gold" type="submit">Subscribe</button></form>
     <div class="note" data-signup-msg>One email a week with the Sunday free pick. Unsubscribe any time.</div>
   </div>
   <div>
     <details><summary>When do picks come out?</summary><p>Usually twice a day, late morning and afternoon, so you have time to place them before lines move.</p></details>
     <details><summary>What does "units" mean?</summary><p>A unit is your standard bet size, for example 1% of your bankroll. Picks are 1 to 2 units depending on the edge.</p></details>
     <details><summary>Are results guaranteed?</summary><p>No. Sports betting always carries risk and losing streaks happen. We publish every graded pick so you can judge for yourself.</p></details>
-    <details><summary>Which sportsbooks do you use?</summary><p>The major US books plus a few offshore books. Members see which book has the price on every pick.</p></details>
+    <details><summary>Which sportsbooks do you use?</summary><p>The major US books plus a few offshore books. Each pick shows the best available price at the time it was posted.</p></details>
   </div>
 </div></section>
 
@@ -500,7 +486,7 @@ footer b{color:var(--soft)}
   <a href="#scores" data-live><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" fill="none"/></svg>Live</a>
   <a href="#odds"><svg viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-7" fill="none"/></svg>Odds</a>
   <a href="#picks"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Free pick</a>
-  <a href="https://discord.gg/ysWMvqCke"><svg viewBox="0 0 24 24"><path d="M5 6c2-1.3 4-2 7-2s5 .7 7 2c1.5 3 2 6 1.7 10-1.6 1.3-3.3 2-5 2.4L14.6 17c-1.7.4-3.5.4-5.2 0l-1.1 1.4c-1.7-.4-3.4-1.1-5-2.4C3 12 3.5 9 5 6z"/></svg>Discord</a>
+  <a href="#news-feed"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8" fill="none"/></svg>News</a>
 </div>
 
 <script>
@@ -657,7 +643,7 @@ function details(id){const g=allGames().find(x=>x.id===id);if(!g)return;
     <div class="fol">${fb(g.away)}${fb(g.home)}</div>
     ${fpHit?`<div class="note2"><b>Swami Ji free pick:</b> ${esc(FP.pick)} ${esc(FP.odds||'')}</div>`:''}
     ${rel.map(p=>`<div class="note2"><b>${esc(p.title)}</b><p style="margin:6px 0 0;color:var(--soft)">${esc(String(p.body||'').split(/\n\s*\n/)[0])}</p><a href="#picks" data-close>Read the full preview</a></div>`).join('')}
-    <div class="note2" style="border-color:var(--line)">Want our pick on games like this? <a href="${esc(document.querySelector('#join-btn').href)}">Join the Discord</a></div>`;
+    <div class="note2" style="border-color:var(--line)">Want our pick on games like this? <a href="#today">See today's picks</a></div>`;
   $('#ov').hidden=false;$('#dlg-x').focus();
   if(FAVIDS.includes(g.id)&&PROPL.includes(g.lk)&&g.status==='upcoming'&&/^[a-f0-9]{32}$/.test(g.id))
     getProps(g).then(p=>{const t=$('#props');if(!t||!p)return;
@@ -718,7 +704,7 @@ function record(r){r=withFree(r);const s=r&&r.summary;
   </tbody></table></div></div>`;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
-let FPH=[];let PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
+let FPH=[];let PICKS=null,NBAP=null,PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
 const AN_TABS=[['all','All'],['Injury','Injuries'],['Contract','Contracts'],['Transfer','Transfers'],['Trade','Trades'],['Retirement','Retirements'],['Coach','Coaches']];
 function athleteNews(){const items=(AN&&AN.items)||[];
   const tabs=AN_TABS.filter(([k])=>k==='all'||items.some(i=>i.tag===k));
@@ -731,7 +717,7 @@ document.querySelectorAll('[data-signup]').forEach(f=>{
   const msg=f.nextElementSibling;
   f.addEventListener('submit',async e=>{e.preventDefault();
     const email=f.email.value.trim();if(!email)return;
-    if(!SIGNUP.form||!SIGNUP.field){msg.textContent='Email sign-up opens soon. Join the Discord to get the free pick today.';return}
+    if(!SIGNUP.form||!SIGNUP.field){msg.textContent='Email sign-up opens soon. The free pick is always on this page.';return}
     f.querySelector('button').disabled=true;
     try{await fetch(SIGNUP.form,{method:'POST',mode:'no-cors',body:new URLSearchParams({[SIGNUP.field]:email})});
       f.reset();msg.textContent="You're in. The next free pick comes to your inbox."}
@@ -831,10 +817,14 @@ const am2dec=a=>{a=+a;return a>0?1+a/100:1+100/Math.abs(a)};
 function plCard(t,legs,o){const tot=legs.reduce((m,l)=>m*l.dec,1);
   return `<div class="pl"><div class="pl-h"><h3>${esc(t)}${o.result?`<span class="tagr ${esc(o.result)}">${esc(o.result.toUpperCase())}</span>`:''}</h3><b>${esc(price(tot))}</b></div>
     ${legs.map((l,i)=>`<div class="pl-l"><i>${i+1}</i><div><b>${esc(l.pick)}</b><small>${esc(l.game)}${l.start?' · '+esc(tm(l.start)):''}</small></div><span class="odd">${esc(price(l.dec))}</span></div>`).join('')}
-    <p class="note" style="margin:10px 0 0">${o.auto?'Built automatically from the market favorites on the board. Not a Swami Ji pick.':esc(o.note||'')} $10 pays about $${(10*tot).toFixed(2)} if every leg wins.${o.auto?` <a href="${esc(document.querySelector('#join-btn').href)}">Get our real parlays in Discord</a>`:''}</p></div>`}
+    <p class="note" style="margin:10px 0 0">${o.auto?'Built automatically from the market favorites on the board. Not a Swami Ji pick.':esc(o.note||'')} $10 pays about $${(10*tot).toFixed(2)} if every leg wins.${o.auto?' <a href="#today">See our real picks</a>':''}</p></div>`}
 const favLeg=g=>{const h=g.ml.home.price<=g.ml.away.price;return {game:`${g.home} vs ${g.away}`,pick:`${h?g.home:g.away} to win`,dec:(h?g.ml.home:g.ml.away).price,start:g.start}};
 function parlay(cands){const P=PARLAY||{};const set=(P.cards||(P.legs?[P]:[])).filter(c=>c.legs&&c.legs.length>=2);let html='';
-  if(set.length)html=set.map(c=>plCard(c.title||'Swami Ji parlay',c.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)})),c)).join('');
+  // NBA Parlay of the Day (data/nba-parlay.json, made each morning by the picks engine's method). Shown for 30 hours.
+  const N=NBAP,nba=N&&N.available&&N.legs&&N.legs.length>=2&&Date.now()-new Date(N.generated_at)<30*36e5
+    ?plCard(N.title||'NBA Parlay of the Day',N.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds_american),start:l.start})),{note:[N.note,N.disclaimer].filter(Boolean).join(' ')}):'';
+  if(set.length)html=nba+set.map(c=>plCard(c.title||'Swami Ji parlay',c.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)})),c)).join('');
+  else if(nba)html=nba;
   else{const ok=g=>g.ml&&g.ml.home&&g.ml.away;
     const soc=cands.filter(ok).slice(0,3).map(favLeg);
     const now=Date.now(),us=['basketball_nba','icehockey_nhl','americanfootball_nfl','basketball_ncaab','americanfootball_ncaaf'];
@@ -895,7 +885,19 @@ async function sgp(){const now=Date.now();
   const html=rows.join('')+(rows.length?'<p class="note">Prices are the legs multiplied together. Same-game parlays are priced differently at each book, so your price will vary. 21+, bet responsibly. After the game, winner, spread, total and both-teams-to-score legs are marked ✓ or ✗. Player legs (scorers, touchdowns, yards, shots) and corners show n/g (not graded) because they need match stats.</p>':'');
   if(html!==SGPH){SGPH=html;$('#sgplist').innerHTML=html}$('#sgp').hidden=!rows.length}
 let SGPH='';
-function renderAll(){freePick();favs();sgp();strip();mini();games();odds();news();athleteNews();record(REC)}
+// Today's picks from the picks engine (data/picks.json, copied from the bot every 15 minutes).
+function todayPicks(){const P=PICKS,all=(P&&P.picks)||[],now=Date.now();
+  const open=all.filter(p=>!p.result&&(!p.start||new Date(p.start)>now-6*36e5)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  const done=all.filter(p=>p.result).sort((a,b)=>String(b.start).localeCompare(String(a.start))).slice(0,6);
+  const card=p=>p.kind==='parlay'&&p.legs&&p.legs.length>=2
+    ?plCard(p.title||'Parlay',p.legs.map(l=>({game:l.game,pick:l.pick,dec:l.odds_decimal||am2dec(l.odds_american),start:l.start})),{result:p.result,note:[p.units?p.units+' units.':'',p.writeup||''].filter(Boolean).join(' ')})
+    :`<div class="pl"><div class="pl-h"><h3>${esc(p.pick)}${p.result?`<span class="tagr ${esc(p.result)}">${esc(String(p.result).toUpperCase())}</span>`:''}</h3><b>${esc(price(p.odds_decimal||am2dec(p.odds_american)))}</b></div>
+      <p class="note" style="margin:6px 0 0">${esc([p.sport,p.game,p.start?tm(p.start):''].filter(Boolean).join(' · '))}${p.units?' · '+esc(p.units)+' units':''}</p>${p.writeup?`<p style="margin:10px 0 0">${esc(p.writeup)}</p>`:''}</div>`;
+  let h=open.length?`<div class="pls">${open.map(card).join('')}</div>`:'<div class="empty">Today\'s picks show up here as soon as they are approved.</div>';
+  if(done.length)h+=`<h3 style="font-size:22px;margin-top:28px">Recent results</h3><div class="pls">${done.map(card).join('')}</div>`;
+  if(P&&P.disclaimer)h+=`<p class="note" style="margin-top:12px">${esc(P.disclaimer)}</p>`;
+  $('#todayBody').innerHTML=h}
+function renderAll(){todayPicks();freePick();favs();sgp();strip();mini();games();odds();news();athleteNews();record(REC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
   document.querySelectorAll('#fmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));odds();news();record(REC)}});
@@ -958,15 +960,23 @@ let SP=null;
 function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated,CLK&&CLK.updated].filter(Boolean).sort().pop();
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-async function refresh(){const [sp,rec,fp,nw,cms,an,fph]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json')]);
-  const c=cms||{};AN=an;PARLAY=c.parlay||null;NEWS=c.news||nw;
+async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json'),load('data/nba-parlay.json'),load('data/picks.json')]);
+  // A file or the Admin data can fail to load for a moment (e.g. while the site redeploys).
+  // Then keep what is already on screen instead of blanking it.
+  const part=!cms||!fp;
+  // Pinned athlete news (data/athlete-pinned.json) shows first until its 'until' date passes.
+  if(an&&pin&&pin.items){const now=new Date().toISOString(),p=pin.items.filter(i=>i&&i.title&&(!i.until||i.until>now));an.items=[...p,...(an.items||[]).filter(i=>!p.some(q=>q.link===i.link))]}
+  NBAP=nbap||NBAP;PICKS=pk||PICKS;
+  const c=cms||{};AN=an||AN;PARLAY=c.parlay||(cms?null:PARLAY);NEWS=c.news||nw||NEWS;
   // Free pick: the newer of the Admin copy and the file (by 'updated').
-  {const k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k}
+  {const prev=FP,k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k;
+   // Admin data missing this time: keep the pick on screen (it may be a newer Admin pick than the file).
+   if(prev&&prev.pick&&(!cms||((!FP||!FP.pick)&&part)))FP=prev}
   const dd=p=>Date.parse(p.gameDate||p.called)||0;FPH=[...(c['fp-history']||[]),...((fph&&fph.picks)||[])].filter((p,i,a)=>p&&p.pick&&a.findIndex(q=>q.game===p.game&&q.pick===p.pick&&Math.abs(dd(q)-dd(p))<4*864e5)===i);
   const st=c.settings||{};
-  if(st.discord)document.querySelectorAll('a[href^="https://discord.gg"]').forEach(a=>a.href=st.discord);
   if(st.signupForm&&st.signupField)SIGNUP={form:st.signupForm,field:st.signupField};PLAN=(sp&&sp.plan)||'';
-  sports=(sp&&sp.sports||[]).map(onlyTeams).filter(s=>s.games.length);REC=rec;
+  if(!sp&&SP)sp=SP;
+  sports=(sp&&sp.sports||[]).map(onlyTeams).filter(s=>s.games.length);REC=rec||REC;
   if(sportS!=='all'&&sportS!=='fav'&&!sports.find(s=>s.key===sportS))sportS=FAV.l.length||FAV.t.length?'fav':'all';
   if(!refresh.done){refresh.done=1;filt=sports.some(x=>x.games.some(isLive))?'live':ymd(new Date())}
   if(!String(sportO).startsWith('golf:')&&!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;

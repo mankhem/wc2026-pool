@@ -1,0 +1,31 @@
+{
+  "title": "NBA Parlay of the Day",
+  "brand": "Swami Ji Sports Edge",
+  "available": true,
+  "date": "2026-12-14",
+  "generated_at": "2026-12-14T13:40:00+00:00",
+  "book": "Bovada",
+  "legs_count": 2,
+  "odds_decimal": 4.19,
+  "odds_american": "+319",
+  "edge_pct": 2.8,
+  "units": 0.25,
+  "note": "Every leg is priced at or better than the sharp market. Small stake only.",
+  "legs": [
+    {
+      "game": "Golden State Warriors @ Memphis Grizzlies",
+      "market": "totals",
+      "pick": "Under 224",
+      "odds_decimal": 1.95,
+      "odds_american": "-105"
+    },
+    {
+      "game": "Atlanta Hawks @ Phoenix Suns",
+      "market": "h2h",
+      "pick": "Atlanta Hawks ML",
+      "odds_decimal": 2.15,
+      "odds_american": "+115"
+    }
+  ],
+  "disclaimer": "For entertainment. No guarantees. 21+. Bet responsibly."
+}
