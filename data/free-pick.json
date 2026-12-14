@@ -1,20 +1,19 @@
 {
- "label": "Free pick",
- "game": "Bills vs Packers",
- "league": "NFL",
- "sport": "American Football",
- "pick": "Over 51.5 points",
- "odds": "",
- "date": "2026-12-13",
- "time": "8:20 PM ET",
- "result": "win",
- "short": "OVER 51.5",
- "note": "",
+ "label": "Today's pick",
+ "game": "76ers -1.5 + Warriors -1.5",
+ "league": "NBA",
+ "sport": "Basketball",
+ "pick": "2-team parlay",
+ "odds": "+260",
+ "date": "2026-12-14",
+ "time": "7:10 PM ET",
+ "result": "",
+ "short": "+260",
+ "note": "Two-leg NBA parlay for tonight: the Philadelphia 76ers -1.5 at the Orlando Magic (7:10 PM ET) and the Golden State Warriors -1.5 at the Memphis Grizzlies (8:10 PM ET). Both teams need to win by 2 or more. At +260, $10 returns $36 if both legs hit.",
  "colors": [
-  "#00338D",
-  "#203731"
+  "#006BB6",
+  "#FFC72C"
  ],
- "called": "2026-12-13",
- "updated": "2026-12-13T19:44:20+00:00",
- "final": "Green Bay Packers 37-40 Buffalo Bills"
+ "called": "2026-12-14",
+ "updated": "2026-12-14T17:20:00+00:00"
 }
