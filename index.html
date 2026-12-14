@@ -692,7 +692,7 @@ function odds(){const hasO=s=>s.games.some(g=>g.status!=='final'&&g.ml&&(g.ml.ho
 
 // Free picks count in the public record: 1 unit each, at the posted odds.
 function withFree(r){const fr=FPH.filter(p=>['win','loss','push'].includes(p.result));if(!fr.length)return r;
-  const am=o=>{const n=parseFloat(String(o).replace(/[^\d.+-]/g,''));return isNaN(n)?null:n},pr=o=>{const n=am(o);return n==null?1:n>0?n/100:100/Math.abs(n)};
+  const am=o=>{const n=parseFloat(String(o).replace(/[^\d.+-]/g,''));return isNaN(n)?null:n},pr=o=>{const n=am(o)??-110;return n>0?n/100:100/Math.abs(n)};
   const rows=fr.map(p=>({date:p.called,sport:[p.sport,p.league].filter(Boolean).join(' · '),game:p.game,pick:p.pick+' (free pick)',price:am(p.odds)==null?null:1+pr(p.odds),units:1,result:p.result,final:p.final||'',profit:+(p.result==='win'?pr(p.odds):p.result==='loss'?-1:0).toFixed(2)}));
   const base=r&&r.summary?r:{summary:{picks:0,wins:0,losses:0,pushes:0,units:0,staked:0,roi:0,clv:null},months:[],recent:[]};const s={...base.summary};
   const staked=(s.staked||(s.roi?s.units/s.roi:0)||0)+rows.filter(x=>x.result!=='push').length;
@@ -784,7 +784,7 @@ function fpGrade(f,g){if(!g||g.status!=='final'||g.hs==null||g.as==null)return '
   if(/\b(to win|ml|moneyline|win)\b/i.test(pk))return mine>theirs?'win':mine<theirs?'loss':(/soccer/.test(g.lk)?'loss':'push');
   return ''}
 function freePick(){const f=FP;if(!f||!f.pick){$('#fp').hidden=true;return}
-  const fg=fpGame(f),auto=!f.result?fpGrade(f,fg):'',res=f.result||auto,fin=fg&&fg.status==='final'&&fg.hs!=null?` · Final ${fg.home} ${fg.hs}-${fg.as} ${fg.away}`:'';
+  const fg=fpGame(f),auto=!f.result?fpGrade(f,fg):'',res=f.result||auto,fin=fg&&fg.status==='final'&&fg.hs!=null?` · Final ${fg.home} ${fg.hs}-${fg.as} ${fg.away}`:f.final?` · Final ${f.final}`:'';
   $('#fp').hidden=false;
   const ko=fg?new Date(fg.start):fpKick(f);let when='',time=f.time||'';
   // Rule: every pick banner shows Sport · League · day · kickoff, found from the schedule when possible.
@@ -962,7 +962,7 @@ async function refresh(){const [sp,rec,fp,nw,cms,an,fph]=await Promise.all([load
   const c=cms||{};AN=an;PARLAY=c.parlay||null;NEWS=c.news||nw;
   // Free pick: the newer of the Admin copy and the file (by 'updated').
   {const k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k}
-  FPH=[...(c['fp-history']||[]),...((fph&&fph.picks)||[])].filter((p,i,a)=>p&&p.pick&&a.findIndex(q=>q.game===p.game&&q.pick===p.pick&&q.called===p.called)===i);
+  const dd=p=>Date.parse(p.gameDate||p.called)||0;FPH=[...(c['fp-history']||[]),...((fph&&fph.picks)||[])].filter((p,i,a)=>p&&p.pick&&a.findIndex(q=>q.game===p.game&&q.pick===p.pick&&Math.abs(dd(q)-dd(p))<4*864e5)===i);
   const st=c.settings||{};
   if(st.discord)document.querySelectorAll('a[href^="https://discord.gg"]').forEach(a=>a.href=st.discord);
   if(st.signupForm&&st.signupField)SIGNUP={form:st.signupForm,field:st.signupField};PLAN=(sp&&sp.plan)||'';

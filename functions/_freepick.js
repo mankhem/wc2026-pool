@@ -23,7 +23,7 @@ export function grade(f, g) {
   return "";
 }
 
-async function findGame(f, origin, env) {
+async function findGame(f, origin, env, onlyAfter) {
   const t = String(f.game || "").split(/\s+(?:vs\.?|v\.?|-|@)\s+/i);
   if (t.length < 2) return null;
   const day = f.date ? Date.parse(f.date + "T12:00:00Z") : null;
@@ -34,6 +34,8 @@ async function findGame(f, origin, env) {
       && (!day || Math.abs(Date.parse(g.start) - day) < 36 * 36e5);
     if (!hit) continue;
     const out = { ...g, key: s.key, group: s.group, league: s.title };
+    // Only ask the scores API (2 credits) once the game should be over.
+    if (onlyAfter && Date.now() < Date.parse(g.start) + 3 * 36e5) return out;
     if (out.hs == null && env.ODDS_API_KEY && /^[a-f0-9]{32}$/.test(g.id)) {
       try {
         const r = await fetch(`https://api.the-odds-api.com/v4/sports/${s.key}/scores?apiKey=${env.ODDS_API_KEY}&daysFrom=3&dateFormat=iso`);
@@ -51,7 +53,7 @@ export async function archiveOld(env, origin, next) {
   if (!old) { try { old = await (await fetch(new URL("/data/free-pick.json", origin))).json(); } catch { old = null; } }
   if (!old || !old.pick || !old.game || (old.game === next.game && old.pick === next.pick)) return;
   const hist = (await env.CONTENT.get("fp-history", "json")) || [];
-  if (hist.some(h => h.game === old.game && h.pick === old.pick && h.called === (old.called || old.date))) return;
+  if (hist.some(h => h.game === old.game && h.pick === old.pick && Math.abs(Date.parse(h.gameDate || h.called) - Date.parse(old.date || old.called)) < 4 * 864e5)) return;
   const g = await findGame(old, origin, env);
   const final = g && g.hs != null ? `${g.home} ${g.hs}-${g.as} ${g.away}` : "";
   hist.unshift({
@@ -60,4 +62,28 @@ export async function archiveOld(env, origin, next) {
     game: old.game, pick: old.pick, odds: old.odds || "", final, result: old.result || grade(old, g),
   });
   await env.CONTENT.put("fp-history", JSON.stringify(hist.slice(0, 200)));
+}
+
+// Called from /api/live (at most every 30 minutes): once the current free pick's game is over,
+// grade it, show the result on the banner (KV "free-pick") and add it to the track record (KV "fp-history").
+export async function gradeCurrent(env, origin) {
+  if (!env.CONTENT || await env.CONTENT.get("fpchk")) return;
+  await env.CONTENT.put("fpchk", "1", { expirationTtl: 1800 });
+  let cur = await env.CONTENT.get("free-pick", "json"), file = null;
+  try { file = await (await fetch(new URL("/data/free-pick.json", origin))).json(); } catch {}
+  if (!cur || (file && (file.updated || "") > (cur.updated || ""))) cur = file;
+  if (!cur || !cur.pick || !cur.game) return;
+  const hist = (await env.CONTENT.get("fp-history", "json")) || [];
+  if (cur.result && hist.some(h => h.game === cur.game && h.pick === cur.pick)) return;
+  const g = await findGame(cur, origin, env, true);
+  if (!g || g.hs == null) return;
+  const result = cur.result || grade(cur, g);
+  if (!result) return;
+  const final = `${g.home} ${g.hs}-${g.as} ${g.away}`;
+  await env.CONTENT.put("free-pick", JSON.stringify({ ...cur, result, final, updated: new Date().toISOString() }));
+  if (!hist.some(h => h.game === cur.game && h.pick === cur.pick && Math.abs(Date.parse(h.gameDate || h.called) - Date.parse(cur.date || cur.called)) < 4 * 864e5)) {
+    hist.unshift({ called: cur.called || cur.date || "", gameDate: g.start.slice(0, 10), sport: cur.sport || g.group || "", league: g.league || cur.league || "",
+      game: cur.game, pick: cur.pick, odds: cur.odds || "", final, result });
+    await env.CONTENT.put("fp-history", JSON.stringify(hist.slice(0, 200)));
+  }
 }
