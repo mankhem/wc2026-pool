@@ -958,15 +958,22 @@ let SP=null;
 function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated,CLK&&CLK.updated].filter(Boolean).sort().pop();
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-async function refresh(){const [sp,rec,fp,nw,cms,an,fph]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json')]);
-  const c=cms||{};AN=an;PARLAY=c.parlay||null;NEWS=c.news||nw;
+async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json')]);
+  // A file or the Admin data can fail to load for a moment (e.g. while the site redeploys).
+  // Then keep what is already on screen instead of blanking it.
+  const part=!cms||!fp;
+  // Pinned athlete news (data/athlete-pinned.json) shows first until its 'until' date passes.
+  if(an&&pin&&pin.items){const now=new Date().toISOString(),p=pin.items.filter(i=>i&&i.title&&(!i.until||i.until>now));an.items=[...p,...(an.items||[]).filter(i=>!p.some(q=>q.link===i.link))]}
+  const c=cms||{};AN=an||AN;PARLAY=c.parlay||(cms?null:PARLAY);NEWS=c.news||nw||NEWS;
   // Free pick: the newer of the Admin copy and the file (by 'updated').
-  {const k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k}
+  {const prev=FP,k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k;
+   if((!FP||!FP.pick)&&prev&&prev.pick&&part)FP=prev}
   FPH=[...(c['fp-history']||[]),...((fph&&fph.picks)||[])].filter((p,i,a)=>p&&p.pick&&a.findIndex(q=>q.game===p.game&&q.pick===p.pick&&q.called===p.called)===i);
   const st=c.settings||{};
   if(st.discord)document.querySelectorAll('a[href^="https://discord.gg"]').forEach(a=>a.href=st.discord);
   if(st.signupForm&&st.signupField)SIGNUP={form:st.signupForm,field:st.signupField};PLAN=(sp&&sp.plan)||'';
-  sports=(sp&&sp.sports||[]).map(onlyTeams).filter(s=>s.games.length);REC=rec;
+  if(!sp&&SP)sp=SP;
+  sports=(sp&&sp.sports||[]).map(onlyTeams).filter(s=>s.games.length);REC=rec||REC;
   if(sportS!=='all'&&sportS!=='fav'&&!sports.find(s=>s.key===sportS))sportS=FAV.l.length||FAV.t.length?'fav':'all';
   if(!refresh.done){refresh.done=1;filt=sports.some(x=>x.games.some(isLive))?'live':ymd(new Date())}
   if(!String(sportO).startsWith('golf:')&&!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;
