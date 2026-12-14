@@ -1,3 +1,5 @@
+import { gradeCurrent } from "../_freepick.js";
+
 // Live US scores and best moneyline odds from The Odds API, with a strict credit budget.
 // Needs ODDS_API_KEY (Cloudflare secret) and the CONTENT KV binding (shared cache).
 //
@@ -59,7 +61,8 @@ async function api(env, path, params) {
   return r.json();
 }
 
-export async function onRequestGet({ env, request }) {
+export async function onRequestGet({ env, request, waitUntil }) {
+  try { waitUntil(gradeCurrent(env, request.url).catch(() => {})); } catch {}
   const headers = { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" };
   if (!env.ODDS_API_KEY || !env.CONTENT) return new Response('{"scores":{},"odds":{}}', { headers });
   let sched = { sports: [] };

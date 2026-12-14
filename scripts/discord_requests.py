@@ -225,7 +225,8 @@ def handle_new_messages(channel, bot_id):
                 reply_to=msg["id"])
             continue
 
-        title = re.sub(r"\s+", " ", text.split("\n")[0]).strip()
+        first = (msg.get("content") or "").strip() or f"Screenshot from {who}"
+        title = re.sub(r"\s+", " ", first.split("\n")[0]).strip()
         title = (title[:77] + "...") if len(title) > 80 else title
         body = (f"{text}\n\n---\nRequested by **{who}** in Discord #{CHANNEL_NAME}."
                 + (f" Follows up on #{n}, which was already closed." if n else "")

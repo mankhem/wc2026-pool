@@ -7,7 +7,7 @@
  "odds": "",
  "date": "2026-12-13",
  "time": "8:20 PM ET",
- "result": "",
+ "result": "win",
  "short": "OVER 51.5",
  "note": "",
  "colors": [
@@ -15,5 +15,6 @@
   "#203731"
  ],
  "called": "2026-12-13",
- "updated": "2026-12-13T19:44:20+00:00"
+ "updated": "2026-12-13T19:44:20+00:00",
+ "final": "Green Bay Packers 37-40 Buffalo Bills"
 }
