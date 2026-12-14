@@ -134,7 +134,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .fp .side{display:grid;gap:6px;justify-items:start}
 .fp .tag{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;background:#000;color:var(--gold);border-radius:8px;padding:8px 12px;white-space:nowrap;justify-self:start}
 .fp .pk{font-size:17px}.fp .pk b{font-size:20px}
-.fp .pk small{display:block;font-size:14px;opacity:.8}.fp .fpn{margin:8px 0 0;font-size:15px;line-height:1.45;max-width:60ch}
+.fp .pk small{display:block;font-size:14px;opacity:.8}.fp .fpl{margin:6px 0 4px;padding-left:22px;font-size:17px}.fp .fpl b{font-size:18px}.fp .fpl span{opacity:.75;font-size:14px}.fp .fpn{margin:8px 0 0;font-size:15px;line-height:1.45;max-width:60ch}
 .fp .btn{background:#000;color:var(--gold)}.fp .btn:hover{background:#1a1a1a}
 .fp .res{font-size:13px;margin-left:8px;background:#000}
 /* hub */
@@ -723,7 +723,17 @@ document.querySelectorAll('[data-signup]').forEach(f=>{
       f.reset();msg.textContent="You're in. The next free pick comes to your inbox."}
     catch(err){msg.textContent='That did not go through. Please try again.'}
     f.querySelector('button').disabled=false})});
+// Parlay banner art: one leg per row, top to bottom, so legs don't look like a matchup.
+function parlayArt(f){
+  const c=f.colors&&f.colors.length>=2?f.colors:['#1F6FEB','#C0392B'],col=x=>/^#[0-9a-f]{3,6}$/i.test(x)?x:'#333';
+  const L=f.legs.slice(0,4),h=150/L.length;
+  return `<svg viewBox="0 0 300 150" role="img" aria-label="${esc(L.map(l=>l.pick).join(' + '))}"><defs><clipPath id="cpp"><rect width="300" height="150" rx="12"/></clipPath></defs><g clip-path="url(#cpp)">
+    ${L.map((l,i)=>`<rect y="${i*h}" width="300" height="${h}" fill="${col(c[i%c.length])}"/><rect y="${i*h}" width="300" height="${h}" fill="#000" opacity=".25"/>
+    <text x="16" y="${i*h+h/2+11}" font-family="Bebas Neue,Impact,sans-serif" font-size="${L.length>2?24:32}" fill="#fff" letter-spacing="1.5">${esc(String(l.pick).toUpperCase())}</text>`).join('')}
+    <rect x="196" y="${75-13}" width="94" height="26" rx="13" fill="#000" opacity=".8"/>
+    <text x="243" y="80" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.odds||'PARLAY')}</text></g></svg>`}
 function art(f){
+  if(f.legs&&f.legs.length>=2)return parlayArt(f);
   const [h,a]=String(f.game||'').split(/\s+(?:vs?\.?|v|@|\+)\s+/i);
   const c=f.colors&&f.colors.length===2?f.colors:['#1F6FEB','#C0392B'];
   const col=x=>/^#[0-9a-f]{3,6}$/i.test(x)?x:'#333';
@@ -781,7 +791,7 @@ function freePick(){const f=FP;if(!f||!f.pick){$('#fp').hidden=true;return}
   else if(f.date)when=new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
   $('#fp-tag').textContent=f.label||'Sunday free pick';
   $('#fp-art').innerHTML=art(f);
-  $('#fp-pk').innerHTML=`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:''}<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>${f.note?`<p class="fpn">${esc(f.note)}</p>`:''}`}
+  $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<b>${esc(f.pick)} ${esc(f.odds||'')}</b><ol class="fpl">${f.legs.map(l=>`<li><b>${esc(l.pick)}</b>${l.game?` <span>${esc(l.game)}${l.time?' · '+esc(l.time):''}</span>`:''}</li>`).join('')}</ol>`:`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>`)+`${res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:''}<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>${f.note?`<p class="fpn">${esc(f.note)}</p>`:''}`}
 function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'<div class="empty">Previews and news posts from the team will show up here.</div>';
