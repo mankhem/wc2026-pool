@@ -1,0 +1,32 @@
+name: Discord requests
+# Turns messages in the Discord #requests channel into GitHub issues for Claude,
+# posts Claude's preview links back to Discord, and puts a change live when
+# someone reacts ✅ on its preview. Free: public repos get unlimited Actions minutes.
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # every 5 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch: {}
+permissions:
+  contents: write        # merge approved changes, delete finished branches
+  issues: write          # create requests, labels and comments
+  pull-requests: write   # merge or close Claude's changes
+concurrency:
+  group: discord-requests
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/discord_requests.py
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAGES_PROJECT: swamiji-sports-edge
+          LIVE_URL: https://www.swamijisportsedge.com
+          REQUESTS_CHANNEL_NAME: requests
+          # Optional: only these Discord user IDs can make requests (comma-separated)
+          ALLOWED_USER_IDS: ""

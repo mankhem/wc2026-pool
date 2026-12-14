@@ -65,3 +65,15 @@ The site runs on Cloudflare Pages. `/admin` has a username and password login wh
 8. Open `https://<your-project>.pages.dev/admin` and log in.
 
 The scores and schedule still come from the GitHub workflow, which saves `data/sports.json` and makes Cloudflare redeploy.
+
+## Website requests from Discord
+
+Post in the private Discord **#requests** channel and Claude makes the change for you.
+
+1. Type what you want changed, one request per message. The bot answers with a request number (it becomes a GitHub issue here, labelled `request`).
+2. Claude checks for new requests every hour, makes the change on its own branch, and the bot posts a **preview link** (`https://request-N.swamiji-sports-edge.pages.dev`) in #requests.
+3. React ✅ on the preview to put it live, ❌ to drop it, or reply to the preview with changes. Replying to any bot message adds to that request.
+
+How it runs, all free: `.github/workflows/discord-requests.yml` runs `scripts/discord_requests.py` every 5 minutes. It needs one repository secret, `DISCORD_TOKEN` (the same bot token as the picks bot). On its first run it creates the private #requests channel. Only the server owner and the bot can see it until you add people (channel settings > Permissions > Add members). To limit who can make requests, put Discord user IDs in `ALLOWED_USER_IDS` in the workflow.
+
+The issue labels are the to-do list: `todo` (Claude's turn), `preview-ready` / `question` (bot will post to Discord), `awaiting-ok` / `waiting-answer` (your turn), `live` (done). Nothing goes live without a ✅.
