@@ -730,7 +730,7 @@ function athleteNews(){const items=(AN&&AN.items)||[];
   const all=items.filter(i=>anTag==='all'||i.tag===anTag);const list=all.slice(0,anMax);$('#an-more').hidden=all.length<=anMax;
   $('#an').innerHTML=list.length?list.map(i=>`<a href="${esc(i.link)}" target="_blank" rel="noopener nofollow"><span class="meta"><span class="chip ${esc(i.tag)}">${esc(i.tag)}</span><span>${esc(i.sport)}</span></span><b>${esc(i.title)}</b><span class="meta">${esc(i.source)}${i.date?' · '+esc(ago(i.date)):''}</span></a>`).join('')
     :'<div class="empty">Headlines appear here after the first news update.</div>';
-  $('#an-note').textContent=AN&&AN.updated?'Headlines from Yahoo Sports, BBC Sport, Sky Sports and CBS Sports, refreshed every hour. Stories open on their sites.':''}
+  $('#an-note').textContent=AN&&AN.updated?'Headlines from Yahoo Sports, BBC Sport, Sky Sports, CBS Sports, RotoWire, Bleacher Report, FanSided and Larry Brown Sports, refreshed every hour. Stories open on their sites.':''}
 document.querySelectorAll('[data-signup]').forEach(f=>{
   const msg=f.nextElementSibling;
   f.addEventListener('submit',async e=>{e.preventDefault();
