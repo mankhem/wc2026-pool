@@ -32,9 +32,9 @@ FEEDS = [
     ("RotoWire", "NBA", "https://www.rotowire.com/rss/news.php?sport=NBA"),
     ("RotoWire", "NHL", "https://www.rotowire.com/rss/news.php?sport=NHL"),
     ("RotoWire", "MLB", "https://www.rotowire.com/rss/news.php?sport=MLB"),
-    ("RotoWire", "Soccer", "https://www.rotowire.com/rss/news.php?sport=SOC"),
+    ("RotoWire", "Soccer", "https://www.rotowire.com/rss/news.php?sport=SOCCER"),
     ("Larry Brown Sports", "Sports", "https://larrybrownsports.com/feed/"),
-    ("Bleacher Report", "Sports", "https://bleacherreport.com/articles/feed"),
+    ("Bleacher Report", "Sports", "https://feeds.bleacherreport.com/articles"),
     ("FanSided", "Sports", "https://fansided.com/feed/"),
 ]
 # Betting promos, picks and TV listings from other sites are left out.
