@@ -128,7 +128,8 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 /* free pick banner */
 .fp{background:var(--gold);color:#000}
 .fp .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,300px);gap:20px 36px;align-items:center;padding-top:24px;padding-bottom:24px}
-.fp .fpnote{grid-column:1/-1;margin:0;padding-top:16px;border-top:1px solid rgba(0,0,0,.18);column-count:2;column-gap:44px;font-size:15px;line-height:1.55}
+.fp .fpnote{grid-column:1/-1;margin:0;padding-top:16px;border-top:1px solid rgba(0,0,0,.18);font-size:15px;line-height:1.55}
+.fp .fpnote.long{column-count:2;column-gap:44px}
 @media(max-width:900px){.fp .wrap{grid-template-columns:minmax(0,1fr)}.fp .fpnote{column-count:1}}
 .fp .art svg{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .fp .soon{font-size:13px;opacity:.75;margin-top:6px}
@@ -823,7 +824,7 @@ function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp')
   $('#fp-tag').textContent=f.label||'Sunday free pick';
   $('#fp-art').innerHTML=art(f);
   $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<b>${esc(f.pick)} ${esc(f.odds||'')}</b><ol class="fpl">${f.legs.map(l=>`<li><b>${esc(l.pick)}</b>${l.game?` <span>${esc(l.game)}${l.time?' · '+esc(l.time):''}</span>`:''}</li>`).join('')}</ol>`:`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>`)+`${res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:''}<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>`;
-  $('#fp-note').textContent=f.note||'';$('#fp-note').hidden=!f.note}
+  $('#fp-note').textContent=f.note||'';$('#fp-note').hidden=!f.note;$('#fp-note').classList.toggle('long',String(f.note||'').length>400)}
 function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'<div class="empty">Previews and news posts from the team will show up here.</div>';

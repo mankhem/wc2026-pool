@@ -1,13 +1,40 @@
 {
  "label": "Today's pick",
- "auto": "soccer",
+ "game": "Barcelona + Man City + Atlético Madrid",
  "sport": "Soccer",
- "note": "Today's pick is the auto parlay: the three biggest soccer games on the board, backing the market favorite to win in each. The legs and price come straight from the best odds we track, and the banner grades itself as the final scores come in.",
+ "league": "Copa del Rey · EFL Cup",
+ "pick": "3-team parlay",
+ "odds": "-208",
+ "short": "-208",
+ "date": "2026-12-15",
+ "time": "3:00 PM ET",
+ "result": "",
+ "note": "Three heavy favorites in the cups: Barcelona at Zaragoza and Man City at home to Bradford City today, then Atlético Madrid at Arosa tomorrow. Each to win in 90 minutes.",
  "colors": [
-  "#1F6FEB",
-  "#C0392B",
-  "#2E7D32"
+  "#A50044",
+  "#6CABDD",
+  "#CB3524"
  ],
  "called": "2026-12-15",
- "updated": "2026-12-15T14:31:30+00:00"
+ "updated": "2026-12-15T14:40:18+00:00",
+ "legs": [
+  {
+   "pick": "Barcelona to win",
+   "art": "Barcelona -833",
+   "game": "Barcelona at Zaragoza (Copa del Rey) · -833",
+   "time": "Today 3:00 PM ET"
+  },
+  {
+   "pick": "Man City to win",
+   "art": "Man City -667",
+   "game": "Bradford City at Man City (EFL Cup) · -667",
+   "time": "Today 3:00 PM ET"
+  },
+  {
+   "pick": "Atlético Madrid to win",
+   "art": "Atlético -667",
+   "game": "Atlético Madrid at Arosa (Copa del Rey) · -667",
+   "time": "Tue Dec 16, 3:00 PM ET"
+  }
+ ]
 }
