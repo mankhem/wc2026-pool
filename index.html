@@ -127,20 +127,24 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 
 /* free pick banner */
 .fp{background:var(--gold);color:#000}
-.fp .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,300px);gap:20px 36px;align-items:center;padding-top:24px;padding-bottom:24px}
-.fp .fpnote{grid-column:1/-1;margin:0;padding-top:16px;border-top:1px solid rgba(0,0,0,.18);font-size:15px;line-height:1.55}
-.fp .fpnote.long{column-count:2;column-gap:44px}
-@media(max-width:900px){.fp .wrap{grid-template-columns:minmax(0,1fr)}.fp .fpnote{column-count:1}}
-.fp .art svg{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.fp .wrap{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) minmax(0,250px);gap:14px 28px;align-items:center;padding-top:14px;padding-bottom:14px}
+.fp .fpnote{margin:8px 0 0;font-size:13.5px;line-height:1.45;opacity:.85;max-width:720px}
+@media(max-width:900px){.fp .wrap{grid-template-columns:minmax(0,1fr)}.fp .art{max-width:220px}}
+.fp .art svg{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .fp .soon{font-size:13px;opacity:.75;margin-top:6px}
-.fp .side{display:grid;gap:10px;justify-self:end;width:100%;max-width:300px}
-.fp .side h4{margin:0;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.5px;line-height:1}
+.fp .side{display:grid;gap:8px;justify-self:end;width:100%;max-width:300px}
+.fp .side h4{margin:0;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.5px;line-height:1}
 .fp .side .btn{width:100%;justify-content:center;text-align:center}
 .fp .side .sub{flex-direction:column}.fp .side .sub input{flex:none;width:100%}
 @media(max-width:900px){.fp .side{justify-self:stretch;max-width:none}}
-.fp .tag{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;background:#000;color:var(--gold);border-radius:8px;padding:8px 12px;white-space:nowrap;justify-self:start}
-.fp .pk{font-size:17px}.fp .pk b{font-size:20px}
-.fp .pk small{display:block;font-size:14px;opacity:.8}.fp .fpl{margin:6px 0 4px;padding-left:22px;font-size:17px}.fp .fpl b{font-size:18px}.fp .fpl span{opacity:.75;font-size:14px}
+.fp .tag{font-family:'Bebas Neue',sans-serif;font-size:19px;line-height:1;background:#000;color:var(--gold);border-radius:6px;padding:5px 9px;white-space:nowrap;vertical-align:middle}
+.fp .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.fp .hd b{font-size:18px}
+.fp .pk{font-size:15px}.fp .pk b{font-size:17px}
+.fp .pk small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+.fp .fpl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin:8px 0 2px;border-top:1px solid rgba(0,0,0,.18)}
+.fp .fpl>div{display:contents}.fp .fpl>div>*{border-radius:0;background:none;padding:5px 8px 5px 0;border-bottom:1px solid rgba(0,0,0,.12);font-size:14px}
+.fp .fpl .lt{font-weight:700;white-space:nowrap;font-size:12.5px;opacity:.8}.fp .fpl .lg{opacity:.8}.fp .fpl .lp{font-weight:800;text-align:right;white-space:nowrap;padding-right:0}
+@media(max-width:560px){.fp .fpl{grid-template-columns:minmax(0,1fr) auto}.fp .fpl .lt{grid-column:1/-1;border-bottom:0;padding-bottom:0}}
 .fp .btn{background:#000;color:var(--gold)}.fp .btn:hover{background:#1a1a1a}
 .fp .res{font-size:13px;margin-left:8px;background:#000}
 /* hub */
@@ -338,9 +342,8 @@ footer b{color:var(--soft)}
 
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
-  <div><span class="tag" id="fp-tag">Sunday free pick</span><div class="pk" id="fp-pk" style="margin-top:10px"></div></div>
+  <div><div class="pk" id="fp-pk"></div><p class="fpnote" id="fp-note" hidden></p></div>
   <div class="side"><a class="btn" href="#today">See today's picks</a><h4>Free picks by email</h4><form class="sub" data-signup><input type="email" name="email" required placeholder="Email for free picks" aria-label="Email for free picks" autocomplete="email"><button class="btn" type="submit">Send me free picks</button></form><div class="soon" data-signup-msg></div></div>
-  <p class="fpnote" id="fp-note" hidden></p>
 </div></div>
 
 <header class="hero" id="top">
@@ -821,10 +824,10 @@ function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp')
   const fs=fg&&sports.find(s=>s.key===fg.lk),sport=f.sport||(fs&&fs.group)||'',league=(fg&&fg.sp)||f.league||'';
   if(ko){when=ko.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',...zo()});time=ko.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short',...zo()})}
   else if(f.date)when=new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
-  $('#fp-tag').textContent=f.label||'Sunday free pick';
   $('#fp-art').innerHTML=art(f);
-  $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<b>${esc(f.pick)} ${esc(f.odds||'')}</b><ol class="fpl">${f.legs.map(l=>`<li><b>${esc(l.pick)}</b>${l.game?` <span>${esc(l.game)}${l.time?' · '+esc(l.time):''}</span>`:''}</li>`).join('')}</ol>`:`<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>`)+`${res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:''}<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>`;
-  $('#fp-note').textContent=f.note||'';$('#fp-note').hidden=!f.note;$('#fp-note').classList.toggle('long',String(f.note||'').length>400)}
+  const tag=`<span class="tag">${esc(f.label||'Sunday free pick')}</span>`,rb=res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:'';
+  $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<div class="hd">${tag}<b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div><div class="fpl">${f.legs.map(l=>`<div><span class="lt">${esc(l.time||'')}</span><span class="lg">${esc(l.game||'')}</span><span class="lp">${esc(l.pick)}</span></div>`).join('')}</div>`:`<div class="hd">${tag}<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div>`)+`<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>`;
+  $('#fp-note').textContent=f.note||'';$('#fp-note').hidden=!f.note}
 function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'<div class="empty">Previews and news posts from the team will show up here.</div>';
