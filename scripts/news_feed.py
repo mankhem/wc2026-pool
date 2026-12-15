@@ -28,6 +28,14 @@ FEEDS = [
     ("BBC Sport", "MMA", "https://feeds.bbci.co.uk/sport/mixed-martial-arts/rss.xml"),
     ("BBC Sport", "Cricket", "https://feeds.bbci.co.uk/sport/cricket/rss.xml"),
     ("Sky Sports", "Soccer", "https://www.skysports.com/rss/12040"),
+    ("RotoWire", "NFL", "https://www.rotowire.com/rss/news.php?sport=NFL"),
+    ("RotoWire", "NBA", "https://www.rotowire.com/rss/news.php?sport=NBA"),
+    ("RotoWire", "NHL", "https://www.rotowire.com/rss/news.php?sport=NHL"),
+    ("RotoWire", "MLB", "https://www.rotowire.com/rss/news.php?sport=MLB"),
+    ("RotoWire", "Soccer", "https://www.rotowire.com/rss/news.php?sport=SOC"),
+    ("Larry Brown Sports", "Sports", "https://larrybrownsports.com/feed/"),
+    ("Bleacher Report", "Sports", "https://bleacherreport.com/articles/feed"),
+    ("FanSided", "Sports", "https://fansided.com/feed/"),
 ]
 # Betting promos, picks and TV listings from other sites are left out.
 SKIP = re.compile(r"\bpicks?\b|odds|parlay|best bets?|prediction|sportsbook|promo|bonus|polymarket|kalshi|bet ?365|draft ?kings|fan ?duel|betmgm|caesars|bovada|pinnacle|betrivers|espn ?bet|hard ?rock bet|fanatics sportsbook|william hill|paddy power|betfair|betway|where to watch|how to watch|live stream|\bDFS\b|fantasy", re.I)
