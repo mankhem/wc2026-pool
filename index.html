@@ -746,9 +746,9 @@ function parlayArt(f){
   const L=f.legs.slice(0,4),h=150/L.length;
   return `<svg viewBox="0 0 300 150" role="img" aria-label="${esc(L.map(l=>l.pick).join(' + '))}"><defs><clipPath id="cpp"><rect width="300" height="150" rx="12"/></clipPath></defs><g clip-path="url(#cpp)">
     ${L.map((l,i)=>`<rect y="${i*h}" width="300" height="${h}" fill="${col(c[i%c.length])}"/><rect y="${i*h}" width="300" height="${h}" fill="#000" opacity=".25"/>
-    <text x="16" y="${i*h+h/2+11}" font-family="Bebas Neue,Impact,sans-serif" font-size="${L.length>2?24:32}" fill="#fff" letter-spacing="1.5">${esc(String(l.pick).toUpperCase())}</text>`).join('')}
-    <rect x="166" y="${75-13}" width="80" height="26" rx="13" fill="#000" opacity=".8"/>
-    <text x="206" y="80" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.odds||'PARLAY')}</text>
+    <text x="16" y="${i*h+h/2+11}" font-family="Bebas Neue,Impact,sans-serif" font-size="${L.length>2?24:32}" fill="#fff" letter-spacing="1.5">${esc(String(l.art||l.pick).toUpperCase())}</text>`).join('')}
+    ${L.length>2?'<g transform="translate(46 50)">':'<g>'}<rect x="166" y="${75-13}" width="80" height="26" rx="13" fill="#000" opacity=".8"/>
+    <text x="206" y="80" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.odds||'PARLAY')}</text></g>
     ${/basketball|nba|ncaab/i.test((f.sport||'')+' '+(f.league||''))?`<g transform="${L.length>2?'translate(280 20) scale(.7)':'translate(272 75)'}"><circle r="19" fill="#E8762B" stroke="#111" stroke-width="1.5"/><g stroke="#111" stroke-width="1.5" fill="none"><line x1="-19" y1="0" x2="19" y2="0"/><line x1="0" y1="-19" x2="0" y2="19"/><path d="M-13 -13 Q-5 0 -13 13 M13 -13 Q5 0 13 13"/></g></g>`:''}</g></svg>`}
 function art(f){
   if(f.legs&&f.legs.length>=2)return parlayArt(f);
@@ -799,7 +799,20 @@ function fpGrade(f,g){if(!g||g.status!=='final'||g.hs==null||g.as==null)return '
   if(m=/([-+]\d+(?:\.\d+)?)\s*$/.exec(pk.replace(/\s*(goals?|points?|runs?)\s*$/i,'')))return cmp(mine+ +m[1],theirs);
   if(/\b(to win|ml|moneyline|win)\b/i.test(pk))return mine>theirs?'win':mine<theirs?'loss':(/soccer/.test(g.lk)?'loss':'push');
   return ''}
-function freePick(){const f=FP;if(!f||!f.pick){$('#fp').hidden=true;return}
+// "auto": "soccer" in the free pick = today's auto parlay: the biggest soccer games on the board, backing the
+// market favorite in each (same legs as the Auto parlay card). Games that already kicked off today stay in, and
+// the banner grades itself from the final scores.
+function autoPick(f){const now=Date.now(),t=ymd(new Date()),ok=g=>g.ml&&g.ml.home&&g.ml.away;
+  const gs=allGames().filter(g=>ok(g)&&/^soccer/.test(g.lk||'')&&(nBig(g)||RANK.slice(0,4).includes(g.lk))&&(g.status==='upcoming'?new Date(g.start)-now<48*36e5:ymd(new Date(g.start))===t))
+    .sort((a,b)=>hot(b)-hot(a)||a.start.localeCompare(b.start)).slice(0,3);
+  if(gs.length<2)return null;
+  const legs=gs.map(g=>{const h=g.ml.home.price<=g.ml.away.price,team=h?g.home:g.away,fin=g.status==='final'&&g.hs!=null&&g.as!=null;
+    return {pick:team+' to win',art:team,game:`${g.home} vs ${g.away}`,time:tm(g.start),dec:(h?g.ml.home:g.ml.away).price,
+      res:fin?((h?+g.hs>+g.as:+g.as>+g.hs)?'win':'loss'):''}});
+  const tot=legs.reduce((m,l)=>m*l.dec,1),res=legs.some(l=>l.res==='loss')?'loss':legs.every(l=>l.res==='win')?'win':'';
+  return {...f,sport:'Soccer',game:legs.map(l=>l.art).join(' + '),pick:legs.length+'-team parlay',odds:price(tot),short:price(tot),
+    legs,result:f.result||res,colors:f.colors||['#1F6FEB','#C0392B','#2E7D32'],time:'',date:''}}
+function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp').hidden=true;return}
   const fg=fpGame(f),auto=!f.result?fpGrade(f,fg):'',res=f.result||auto,fin=fg&&fg.status==='final'&&fg.hs!=null?` · Final ${fg.home} ${fg.hs}-${fg.as} ${fg.away}`:f.final?` · Final ${f.final}`:'';
   $('#fp').hidden=false;
   const ko=fg?new Date(fg.start):fpKick(f);let when='',time=f.time||'';
@@ -1003,7 +1016,7 @@ async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk]=await Promise
   // Free pick: the newer of the Admin copy and the file (by 'updated').
   {const prev=FP,k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k;
    // Admin data missing this time: keep the pick on screen (it may be a newer Admin pick than the file).
-   if(prev&&prev.pick&&(!cms||((!FP||!FP.pick)&&part)))FP=prev}
+   if(prev&&prev.pick&&(!cms||((!FP||!(FP.pick||FP.auto))&&part)))FP=prev}
   const dd=p=>Date.parse(p.gameDate||p.called)||0;FPH=[...(c['fp-history']||[]),...((fph&&fph.picks)||[])].filter((p,i,a)=>p&&p.pick&&a.findIndex(q=>q.game===p.game&&q.pick===p.pick&&Math.abs(dd(q)-dd(p))<4*864e5)===i);
   const st=c.settings||{};
   if(st.signupForm&&st.signupField)SIGNUP={form:st.signupForm,field:st.signupField};PLAN=(sp&&sp.plan)||'';
