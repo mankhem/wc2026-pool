@@ -1,1 +1,15 @@
-{"picks": [], "record": null}
+{
+ "updated_at": "2026-12-14T13:54:30+00:00",
+ "version": "86d8994efd50ded9",
+ "brand": "Swami Ji Sports Edge",
+ "record": {
+  "wins": 0,
+  "losses": 0,
+  "pushes": 0,
+  "units": 0,
+  "roi_pct": 0.0,
+  "avg_clv_pct": null
+ },
+ "picks": [],
+ "disclaimer": "For entertainment. No guarantees. 21+. Bet responsibly. Units = 1% of bankroll."
+}
