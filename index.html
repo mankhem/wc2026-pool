@@ -73,6 +73,8 @@ nav .btn{margin-left:auto;min-height:40px;padding:0 16px}
 .mini .tm b{font-weight:600}
 .mini .st{grid-row:span 2;align-self:center;font-size:13px;color:var(--muted);text-align:right;min-width:68px}
 .mini .st.l{color:var(--live);font-weight:600}
+.mini-h{margin-top:14px;padding:6px 4px 4px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--gold)}
+.mini .rk{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);margin-right:5px}
 .lose{color:var(--muted)}
 
 /* sections */
@@ -574,7 +576,18 @@ function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:
   $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
     <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
-    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games right now.':'Game schedules appear here after the first data update.')+'</div>'}
+    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games right now.':'Game schedules appear here after the first data update.')+'</div>';
+  // College extras: today's college football, and today's college basketball games with an AP Top 25 team (data/top25.json).
+  const today=ymd(new Date()),isToday=g=>ymd(new Date(g.start))===today,byT=(a,b)=>a.start.localeCompare(b.start);
+  const rank=t=>{const i=T25.indexOf(t);return i>-1?i+1:0},nm=t=>rank(t)?`<i class="rk">${rank(t)}</i>${esc(t)}`:esc(t);
+  const row=g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
+    <div class="tm ${win(g,'a')?'lose':''}"><b>${nm(g.away)}</b><span>${esc(g.as??'')}</span></div>
+    <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}</div>
+    <div class="tm ${win(g,'h')?'lose':''}"><b>${nm(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`;
+  const cf=all.filter(g=>g.lk==='americanfootball_ncaaf'&&isToday(g)).sort(byT);
+  const cb=all.filter(g=>g.lk==='basketball_ncaab'&&isToday(g)&&(rank(g.home)||rank(g.away))).sort(byT);
+  $('#mini').innerHTML+=(cf.length?`<div class="mini-h">College football today</div>${cf.map(row).join('')}`:'')
+    +(cb.length?`<div class="mini-h">College basketball: Top 25 today</div>${cb.map(row).join('')}`:'')}
 
 let FAV={l:[],t:[]};try{FAV={l:[],t:[],...JSON.parse(localStorage.getItem('favs')||'{}')}}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('favs',JSON.stringify(FAV))}catch(e){}};
@@ -752,7 +765,7 @@ function record(r){r=withFree(r);const s=r&&r.summary;
   </tbody></table></div></div>`;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
-let FPH=[];let PICKS=null,NBAP=null,PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
+let FPH=[],T25=[];let PICKS=null,NBAP=null,PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
 const AN_TABS=[['all','All'],['Injury','Injuries'],['Contract','Contracts'],['Transfer','Transfers'],['Trade','Trades'],['Retirement','Retirements'],['Coach','Coaches']];
 function athleteNews(){const items=(AN&&AN.items)||[];
   const tabs=AN_TABS.filter(([k])=>k==='all'||items.some(i=>i.tag===k));
@@ -1038,9 +1051,10 @@ let SP=null;
 function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated,CLK&&CLK.updated].filter(Boolean).sort().pop();
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json'),load('data/nba-parlay.json'),load('data/picks.json')]);
+async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json'),load('data/nba-parlay.json'),load('data/picks.json'),load('data/top25.json')]);
   // A file or the Admin data can fail to load for a moment (e.g. while the site redeploys).
   // Then keep what is already on screen instead of blanking it.
+  if(t25&&t25.teams)T25=t25.teams;
   const part=!cms||!fp;
   // Pinned athlete news (data/athlete-pinned.json) shows first until its 'until' date passes.
   if(an&&pin&&pin.items){const now=new Date().toISOString(),p=pin.items.filter(i=>i&&i.title&&(!i.until||i.until>now));an.items=[...p,...(an.items||[]).filter(i=>!p.some(q=>q.link===i.link))]}
