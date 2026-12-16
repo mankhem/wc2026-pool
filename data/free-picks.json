@@ -2,6 +2,28 @@
  "note": "Free picks already graded. New ones are added automatically (Cloudflare KV fp-history) when the next free pick is saved in Admin.",
  "picks": [
   {
+   "called": "2026-12-15",
+   "gameDate": "2026-12-16",
+   "sport": "Soccer",
+   "league": "EFL Cup",
+   "game": "Liverpool vs Bournemouth",
+   "pick": "Liverpool to Qualify",
+   "odds": "-200",
+   "final": "Liverpool 4-2 Bournemouth",
+   "result": "win"
+  },
+  {
+   "called": "2026-12-15",
+   "gameDate": "2026-12-16",
+   "sport": "Soccer",
+   "league": "Copa del Rey · EFL Cup",
+   "game": "Barcelona + Man City + Atlético Madrid",
+   "pick": "3-team parlay",
+   "odds": "-208",
+   "final": "Zaragoza 0-3 Barcelona · Man City 5-0 Bradford · Arosa 0-5 Atlético",
+   "result": "win"
+  },
+  {
    "called": "2026-12-14",
    "gameDate": "2026-12-14",
    "sport": "Basketball",
