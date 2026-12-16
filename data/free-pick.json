@@ -1,40 +1,19 @@
 {
- "label": "Today's pick",
- "game": "Barcelona + Man City + Atlético Madrid",
+ "label": "Wednesday's pick",
+ "game": "Liverpool vs Bournemouth",
  "sport": "Soccer",
- "league": "Copa del Rey · EFL Cup",
- "pick": "3-team parlay",
- "odds": "-208",
- "short": "-208",
- "date": "2026-12-15",
+ "league": "EFL Cup",
+ "pick": "Liverpool to qualify",
+ "odds": "-200",
+ "short": "Liverpool -200",
+ "date": "2026-12-16",
  "time": "3:00 PM ET",
  "result": "",
- "note": "Three heavy favorites in the cups: Barcelona at Zaragoza and Man City at home to Bradford City today, then Atlético Madrid at Arosa tomorrow. Each to win in 90 minutes.",
+ "note": "Liverpool host Bournemouth at Anfield in the EFL Cup. \"To qualify\" means Liverpool only need to go through to the next round, so extra time and penalties count too. That covers the draw, which makes it a safer price than a 90-minute win.",
  "colors": [
-  "#A50044",
-  "#6CABDD",
-  "#CB3524"
+  "#C8102E",
+  "#1A1A1A"
  ],
  "called": "2026-12-15",
- "updated": "2026-12-15T14:55:21+00:00",
- "legs": [
-  {
-   "pick": "Barcelona to win",
-   "art": "Barcelona -833",
-   "game": "Barcelona at Zaragoza (Copa del Rey) · -833",
-   "time": "Today 3:00 PM ET"
-  },
-  {
-   "pick": "Man City to win",
-   "art": "Man City -667",
-   "game": "Bradford City at Man City (EFL Cup) · -667",
-   "time": "Today 3:00 PM ET"
-  },
-  {
-   "pick": "Atlético Madrid to win",
-   "art": "Atlético -667",
-   "game": "Atlético Madrid at Arosa (Copa del Rey) · -667",
-   "time": "Wed Dec 16, 3:00 PM ET"
-  }
- ]
+ "updated": "2026-12-16T00:20:07+00:00"
 }
