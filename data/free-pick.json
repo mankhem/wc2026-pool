@@ -1,40 +1,19 @@
 {
- "label": "Today's pick",
- "game": "Barcelona + Man City + Atlético Madrid",
+ "label": "Wednesday's pick",
+ "game": "Liverpool vs Bournemouth",
  "sport": "Soccer",
- "league": "Copa del Rey · EFL Cup",
- "pick": "3-team parlay",
- "odds": "-208",
- "short": "-208",
- "date": "2026-12-15",
+ "league": "EFL Cup",
+ "pick": "Liverpool to qualify",
+ "odds": "-200",
+ "short": "Liverpool -200",
+ "date": "2026-12-16",
  "time": "3:00 PM ET",
  "result": "",
- "note": "Three heavy favorites in the cups: Barcelona at Zaragoza and Man City at home to Bradford City today, then Atlético Madrid at Arosa tomorrow. Each to win in 90 minutes.",
+ "note": "Liverpool haven't lost a league match at Anfield in December since 2012, and Bournemouth have failed to win in 12 consecutive visits to the ground. The Cherries arrive with three straight defeats (Hull, Plzeň, Arsenal) and a defence that's been leaking badly. Liverpool, third in the league, have progressed from 21 of their 27 previous League Cup quarter-finals. Add the Anfield atmosphere to a side that simply knows how to win in this competition, and the arc points one way.",
  "colors": [
-  "#A50044",
-  "#6CABDD",
-  "#CB3524"
+  "#C8102E",
+  "#1A1A1A"
  ],
  "called": "2026-12-15",
- "updated": "2026-12-15T14:55:21+00:00",
- "legs": [
-  {
-   "pick": "Barcelona to win",
-   "art": "Barcelona -833",
-   "game": "Barcelona at Zaragoza (Copa del Rey) · -833",
-   "time": "Today 3:00 PM ET"
-  },
-  {
-   "pick": "Man City to win",
-   "art": "Man City -667",
-   "game": "Bradford City at Man City (EFL Cup) · -667",
-   "time": "Today 3:00 PM ET"
-  },
-  {
-   "pick": "Atlético Madrid to win",
-   "art": "Atlético -667",
-   "game": "Atlético Madrid at Arosa (Copa del Rey) · -667",
-   "time": "Wed Dec 16, 3:00 PM ET"
-  }
- ]
+ "updated": "2026-12-16T00:21:07+00:00"
 }

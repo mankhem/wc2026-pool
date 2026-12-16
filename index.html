@@ -129,6 +129,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .fp{background:var(--gold);color:#000}
 .fp .wrap{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) minmax(0,250px);gap:14px 28px;align-items:center;padding-top:14px;padding-bottom:14px}
 .fp .fpnote{margin:8px 0 0;font-size:13.5px;line-height:1.45;opacity:.85;max-width:720px}
+.fp .fpth{margin:8px 0 0;background:none;border:0;border-radius:0;padding:0;color:#000}.fp .fpth .fpnote{color:#000}.fp .fpth summary{color:#000;min-height:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-weight:700;font-size:13px;background:rgba(0,0,0,.12);border-radius:999px;padding:4px 12px}.fp .fpth summary::-webkit-details-marker{display:none}.fp .fpth summary::after{content:'▾';font-size:11px}.fp .fpth[open] summary::after{content:'▴'}
 @media(max-width:900px){.fp .wrap{grid-template-columns:minmax(0,1fr)}.fp .art{max-width:220px}}
 .fp .art svg{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .fp .soon{font-size:13px;opacity:.75;margin-top:6px}
@@ -343,7 +344,7 @@ footer b{color:var(--soft)}
 
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
-  <div><div class="pk" id="fp-pk"></div><p class="fpnote" id="fp-note" hidden></p></div>
+  <div><div class="pk" id="fp-pk"></div><details class="fpth" id="fp-th" hidden><summary>Thread</summary><p class="fpnote" id="fp-note"></p></details></div>
   <div class="side"><a class="btn" href="#today">See today's picks</a><h4>Free picks by email</h4><form class="sub" data-signup><input type="email" name="email" required placeholder="Email for free picks" aria-label="Email for free picks" autocomplete="email"><button class="btn" type="submit">Send me free picks</button></form><div class="soon" data-signup-msg></div></div>
 </div></div>
 
@@ -781,7 +782,7 @@ function art(f){
   const [h,a]=String(f.game||'').split(/\s+(?:vs?\.?|v|@|\+)\s+/i);
   const c=f.colors&&f.colors.length===2?f.colors:['#1F6FEB','#C0392B'];
   const col=x=>/^#[0-9a-f]{3,6}$/i.test(x)?x:'#333';
-  const t=x=>esc(String(x||'').toUpperCase());
+  const t=x=>esc(String(x||'').toUpperCase()),fz=x=>Math.min(34,Math.floor(230/Math.max(1,String(x||'').length)));
   const nfl=/american football|nfl|ncaaf/i.test((f.sport||'')+' '+(f.league||''));
   const field=nfl?'<g stroke="#fff" stroke-opacity=".3" stroke-width="2" fill="none"><line x1="40" y1="0" x2="40" y2="150"/><line x1="95" y1="0" x2="95" y2="150"/><line x1="150" y1="0" x2="150" y2="150"/><line x1="205" y1="0" x2="205" y2="150"/><line x1="260" y1="0" x2="260" y2="150"/></g>'
     :'<g stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"><circle cx="150" cy="75" r="34"/><line x1="150" y1="0" x2="150" y2="150"/><rect x="-1" y="40" width="34" height="70"/><rect x="267" y="40" width="34" height="70"/></g>';
@@ -795,8 +796,8 @@ function art(f){
     <rect width="300" height="150" fill="url(#st)"/><rect width="300" height="150" fill="#000" opacity=".25"/>
     ${field}
     ${ball||bb||`<g transform="translate(150 75)"><circle r="20" fill="#fff"/><polygon points="0,-8 7.6,-2.5 4.7,6.5 -4.7,6.5 -7.6,-2.5" fill="#111"/><g stroke="#111" stroke-width="1.6"><line x1="0" y1="-8" x2="0" y2="-20"/><line x1="7.6" y1="-2.5" x2="19" y2="-6"/><line x1="4.7" y1="6.5" x2="11.7" y2="16"/><line x1="-4.7" y1="6.5" x2="-11.7" y2="16"/><line x1="-7.6" y1="-2.5" x2="-19" y2="-6"/></g></g>`}
-    <text x="70" y="82" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="34" fill="#fff" letter-spacing="1.5">${t(h)}</text>
-    <text x="232" y="82" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="34" fill="#fff" letter-spacing="1.5">${t(a)}</text>
+    <text x="70" y="82" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="${fz(h)}" fill="#fff" letter-spacing="1.5">${t(h)}</text>
+    <text x="232" y="82" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="${fz(a)}" fill="#fff" letter-spacing="1.5">${t(a)}</text>
     <rect x="96" y="114" width="108" height="26" rx="13" fill="#000" opacity=".75"/>
     <text x="150" y="132" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.pick)}</text>
     <text x="150" y="24" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="11" fill="#fff" opacity=".85" letter-spacing="1">${t(f.league)}</text>
@@ -849,7 +850,7 @@ function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp')
   $('#fp-art').innerHTML=art(f);
   const tag=`<span class="tag">${esc(f.label||'Sunday free pick')}</span>`,rb=res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:'';
   $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<div class="hd">${tag}<b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div><div class="fpl">${f.legs.map(l=>`<div><span class="lt">${esc(l.time||'')}</span><span class="lg">${esc(l.game||'')}</span><span class="lp">${esc(l.pick)}</span></div>`).join('')}</div>`:`<div class="hd">${tag}<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div>`)+`<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>`;
-  $('#fp-note').textContent=f.note||'';$('#fp-note').hidden=!f.note}
+  $('#fp-note').textContent=f.note||'';$('#fp-th').hidden=!f.note}
 function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'<div class="empty">Previews and news posts from the team will show up here.</div>';
