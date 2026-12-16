@@ -129,8 +129,8 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .fp{background:var(--gold);color:#000}
 .fp .wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 36px;padding-top:18px;padding-bottom:18px;text-align:center}
 .fp .art{flex:0 1 320px}.fp .wrap>div:nth-child(2){flex:1 1 360px;max-width:520px;min-width:0}.fp .side{flex:0 1 260px}
-@media(min-width:901px){.fp .wrap{flex-wrap:nowrap}.fp .side .sub{flex-direction:column}.fp .side .sub input{flex:none;width:100%}.fp .side form.sub .btn{width:100%}}
-@media(max-width:900px){.fp .side{flex-basis:100%;max-width:420px}.fp .side .sub{flex-wrap:nowrap}}
+@media(min-width:901px){.fp .wrap{flex-wrap:nowrap}}
+@media(max-width:900px){.fp .side{flex-basis:100%;max-width:420px}}
 .fp .hd{justify-content:center}.fp .gm{font-size:19px;color:#000;font-weight:700;margin-top:8px}.fp .fppl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px}.fp .fppl b{font-size:20px;font-weight:800}.fp .fppl .res{margin-left:0}.fp .fpnote{margin-left:auto;margin-right:auto}.fp .fpl{text-align:left}
 .fp .fpnote{margin:8px 0 0;font-size:13.5px;line-height:1.45;opacity:.85;max-width:720px}
 .fp .fpth{margin:8px 0 0;background:none;border:0;border-radius:0;padding:0;color:#000}.fp .fpth .fpnote{color:#000}.fp .fpth summary{color:#000;min-height:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-weight:700;font-size:13px;background:rgba(0,0,0,.12);border-radius:999px;padding:4px 12px}.fp .fpth summary::-webkit-details-marker{display:none}.fp .fpth summary::after{content:'▾';font-size:11px}.fp .fpth[open] summary::after{content:'▴'}
@@ -140,7 +140,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .fp .side{display:grid;gap:8px}
 .fp .side h4{margin:0;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.5px;line-height:1}
 .fp .side .btn{width:100%;justify-content:center;text-align:center}
-.fp .side .sub{flex-direction:row;gap:8px}.fp .side .sub input{flex:1 1 180px;min-width:0}.fp .side .sub .btn{width:auto;white-space:nowrap}
+.fp .side .sub{flex-direction:column;flex-wrap:nowrap;gap:8px}.fp .side .sub input{flex:none;width:100%;min-width:0;text-align:center}.fp .side{align-self:center;text-align:center}.fp .side .sub .btn{order:-1;width:100%;white-space:nowrap}
 
 .fp .tag{font-family:'Bebas Neue',sans-serif;font-size:19px;line-height:1;background:#000;color:var(--gold);border-radius:6px;padding:5px 9px;white-space:nowrap;vertical-align:middle}
 .fp .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.fp .hd b{font-size:18px}
@@ -349,7 +349,7 @@ footer b{color:var(--soft)}
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
   <div><div class="pk" id="fp-pk"></div><details class="fpth" id="fp-th" hidden><summary>Thread</summary><p class="fpnote" id="fp-note"></p></details></div>
-  <div class="side"><form class="sub" data-signup><input type="email" name="email" required placeholder="Your email" aria-label="Your email for free picks" autocomplete="email"><button class="btn" type="submit">Subscribe now</button></form><div class="soon" data-signup-msg></div></div>
+  <div class="side"><form class="sub" data-signup><input type="email" name="email" required placeholder="Sign up for Free Picks" aria-label="Your email for free picks" autocomplete="email"><button class="btn" type="submit">Subscribe Now</button></form><div class="soon" data-signup-msg></div></div>
 </div></div>
 
 <header class="hero" id="top">
