@@ -574,22 +574,24 @@ function tabs(el,cur,set){el.innerHTML=sports.map(s=>`<button class="tab" role="
 function status(g){return g.status==='live'?'<span class="l">'+esc(clk(g)||'LIVE')+'</span>':g.status==='final'?'<span class="f">Final</span>':esc(tm(g.start))}
 
 function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:s.key})));
-  const byHot=(a,b)=>hot(b)-hot(a)||rk(a)-rk(b);const pick=[...all.filter(isLive).sort(byHot),...all.filter(g=>g.status==='upcoming'&&new Date(g.start)-Date.now()<24*36e5).sort((a,b)=>byHot(a,b)||a.start.localeCompare(b.start)),...all.filter(g=>g.status==='final').sort((a,b)=>b.start.localeCompare(a.start))].slice(0,6);
+  const byHot=(a,b)=>hot(b)-hot(a)||rk(a)-rk(b);// Only games in play right now; the day's full schedule is under Scores.
+  const pick=all.filter(g=>isLive(g)&&!/^(americanfootball_ncaaf|basketball_ncaab)$/.test(g.lk)).sort(byHot).slice(0,6);
   $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
     <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
-    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games right now.':'Game schedules appear here after the first data update.')+'</div>';
+    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games live right now. See the full schedule under Scores.':'Game schedules appear here after the first data update.')+'</div>';
   // College extras: today's college football, and today's college basketball games with an AP Top 25 team (data/top25.json).
-  const today=ymd(new Date()),isToday=g=>ymd(new Date(g.start))===today,byT=(a,b)=>a.start.localeCompare(b.start);
+  const byT=(a,b)=>a.start.localeCompare(b.start);
   const rank=t=>{const i=T25.indexOf(t);return i>-1?i+1:0},nm=t=>rank(t)?`<i class="rk">${rank(t)}</i>${esc(t)}`:esc(t);
   const row=g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
     <div class="tm ${win(g,'a')?'lose':''}"><b>${nm(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}</div>
     <div class="tm ${win(g,'h')?'lose':''}"><b>${nm(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`;
-  const cf=all.filter(g=>g.lk==='americanfootball_ncaaf'&&isToday(g)).sort(byT);
-  const cb=all.filter(g=>g.lk==='basketball_ncaab'&&isToday(g)&&(rank(g.home)||rank(g.away))).sort(byT);
-  $('#mini').innerHTML+=(cf.length?`<div class="mini-h">College football today</div>${cf.map(row).join('')}`:'')
-    +(cb.length?`<div class="mini-h">College basketball: Top 25 today</div>${cb.map(row).join('')}`:'')}
+  const cf=all.filter(g=>g.lk==='americanfootball_ncaaf'&&isLive(g)).sort(byT);
+  const cb=all.filter(g=>g.lk==='basketball_ncaab'&&isLive(g)&&(rank(g.home)||rank(g.away))).sort(byT);
+  if(!pick.length&&(cf.length||cb.length))$('#mini').innerHTML='';
+  $('#mini').innerHTML+=(cf.length?`<div class="mini-h">College football live</div>${cf.map(row).join('')}`:'')
+    +(cb.length?`<div class="mini-h">College basketball: Top 25 live</div>${cb.map(row).join('')}`:'')}
 
 let FAV={l:[],t:[]};try{FAV={l:[],t:[],...JSON.parse(localStorage.getItem('favs')||'{}')}}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('favs',JSON.stringify(FAV))}catch(e){}};
