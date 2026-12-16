@@ -138,7 +138,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .fp .side{display:grid;gap:8px}
 .fp .side h4{margin:0;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.5px;line-height:1}
 .fp .side .btn{width:100%;justify-content:center;text-align:center}
-.fp .side .sub{flex-direction:column}.fp .side .sub input{flex:none;width:100%}
+.fp .side .sub{flex-direction:row;gap:8px}.fp .side .sub input{flex:1 1 180px;min-width:0}.fp .side .sub .btn{width:auto;white-space:nowrap}
 
 .fp .tag{font-family:'Bebas Neue',sans-serif;font-size:19px;line-height:1;background:#000;color:var(--gold);border-radius:6px;padding:5px 9px;white-space:nowrap;vertical-align:middle}
 .fp .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.fp .hd b{font-size:18px}
@@ -347,7 +347,7 @@ footer b{color:var(--soft)}
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
   <div><div class="pk" id="fp-pk"></div><details class="fpth" id="fp-th" hidden><summary>Thread</summary><p class="fpnote" id="fp-note"></p></details></div>
-  <div class="side"><a class="btn" href="#join">Subscribe now</a></div>
+  <div class="side"><form class="sub" data-signup><input type="email" name="email" required placeholder="Your email" aria-label="Your email for free picks" autocomplete="email"><button class="btn" type="submit">Subscribe now</button></form><div class="soon" data-signup-msg></div></div>
 </div></div>
 
 <header class="hero" id="top">
