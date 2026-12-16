@@ -1,6 +1,39 @@
 {
+  "title": "NBA Parlay of the Day",
+  "brand": "Swami Ji Sports Edge",
+  "available": true,
   "date": "2026-12-16",
-  "available": false,
-  "generated_at": "2026-12-16T07:13:34+00:00",
-  "message": "No NBA parlay today: not enough legs priced close to fair at one book."
+  "generated_at": "2026-12-16T22:25:28+00:00",
+  "book": "BetRivers",
+  "legs_count": 2,
+  "odds_decimal": 9.4,
+  "odds_american": "+840",
+  "edge_pct": 16.3,
+  "units": 0.25,
+  "note": "Every leg is priced at or better than the sharp market. Small stake only.",
+  "legs": [
+    {
+      "game_id": "acd153129308ebf0636ee9f5f501fb72",
+      "game": "Golden State Warriors @ Indiana Pacers",
+      "start": "2026-12-17T00:10:00Z",
+      "market": "h2h",
+      "pick": "Golden State Warriors ML",
+      "odds_decimal": 3.3,
+      "odds_american": "+230",
+      "fair_american": "+189",
+      "edge_pct": 14.4
+    },
+    {
+      "game_id": "2d35573021ca035b35bd0414818bedd9",
+      "game": "Phoenix Suns @ Detroit Pistons",
+      "start": "2026-12-17T00:10:00Z",
+      "market": "h2h",
+      "pick": "Phoenix Suns ML",
+      "odds_decimal": 2.85,
+      "odds_american": "+185",
+      "fair_american": "+180",
+      "edge_pct": 1.7
+    }
+  ],
+  "disclaimer": "For entertainment. No guarantees. 21+. Bet responsibly."
 }
