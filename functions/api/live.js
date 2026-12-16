@@ -10,6 +10,7 @@ import { gradeCurrent } from "../_freepick.js";
 //    Up to 20 sports -> at most ~4,800 credits a month.
 //  - Cricket/rugby/AFL live scores while in play -> ~1,500 credits a month.
 //  - Soccer scores for top leagues football-data does not cover (Belgium, Scotland, Liga MX, MLS, Europa, cups) while in play -> ~1,000.
+//  - Final scores: one more check (2 credits) per sport at most every 30 min after play, until all are final.
 //  - Golf tournament winners: ~240 a month.
 //  - Big-game extra markets (api/props.js): soccer capped at ~960, NFL ~300, Al Nassr games ~50 a month.
 //  Typical about 11,000; worst case about 15,500 a month (bot not included).
@@ -71,7 +72,11 @@ export async function onRequestGet({ env, request, waitUntil }) {
   // Saudi Pro League: only Al Nassr (Ronaldo) games count, so it takes an odds slot only when they play.
   const ONLY_TEAM = { soccer_saudi_arabia_pro_league: /nassr/i };
   const games = k => ((sched.sports.find(s => s.key === k) || { games: [] }).games).filter(g => !ONLY_TEAM[k] || ONLY_TEAM[k].test(`${g.home} ${g.away}`));
-  const inPlay = k => games(k).some(g => { const t = Date.parse(g.start); return t < now && t > now - 4 * 3600e3 && g.status !== "final"; });
+  // Cricket ODIs and Tests run far longer than other sports, so their in-play window is longer.
+  const win = k => (k.startsWith("cricket_") ? 10 : 4) * 3600e3;
+  const inPlay = k => games(k).some(g => { const t = Date.parse(g.start); return t < now && t > now - win(k) && g.status !== "final"; });
+  // Finished in the last 12 hours: keep showing the final score.
+  const ended = k => games(k).some(g => { const t = Date.parse(g.start); return t < now && t > now - 12 * 3600e3; });
   const soon = k => games(k).some(g => { const t = Date.parse(g.start); return t > now && t < now + 48 * 3600e3; });
 
   // In the order of the group list, so fight nights (MMA, boxing) come before the long soccer list.
@@ -84,9 +89,17 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const oddsSports = [...new Set([...ODDS_FIRST, ...ODDS_EXTRA, ...byGroup(ODDS_GROUPS)])].filter(okSoccer).filter(soon).slice(0, MAX_ODDS);
   const scores = {}, odds = {}, golf = [];
   await Promise.all([
-    ...scoreSports.filter(inPlay).map(async k => {
+    ...scoreSports.filter(k => inPlay(k) || ended(k)).map(async k => {
       if (await env.CONTENT.get("noscore:" + k)) return;
-      const d = await cached(env, "sc:" + k, SCORE_TTL, async () =>
+      // After play: reuse the saved scores once every game in them is final; otherwise check again
+      // at most every 30 minutes, so final scores show up without spending credits all day.
+      let ttl = SCORE_TTL;
+      if (!inPlay(k)) {
+        const hit = await env.CONTENT.get("sc:" + k, "json");
+        ttl = hit && hit.d && hit.d.every(e => e.done) && games(k).every(g => Date.parse(g.start) > now || hit.t > Date.parse(g.start) + win(k))
+          ? Infinity : 30 * 60e3;
+      }
+      const d = await cached(env, "sc:" + k, ttl, async () =>
         (await api(env, `/sports/${k}/scores`, { daysFrom: "1", dateFormat: "iso" }))
           .filter(e => e.scores || e.completed)
           .map(e => ({ id: e.id, done: e.completed,
