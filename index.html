@@ -786,6 +786,7 @@ function art(f){
   const [h,a]=String(f.game||'').split(/\s+(?:vs?\.?|v|@|\+)\s+/i);
   const c=f.colors&&f.colors.length===2?f.colors:['#1F6FEB','#C0392B'];
   const col=x=>/^#[0-9a-f]{3,6}$/i.test(x)?x:'#333';
+  const pw=Math.min(280,Math.max(108,String(f.short||f.pick||'').length*7+24));
   const t=x=>esc(String(x||'').toUpperCase()),fz=x=>Math.min(34,Math.floor(230/Math.max(1,String(x||'').length)));
   const nfl=/american football|nfl|ncaaf/i.test((f.sport||'')+' '+(f.league||''));
   const field=nfl?'<g stroke="#fff" stroke-opacity=".3" stroke-width="2" fill="none"><line x1="40" y1="0" x2="40" y2="150"/><line x1="95" y1="0" x2="95" y2="150"/><line x1="150" y1="0" x2="150" y2="150"/><line x1="205" y1="0" x2="205" y2="150"/><line x1="260" y1="0" x2="260" y2="150"/></g>'
@@ -802,7 +803,7 @@ function art(f){
     ${ball||bb||`<g transform="translate(150 75)"><circle r="20" fill="#fff"/><polygon points="0,-8 7.6,-2.5 4.7,6.5 -4.7,6.5 -7.6,-2.5" fill="#111"/><g stroke="#111" stroke-width="1.6"><line x1="0" y1="-8" x2="0" y2="-20"/><line x1="7.6" y1="-2.5" x2="19" y2="-6"/><line x1="4.7" y1="6.5" x2="11.7" y2="16"/><line x1="-4.7" y1="6.5" x2="-11.7" y2="16"/><line x1="-7.6" y1="-2.5" x2="-19" y2="-6"/></g></g>`}
     <text x="70" y="82" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="${fz(h)}" fill="#fff" letter-spacing="1.5">${t(h)}</text>
     <text x="232" y="82" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="${fz(a)}" fill="#fff" letter-spacing="1.5">${t(a)}</text>
-    <rect x="96" y="114" width="108" height="26" rx="13" fill="#000" opacity=".75"/>
+    <rect x="${150-pw/2}" y="114" width="${pw}" height="26" rx="13" fill="#000" opacity=".75"/>
     <text x="150" y="132" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="14" fill="#F0B429">${esc(f.short||f.pick)}</text>
     <text x="150" y="24" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="11" fill="#fff" opacity=".85" letter-spacing="1">${t(f.league)}</text>
    </g></svg>`}
