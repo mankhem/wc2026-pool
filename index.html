@@ -129,7 +129,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .fp{background:var(--gold);color:#000}
 .fp .wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 36px;padding-top:18px;padding-bottom:18px;text-align:center}
 .fp .art{flex:0 1 340px}.fp .wrap>div:nth-child(2){flex:0 1 560px;min-width:0}
-.fp .hd{justify-content:center}.fp .fpnote{margin-left:auto;margin-right:auto}.fp .fpl{text-align:left}
+.fp .hd{justify-content:center}.fp .gm{font-size:19px;color:#000;font-weight:700;margin-top:8px}.fp .fppl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px}.fp .fppl b{font-size:20px;font-weight:800}.fp .fppl .res{margin-left:0}.fp .fpnote{margin-left:auto;margin-right:auto}.fp .fpl{text-align:left}
 .fp .fpnote{margin:8px 0 0;font-size:13.5px;line-height:1.45;opacity:.85;max-width:720px}
 .fp .fpth{margin:8px 0 0;background:none;border:0;border-radius:0;padding:0;color:#000}.fp .fpth .fpnote{color:#000}.fp .fpth summary{color:#000;min-height:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-weight:700;font-size:13px;background:rgba(0,0,0,.12);border-radius:999px;padding:4px 12px}.fp .fpth summary::-webkit-details-marker{display:none}.fp .fpth summary::after{content:'▾';font-size:11px}.fp .fpth[open] summary::after{content:'▴'}
 @media(max-width:900px){.fp .art{flex-basis:100%;max-width:340px}.fp .wrap>div:nth-child(2){flex-basis:100%}}
@@ -850,8 +850,9 @@ function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp')
   if(ko){when=ko.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',...zo()});time=ko.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short',...zo()})}
   else if(f.date)when=new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
   $('#fp-art').innerHTML=art(f);
+  const meta=esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))+(f.sample?' · sample':'');
   const tag=`<span class="tag">${esc(f.label||'Sunday free pick')}</span>`,rb=res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:'';
-  $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<div class="hd">${tag}<b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div><div class="fpl">${f.legs.map(l=>`<div><span class="lt">${esc(l.time||'')}</span><span class="lg">${esc(l.game||'')}</span><span class="lp">${esc(l.pick)}</span></div>`).join('')}</div>`:`<div class="hd">${tag}<b>${esc(f.game)}: ${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div>`)+`<small>${esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))}${f.sample?' · sample':''}</small>`;
+  $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<div class="hd">${tag}<b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div><div class="fpl">${f.legs.map(l=>`<div><span class="lt">${esc(l.time||'')}</span><span class="lg">${esc(l.game||'')}</span><span class="lp">${esc(l.pick)}</span></div>`).join('')}</div>`:`<div class="hd">${tag}</div><small>${meta}</small><div class="gm">${esc(f.game)}</div><div class="fppl"><b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div>`)+(f.legs&&f.legs.length>=2?`<small>${meta}</small>`:'');
   $('#fp-note').textContent=f.note||'';$('#fp-th').hidden=!f.note}
 function news(){const n=(NEWS&&NEWS.posts)||[];
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
