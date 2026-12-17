@@ -560,7 +560,8 @@ const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?m
 const order={live:0,started:0,upcoming:1,final:2};
 const isLive=g=>g.status==='live'||g.status==='started';
 // The Right now board only lists games a live feed has actually scored (no guessed "Started" rows).
-const hasScore=g=>g.status==='live'&&g.hs!=null&&g.hs!==''&&g.as!=null&&g.as!=='';
+// Cricket counts once either side has batted.
+const hasScore=g=>g.status==='live'&&(/^cricket_/.test(g.lk||'')?!!(g.hs||g.as):g.hs!=null&&g.hs!==''&&g.as!=null&&g.as!=='');
 const RANK=['soccer_italy_serie_a','soccer_uefa_champs_league','soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_france_ligue_one','soccer_uefa_europa_league','americanfootball_nfl','basketball_nba','icehockey_nhl','basketball_ncaab'];
 const rk=g=>{const i=RANK.indexOf(g.lk);return i<0?99:i};
 // Big clubs always go first. hot() scores how big a game is: top soccer league + big names.
@@ -1027,8 +1028,13 @@ function mergeUS(){if(!US)return;const sc=US.scores||{},od=US.odds||{};
   if(Object.keys(od).length)PLAN='paid'}
 let CLK=null;
 function mergeClock(){if(!CLK||!CLK.games)return;
-  for(const c of CLK.games){const s=sports.find(x=>x.key===c.key);if(!s)continue;
-    const g=s.games.find(g=>sameT(g.home,c.home)&&sameT(g.away,c.away)&&Math.abs(new Date(g.start)-new Date(c.start))<4*36e5);if(!g)continue;
+  for(let c of CLK.games){
+    // Cricket comes without a league key (any cricket_ league), and grounds are often neutral, so home/away can be swapped.
+    const cr=c.key==='cricket',near=g=>Math.abs(new Date(g.start)-new Date(c.start))<(cr?12:4)*36e5;
+    let g=null;for(const s of sports.filter(x=>cr?/^cricket_/.test(x.key):x.key===c.key)){
+      g=s.games.find(g=>sameT(g.home,c.home)&&sameT(g.away,c.away)&&near(g));if(g)break;
+      if(cr){const r=s.games.find(g=>sameT(g.home,c.away)&&sameT(g.away,c.home)&&near(g));if(r){c={...c,home:c.away,away:c.home,hs:c.as,as:c.hs};g=r;break}}}
+    if(!g)continue;
     g.status=c.done?'final':'live';g.hs=c.hs==null?null:String(c.hs);g.as=c.as==null?null:String(c.as);
     g.clock=c.clock||'';g.goals=c.goals||null;g.leaders=c.leaders||null}}
 // Don't trust a stale schedule file: work out started/ended from the clock.
