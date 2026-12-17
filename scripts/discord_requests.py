@@ -8,7 +8,8 @@ What it does each run:
   2. Every new message there becomes a GitHub issue labelled `request` + `todo`.
      A reply to one of the bot's messages is added to that request instead.
   3. When Claude has a preview ready (label `preview-ready`), it posts the preview
-     link in Discord. React ✅ to put it live, ❌ to cancel, or reply with changes.
+     link in Discord. React ✅ (or reply with just ✅) to put it live, ❌ to cancel,
+     or reply with changes.
   4. When Claude has a question (label `question`), it posts the question in Discord.
 
 Labels are the only state: nothing is written to the repo, so no extra deploys.
@@ -228,6 +229,15 @@ def handle_new_messages(channel, bot_id):
             n = issue_number_from(ref.get("content"))
         issue = gh("GET", f"/repos/{REPO}/issues/{n}", ok404=True) if n else None
 
+        # A reply that is just ✅ to the request's latest preview message counts as approval,
+        # the same as a ✅ reaction on it.
+        if (issue and issue["state"] == "open" and is_ok_reply(msg.get("content"))
+                and any(l["name"] == "awaiting-ok" for l in issue.get("labels") or [])
+                and ref.get("id") and ref.get("id") == latest_tag(n, "preview")):
+            react(channel, msg["id"], SEEN)
+            approve(channel, issue, msg["id"])
+            continue
+
         if issue and issue["state"] == "open":
             gh("POST", f"/repos/{REPO}/issues/{n}/comments",
                {"body": f"**{who}** (Discord):\n\n{text}"})
@@ -354,6 +364,41 @@ def reaction_count(msg, e):
     return 0
 
 
+def is_ok_reply(content):
+    """True for a message that is only ✅ (one or more, any spacing or variation selector)."""
+    t = re.sub(r"[\s\ufe0f]", "", content or "")
+    return bool(t) and set(t) == {OK}
+
+
+def approve(channel, issue, msg_id):
+    """Put request `issue` live: squash-merge its PR, close the issue, say so in Discord."""
+    n = issue["number"]
+    pr = pr_for(n)
+    if not pr:
+        say(channel, f"Couldn't find the change for request #{n}. Claude will look at it again.", reply_to=msg_id)
+        label(n, add=["todo"], remove=["awaiting-ok"])
+        return
+    try:
+        gh("PUT", f"/repos/{REPO}/pulls/{pr['number']}/merge",
+           {"merge_method": "squash", "commit_title": f"{issue['title']} (request #{n})"})
+    except RuntimeError as err:
+        print("merge failed:", err)
+        gh("POST", f"/repos/{REPO}/issues/{n}/comments",
+           {"body": f"Approved in Discord, but the merge failed: `{str(err)[:300]}`. "
+                    "Please update the branch from main so it can merge."})
+        label(n, add=["todo"], remove=["awaiting-ok"])
+        say(channel, f"⚠️ Request #{n} couldn't go live yet (it clashes with a newer change). "
+                     "Claude will fix it and post a fresh preview.", reply_to=msg_id)
+        ring(f"📨 Request #{n} was approved but the merge failed; please update the branch")
+        return
+    gh("DELETE", f"/repos/{REPO}/git/refs/heads/request-{n}", ok404=True)
+    gh("PATCH", f"/repos/{REPO}/issues/{n}", {"state": "closed", "state_reason": "completed"})
+    label(n, add=["live"], remove=["awaiting-ok"])
+    react(channel, msg_id, SEEN)
+    say(channel, f"🚀 Request #{n} is going live now. It'll show on {LIVE_URL} in about a minute.",
+        reply_to=msg_id)
+
+
 def check_approvals(channel):
     for issue in open_request_issues("awaiting-ok"):
         n = issue["number"]
@@ -374,29 +419,7 @@ def check_approvals(channel):
             continue
         if reaction_count(msg, OK) <= 0:
             continue
-        if not pr:
-            say(channel, f"Couldn't find the change for request #{n}. Claude will look at it again.", reply_to=msg_id)
-            label(n, add=["todo"], remove=["awaiting-ok"])
-            continue
-        try:
-            gh("PUT", f"/repos/{REPO}/pulls/{pr['number']}/merge",
-               {"merge_method": "squash", "commit_title": f"{issue['title']} (request #{n})"})
-        except RuntimeError as err:
-            print("merge failed:", err)
-            gh("POST", f"/repos/{REPO}/issues/{n}/comments",
-               {"body": f"Approved in Discord, but the merge failed: `{str(err)[:300]}`. "
-                        "Please update the branch from main so it can merge."})
-            label(n, add=["todo"], remove=["awaiting-ok"])
-            say(channel, f"⚠️ Request #{n} couldn't go live yet (it clashes with a newer change). "
-                         "Claude will fix it and post a fresh preview.", reply_to=msg_id)
-            ring(f"📨 Request #{n} was approved but the merge failed; please update the branch")
-            continue
-        gh("DELETE", f"/repos/{REPO}/git/refs/heads/request-{n}", ok404=True)
-        gh("PATCH", f"/repos/{REPO}/issues/{n}", {"state": "closed", "state_reason": "completed"})
-        label(n, add=["live"], remove=["awaiting-ok"])
-        react(channel, msg_id, SEEN)
-        say(channel, f"🚀 Request #{n} is going live now. It'll show on {LIVE_URL} in about a minute.",
-            reply_to=msg_id)
+        approve(channel, issue, msg_id)
 
 
 # ---------------------------------------------------------------- main
