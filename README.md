@@ -59,7 +59,7 @@ The site runs on Cloudflare Pages. `/admin` has a username and password login wh
 2. Storage & Databases > KV > Create. Name it `swamiji-content`.
 3. Workers & Pages > Create application > Pages > Import an existing Git repository > GitHub. Allow access to `wc2026-pool` only, then Begin setup.
 4. Production branch `main`. Framework preset None. Leave Build command and Build output directory empty. Save and Deploy.
-5. Your project > Settings > Variables and Secrets: add `ADMIN_USER`, `ADMIN_PASS` (a long password), `SESSION_SECRET` (any long random text, 30+ characters). Optional second login: `ADMIN2_USER`, `ADMIN2_PASS`. Mark the passwords as Secret.
+5. Your project > Settings > Variables and Secrets: add `ADMIN_USER`, `ADMIN_PASS` (a long password), `SESSION_SECRET` (any long random text, 30+ characters). Optional second login: `ADMIN2_USER`, `ADMIN2_PASS`. Mark the passwords as Secret. For live cricket scores add `CRICKETDATA_KEY` (Secret), a free API key from cricketdata.org.
 6. Your project > Settings > Bindings > Add > KV namespace. Variable name `CONTENT`, namespace `swamiji-content`.
 7. Deployments > latest > Retry deployment, so the settings take effect.
 8. Open `https://<your-project>.pages.dev/admin` and log in.
