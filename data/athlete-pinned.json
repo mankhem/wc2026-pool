@@ -1,14 +1,14 @@
 {
- "note": "Athlete news pinned by hand. Shows at the top of Athlete news until 'until' (UTC). Tag: Injury, Contract, Transfer, Retirement, Suspension, Coach or News.",
+ "note": "Athlete news pinned by hand. Shows at the top of Athlete news until 'until' (UTC). Tag: Injury, Trade, Contract, Transfer, Retirement, Suspension, Coach or News.",
  "items": [
   {
-   "title": "Luka Dončić out tonight vs. Pelicans with a right calf contusion, his second straight missed game",
-   "link": "https://www.silverscreenandroll.com/lakers-injury-report/130042/lakers-injury-report-luka-doncic-calf-contusion-pelicans-status-update",
-   "source": "Silver Screen and Roll",
+   "title": "Nuggets trade Aaron Gordon to the Clippers for Rui Hachimura, Kris Dunn and Derrick Jones Jr.",
+   "link": "https://www.essentiallysports.com/nba-active-basketball-news-end-of-an-era-nuggets-trade-aaron-gordon-in-blockbuster-deal-to-escape-looming-nba-penalties/",
+   "source": "EssentiallySports",
    "sport": "NBA",
-   "tag": "Injury",
-   "date": "2026-12-14T13:45:00+00:00",
-   "until": "2026-12-15T12:00:00+00:00"
+   "tag": "Trade",
+   "date": "2026-12-17T04:30:00+00:00",
+   "until": "2026-12-19T12:00:00+00:00"
   }
  ]
 }
