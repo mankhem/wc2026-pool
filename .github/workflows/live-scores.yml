@@ -3,11 +3,14 @@ on:
   schedule:
     - cron: "*/15 * * * *"   # every 15 minutes (GitHub may run it a few minutes late)
   workflow_dispatch: {}
+  issue_comment:   # GitHub often skips the 15-minute schedule; Claude's hourly "Bot heartbeat" comment also starts a refresh
+    types: [created, edited]
 permissions:
   contents: write
-concurrency: update-data
 jobs:
   scores:
+    if: github.event_name != 'issue_comment' || github.event.issue.title == 'Bot heartbeat'
+    concurrency: update-data   # job-level, so skipped runs (other comments) never bump a waiting run
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
