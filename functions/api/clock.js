@@ -83,6 +83,33 @@ async function espn(key) {
   });
 }
 
+// Cricket: one ESPN call returns every live match with its score text ("240/4 (86 ov)").
+// Sent with key "cricket"; the page matches it to the right cricket league by team names.
+async function cricket() {
+  const d = await json("https://site.web.api.espn.com/apis/site/v2/sports/cricket/scorepanel");
+  return (d.scores || []).flatMap(l => l.events || []).flatMap(e => {
+    const c = (e.competitions || [])[0] || {}, st = (c.status || e.status || {}), state = (st.type || {}).state;
+    if (state !== "in" && state !== "post") return [];
+    const side = h => (c.competitors || []).find(x => x.homeAway === h) || {};
+    const H = side("home"), A = side("away");
+    if (!H.team || !A.team) return [];
+    const live = state === "in";
+    return [{ key: "cricket", start: c.date || e.date, done: !live, home: H.team.displayName || "", away: A.team.displayName || "",
+      hs: H.score || "", as: A.score || "", clock: live ? st.session || "Live" : "" }];
+  });
+}
+
+// A big cricket match (Tests run 5 days) is under way, per data/sports.json.
+async function cricketOn(env, request) {
+  try {
+    const sp = await (await env.ASSETS.fetch(new URL("/data/sports.json", request.url))).json(), now = Date.now();
+    return (sp.sports || []).some(s => /^cricket_/.test(s.key) && (s.games || []).some(g => {
+      const t = Date.parse(g.start), len = s.key === "cricket_test_match" ? 5 * 86400e3 : 10 * 3600e3;
+      return t <= now && t > now - len && g.status !== "final";
+    }));
+  } catch { return false; }
+}
+
 // Leagues on ESPN with a game that started in the last 5 hours and isn't marked final.
 async function liveLeagues(env, request) {
   try {
@@ -98,7 +125,8 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const cache = caches.default, key = new Request(new URL("/api/clock-cache", request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
-  const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn)]);
+  const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn),
+    ...((await cricketOn(env, request)) ? [cricket()] : [])]);
   const games = parts.flatMap(p => p.status === "fulfilled" ? p.value : []);
   const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games }), { headers });
   waitUntil(cache.put(key, res.clone()));
