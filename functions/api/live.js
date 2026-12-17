@@ -8,7 +8,7 @@ import { gradeCurrent } from "../_freepick.js";
 //    About 20 sport-hours a day (college basketball included) -> ~7,200 credits a month.
 //  - Odds: 1 credit per sport, at most every 3 hours, only for sports with games in the next 2 days.
 //    Up to 20 sports -> at most ~4,800 credits a month.
-//  - Cricket/rugby/AFL live scores while in play -> ~1,500 credits a month.
+//  - Cricket/rugby/AFL live scores while in play -> ~1,500 credits a month, plus ~500 per five-day Test match.
 //  - Soccer scores for top leagues football-data does not cover (Belgium, Scotland, Liga MX, MLS, Europa, cups) while in play -> ~1,000.
 //  - Final scores: one more check (2 credits) per sport at most every 30 min after play, until all are final.
 //  - Golf tournament winners: ~240 a month.
@@ -73,7 +73,8 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const ONLY_TEAM = { soccer_saudi_arabia_pro_league: /nassr/i };
   const games = k => ((sched.sports.find(s => s.key === k) || { games: [] }).games).filter(g => !ONLY_TEAM[k] || ONLY_TEAM[k].test(`${g.home} ${g.away}`));
   // Cricket ODIs and Tests run far longer than other sports, so their in-play window is longer.
-  const win = k => (k.startsWith("cricket_") ? 10 : 4) * 3600e3;
+  // Test matches run over five days.
+  const win = k => (k === "cricket_test_match" ? 120 : k.startsWith("cricket_") ? 10 : 4) * 3600e3;
   const inPlay = k => games(k).some(g => { const t = Date.parse(g.start); return t < now && t > now - win(k) && g.status !== "final"; });
   // Finished in the last 12 hours: keep showing the final score.
   const ended = k => games(k).some(g => { const t = Date.parse(g.start); return t < now && t > now - 12 * 3600e3; });
@@ -93,7 +94,8 @@ export async function onRequestGet({ env, request, waitUntil }) {
       if (await env.CONTENT.get("noscore:" + k)) return;
       // After play: reuse the saved scores once every game in them is final; otherwise check again
       // at most every 30 minutes, so final scores show up without spending credits all day.
-      let ttl = SCORE_TTL;
+      // Test matches: every 30 minutes (about 500 credits per five-day Test instead of about 1,450).
+      let ttl = k === "cricket_test_match" ? 30 * 60e3 : SCORE_TTL;
       if (!inPlay(k)) {
         const hit = await env.CONTENT.get("sc:" + k, "json");
         ttl = hit && hit.d && hit.d.every(e => e.done) && games(k).every(g => Date.parse(g.start) > now || hit.t > Date.parse(g.start) + win(k))
