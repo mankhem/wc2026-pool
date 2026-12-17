@@ -868,7 +868,7 @@ function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp')
   $('#fp').hidden=false;
   const ko=fg?new Date(fg.start):fpKick(f);let when='',time=f.time||'';
   // Rule: every pick banner shows Sport · League · day · kickoff, found from the schedule when possible.
-  const fs=fg&&sports.find(s=>s.key===fg.lk),sport=f.sport||(fs&&fs.group)||'',league=(fg&&fg.sp)||f.league||'';
+  const fs=fg&&sports.find(s=>s.key===fg.lk),sport=f.sport||(fs&&fs.group)||'',league=((fg&&fg.sp)||f.league||'').replace(new RegExp('^\\s*'+sport.replace(/[^\w ]/g,'')+'\\s+','i'),'')||(fg&&fg.sp)||f.league||'';
   if(ko){when=ko.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',...zo()});time=ko.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short',...zo()})}
   else if(f.date)when=new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
   $('#fp-art').innerHTML=art(f);
