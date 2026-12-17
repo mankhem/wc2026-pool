@@ -387,7 +387,7 @@ footer b{color:var(--soft)}
     <img class="brandmark" src="img/logo-full.png" alt="Swami Ji Sports Edge" width="803" height="900">
     <p class="slogan">Swami Ji sees the Edge</p>
     <h1>Bet smarter.<br><span>Every pick on the record.</span></h1>
-    <p class="lead">Live scores and schedules for 50+ sports and leagues, from Serie A, the Premier League and the Champions League to the NFL, NBA, NHL, UFC, tennis and cricket, plus the latest athlete news. Our daily value picks are posted right here, found by comparing sportsbook prices with the sharpest line in the market.</p>
+    <p class="lead">Live scores and schedules for the biggest leagues, from Serie A, the Premier League and the Champions League to the NFL, NBA, NHL, UFC, tennis and cricket, plus the latest athlete news. Our daily value picks are posted right here, found by comparing sportsbook prices with the sharpest line in the market.</p>
     <div class="cta"><a class="btn gold" href="#today">Today's picks</a><a class="btn ghost" href="#record">See the track record</a></div>
     <div class="kpis" id="kpis"></div>
     <div class="note" id="kpi-note"></div>
@@ -559,6 +559,8 @@ const tm=iso=>{const d=new Date(iso),t=new Date(),tom=new Date(Date.now()+864e5)
 const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(iso).toLocaleDateString()};
 const order={live:0,started:0,upcoming:1,final:2};
 const isLive=g=>g.status==='live'||g.status==='started';
+// The Right now board only lists games a live feed has actually scored (no guessed "Started" rows).
+const hasScore=g=>g.status==='live'&&g.hs!=null&&g.hs!==''&&g.as!=null&&g.as!=='';
 const RANK=['soccer_italy_serie_a','soccer_uefa_champs_league','soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_france_ligue_one','soccer_uefa_europa_league','americanfootball_nfl','basketball_nba','icehockey_nhl','basketball_ncaab'];
 const rk=g=>{const i=RANK.indexOf(g.lk);return i<0?99:i};
 // Big clubs always go first. hot() scores how big a game is: top soccer league + big names.
@@ -575,7 +577,7 @@ function status(g){return g.status==='live'?'<span class="l">'+esc(clk(g)||'LIVE
 
 function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:s.key})));
   const byHot=(a,b)=>hot(b)-hot(a)||rk(a)-rk(b);// Only games in play right now; the day's full schedule is under Scores.
-  const pick=all.filter(g=>isLive(g)&&!/^(americanfootball_ncaaf|basketball_ncaab)$/.test(g.lk)).sort(byHot).slice(0,6);
+  const pick=all.filter(g=>hasScore(g)&&!/^(americanfootball_ncaaf|basketball_ncaab)$/.test(g.lk)).sort(byHot).slice(0,6);
   $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
     <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
@@ -587,8 +589,8 @@ function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:
     <div class="tm ${win(g,'a')?'lose':''}"><b>${nm(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}</div>
     <div class="tm ${win(g,'h')?'lose':''}"><b>${nm(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`;
-  const cf=all.filter(g=>g.lk==='americanfootball_ncaaf'&&isLive(g)).sort(byT);
-  const cb=all.filter(g=>g.lk==='basketball_ncaab'&&isLive(g)&&(rank(g.home)||rank(g.away))).sort(byT);
+  const cf=all.filter(g=>g.lk==='americanfootball_ncaaf'&&hasScore(g)).sort(byT);
+  const cb=all.filter(g=>g.lk==='basketball_ncaab'&&hasScore(g)&&(rank(g.home)||rank(g.away))).sort(byT);
   if(!pick.length&&(cf.length||cb.length))$('#mini').innerHTML='';
   $('#mini').innerHTML+=(cf.length?`<div class="mini-h">College football live</div>${cf.map(row).join('')}`:'')
     +(cb.length?`<div class="mini-h">College basketball: Top 25 live</div>${cb.map(row).join('')}`:'')}
@@ -614,9 +616,6 @@ const ICON={
  'Boxing':'<rect x="6" y="5" width="12" height="10" rx="4"/><path d="M8 15v4h8v-4"/>',
  'Cricket':'<path d="M5 19l9-9 3 3-9 9zM14 10l4-4"/><circle cx="18" cy="17" r="2"/>',
  'Golf':'<path d="M8 21V3l9 4-9 4"/><path d="M5 21h8"/>',
- 'Rugby League':'<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/>',
- 'Rugby Union':'<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/>',
- 'Aussie Rules':'<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/>',
  '':'<path d="M7 4h10v4a5 5 0 0 1-10 0zM12 13v4M8 20h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'};
 const icon=g=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[g]||ICON['']}</svg>`;
 const groupOf=k=>(sports.find(s=>s.key===k)||{}).group||'';
@@ -1036,9 +1035,11 @@ function mergeClock(){if(!CLK||!CLK.games)return;
 const DUR=k=>/^soccer/.test(k)?2.4:/^basketball/.test(k)?2.8:/^icehockey/.test(k)?3:/^americanfootball/.test(k)?3.8:/^baseball/.test(k)?3.6:k==='cricket_test_match'?120:/^cricket/.test(k)?9:/^(mma|boxing)/.test(k)?6:3;
 // Some leagues only for one team's games (Saudi Pro League: Ronaldo's Al Nassr).
 const ONLY_TEAM={soccer_saudi_arabia_pro_league:/nassr/i};
-// Soccer: only top leagues, European cups and big domestic cups (same list as the odds).
-const SOC_OK=['soccer_epl','soccer_spain_la_liga','soccer_italy_serie_a','soccer_germany_bundesliga','soccer_france_ligue_one','soccer_netherlands_eredivisie','soccer_portugal_primeira_liga','soccer_mexico_ligamx','soccer_usa_mls','soccer_spl','soccer_belgium_first_div','soccer_brazil_campeonato','soccer_argentina_primera_division','soccer_saudi_arabia_pro_league','soccer_uefa_champs_league','soccer_uefa_europa_league','soccer_uefa_europa_conference_league','soccer_uefa_nations_league','soccer_fifa_world_cup','soccer_fa_cup','soccer_england_efl_cup','soccer_spain_copa_del_rey','soccer_italy_coppa_italia','soccer_germany_dfb_pokal','soccer_france_coupe_de_france'];
-const onlyTeams=s=>(/^soccer_/.test(s.key)&&!SOC_OK.includes(s.key))?{...s,games:[]}:ONLY_TEAM[s.key]?{...s,games:s.games.filter(g=>ONLY_TEAM[s.key].test(g.home+' '+g.away))}:s;
+// Big leagues only (same list as scripts/update_data.py): minor hockey, handball, rugby, Aussie rules,
+// second divisions and minor cricket never show, even if an older data file still has them.
+const MAJOR=['americanfootball_nfl','americanfootball_ncaaf','basketball_nba','basketball_ncaab','icehockey_nhl','baseball_mlb','mma_mixed_martial_arts','boxing_boxing','cricket_test_match','cricket_odi','cricket_international_t20','cricket_ipl','soccer_epl','soccer_spain_la_liga','soccer_italy_serie_a','soccer_germany_bundesliga','soccer_france_ligue_one','soccer_netherlands_eredivisie','soccer_portugal_primeira_liga','soccer_mexico_ligamx','soccer_usa_mls','soccer_spl','soccer_belgium_first_div','soccer_brazil_campeonato','soccer_argentina_primera_division','soccer_saudi_arabia_pro_league','soccer_uefa_champs_league','soccer_uefa_europa_league','soccer_uefa_europa_conference_league','soccer_uefa_nations_league','soccer_fifa_world_cup','soccer_fa_cup','soccer_england_efl_cup','soccer_spain_copa_del_rey','soccer_italy_coppa_italia','soccer_germany_dfb_pokal','soccer_france_coupe_de_france'];
+const isMajor=k=>MAJOR.includes(k)||/^tennis_(atp|wta)/.test(k);
+const onlyTeams=s=>!isMajor(s.key)?{...s,games:[]}:ONLY_TEAM[s.key]?{...s,games:s.games.filter(g=>ONLY_TEAM[s.key].test(g.home+' '+g.away))}:s;
 function ageGames(){const now=Date.now();
   for(const s of sports)for(const g of s.games){const t=new Date(g.start).getTime(),end=t+DUR(s.key)*36e5;
     if(g.status==='upcoming'&&t<=now)g.status=now<end?'started':'final';
