@@ -229,10 +229,11 @@ def handle_new_messages(channel, bot_id):
             n = issue_number_from(ref.get("content"))
         issue = gh("GET", f"/repos/{REPO}/issues/{n}", ok404=True) if n else None
 
-        # A reply that is just ✅ to a request whose preview was sent counts as approval,
-        # the same as a ✅ reaction on the preview message.
+        # A reply that is just ✅ to the request's latest preview message counts as approval,
+        # the same as a ✅ reaction on it.
         if (issue and issue["state"] == "open" and is_ok_reply(msg.get("content"))
-                and any(l["name"] == "awaiting-ok" for l in issue.get("labels") or [])):
+                and any(l["name"] == "awaiting-ok" for l in issue.get("labels") or [])
+                and ref.get("id") and ref.get("id") == latest_tag(n, "preview")):
             react(channel, msg["id"], SEEN)
             approve(channel, issue, msg["id"])
             continue
