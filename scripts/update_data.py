@@ -22,8 +22,7 @@ PLAN = os.environ.get("PLAN", "free").strip().lower()
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "sports.json")
 GROUPS = {"soccer": "Soccer", "basketball": "Basketball", "americanfootball": "American Football",
           "icehockey": "Ice Hockey", "baseball": "Baseball", "mma": "Mixed Martial Arts", "boxing": "Boxing",
-          "tennis": "Tennis", "cricket": "Cricket", "rugbyleague": "Rugby League", "rugbyunion": "Rugby Union",
-          "aussierules": "Aussie Rules", "golf": "Golf", "lacrosse": "Lacrosse", "handball": "Handball"}
+          "tennis": "Tennis", "cricket": "Cricket", "golf": "Golf"}
 NAMES = {"basketball_nba": "NBA", "americanfootball_nfl": "NFL", "icehockey_nhl": "NHL",
          "soccer_epl": "Premier League", "icehockey_nhl": "NHL", "baseball_mlb": "MLB", "basketball_ncaab": "College basketball",
          "americanfootball_ncaaf": "College football", "baseball_mlb": "MLB",
@@ -97,11 +96,33 @@ FIRST = ["soccer_italy_serie_a", "soccer_uefa_champs_league", "soccer_epl", "soc
 PAID_SPORTS = [s.strip() for s in os.environ.get("PAID_SPORTS", ",".join(FIRST[:8])).split(",") if s.strip()]
 
 
+# Big leagues only. Anything not on this list (Finnish/Swedish hockey, AHL, Euroleague, handball, rugby,
+# Aussie rules, second divisions, women's leagues, minor cricket...) is left off the site.
+# Keep in step with MAJOR in index.html and functions/api/live.js.
+MAJOR = {
+    "americanfootball_nfl", "americanfootball_ncaaf", "basketball_nba", "basketball_ncaab", "icehockey_nhl", "baseball_mlb",
+    "mma_mixed_martial_arts", "boxing_boxing",
+    "cricket_test_match", "cricket_odi", "cricket_international_t20", "cricket_ipl",
+    "soccer_epl", "soccer_spain_la_liga", "soccer_italy_serie_a", "soccer_germany_bundesliga", "soccer_france_ligue_one",
+    "soccer_netherlands_eredivisie", "soccer_portugal_primeira_liga", "soccer_mexico_ligamx", "soccer_usa_mls",
+    "soccer_spl", "soccer_belgium_first_div", "soccer_brazil_campeonato", "soccer_argentina_primera_division",
+    "soccer_saudi_arabia_pro_league", "soccer_uefa_champs_league", "soccer_uefa_europa_league",
+    "soccer_uefa_europa_conference_league", "soccer_uefa_nations_league", "soccer_fifa_world_cup", "soccer_fa_cup",
+    "soccer_england_efl_cup", "soccer_spain_copa_del_rey", "soccer_italy_coppa_italia", "soccer_germany_dfb_pokal",
+    "soccer_france_coupe_de_france",
+}
+
+
+def is_major(key):
+    # Tennis: The Odds API only lists the ATP/WTA tour events (Slams and Masters), so all of them stay.
+    return key in MAJOR or key.startswith(("tennis_atp", "tennis_wta"))
+
+
 def sport_list():
-    """SPORTS=all: every in-season sport The Odds API lists (the /sports call is free)."""
+    """SPORTS=all: every in-season major sport The Odds API lists (the /sports call is free)."""
     if SPORTS != ["all"]:
         return [{"key": k, "title": NAMES.get(k, k), "group": ""} for k in SPORTS]
-    active = [s for s in get("/sports") if s.get("active") and not s.get("has_outrights")]
+    active = [s for s in get("/sports") if s.get("active") and not s.get("has_outrights") and is_major(s["key"])]
     rank = lambda s: (FIRST.index(s["key"]) if s["key"] in FIRST else 99, s["group"], s["title"])
     return [{"key": s["key"], "title": NAMES.get(s["key"], s["title"]), "group": s["group"]} for s in sorted(active, key=rank)]
 

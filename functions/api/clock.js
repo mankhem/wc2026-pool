@@ -1,5 +1,7 @@
 // Free game clocks, live scores and scorers straight from the leagues' own public feeds.
 // NBA: period + clock + top scorer per team. NHL: period + clock + goal scorers.
+// NFL, college football, college basketball, MLB and the big soccer leagues: ESPN's public scoreboard,
+// fetched only for leagues that have a game in play right now (from data/sports.json).
 // No API key and no Odds API credits. Cached for 30 seconds so a busy site makes ~2 calls a minute.
 const NBA = "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json";
 const NHL = "https://api-web.nhle.com/v1/score/now";
@@ -50,12 +52,53 @@ async function nhl() {
   });
 }
 
-export async function onRequestGet({ request, waitUntil }) {
+// The Odds API sport key -> ESPN scoreboard path (+ query for the full college slate).
+const ESPN = {
+  americanfootball_nfl: "football/nfl", americanfootball_ncaaf: "football/college-football?groups=80&limit=300",
+  basketball_ncaab: "basketball/mens-college-basketball?groups=50&limit=400", baseball_mlb: "baseball/mlb",
+  soccer_epl: "soccer/eng.1", soccer_spain_la_liga: "soccer/esp.1", soccer_italy_serie_a: "soccer/ita.1",
+  soccer_germany_bundesliga: "soccer/ger.1", soccer_france_ligue_one: "soccer/fra.1", soccer_netherlands_eredivisie: "soccer/ned.1",
+  soccer_portugal_primeira_liga: "soccer/por.1", soccer_mexico_ligamx: "soccer/mex.1", soccer_usa_mls: "soccer/usa.1",
+  soccer_spl: "soccer/sco.1", soccer_belgium_first_div: "soccer/bel.1", soccer_brazil_campeonato: "soccer/bra.1",
+  soccer_argentina_primera_division: "soccer/arg.1", soccer_saudi_arabia_pro_league: "soccer/ksa.1",
+  soccer_uefa_champs_league: "soccer/uefa.champions", soccer_uefa_europa_league: "soccer/uefa.europa",
+  soccer_uefa_europa_conference_league: "soccer/uefa.europa.conf", soccer_uefa_nations_league: "soccer/uefa.nations",
+  soccer_fifa_world_cup: "soccer/fifa.world", soccer_fa_cup: "soccer/eng.fa", soccer_england_efl_cup: "soccer/eng.league_cup",
+  soccer_spain_copa_del_rey: "soccer/esp.copa_del_rey", soccer_italy_coppa_italia: "soccer/ita.coppa_italia",
+  soccer_germany_dfb_pokal: "soccer/ger.dfb_pokal", soccer_france_coupe_de_france: "soccer/fra.coupe_de_france",
+};
+
+async function espn(key) {
+  const [path, q] = ESPN[key].split("?");
+  const d = await json(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard${q ? "?" + q : ""}`);
+  return (d.events || []).flatMap(e => {
+    const c = (e.competitions || [])[0] || {}, st = (c.status || e.status || {}).type || {};
+    if (st.state !== "in" && st.state !== "post") return [];
+    const side = h => (c.competitors || []).find(x => x.homeAway === h) || {};
+    const H = side("home"), A = side("away"), sc = x => x.score == null || x.score === "" ? null : x.score;
+    if (!H.team || !A.team) return [];
+    const live = st.state === "in";
+    return [{ key, start: c.date || e.date, done: !live, home: H.team.displayName || "", away: A.team.displayName || "",
+      hs: sc(H), as: sc(A), clock: live ? st.shortDetail || "" : "" }];
+  });
+}
+
+// Leagues on ESPN with a game that started in the last 5 hours and isn't marked final.
+async function liveLeagues(env, request) {
+  try {
+    const sp = await (await env.ASSETS.fetch(new URL("/data/sports.json", request.url))).json(), now = Date.now();
+    return (sp.sports || []).filter(s => ESPN[s.key] && (s.games || []).some(g => {
+      const t = Date.parse(g.start); return t <= now && t > now - 5 * 3600e3 && g.status !== "final";
+    })).map(s => s.key).slice(0, 12); // keep well under the Worker's subrequest limit
+  } catch { return []; }
+}
+
+export async function onRequestGet({ env, request, waitUntil }) {
   const headers = { "Content-Type": "application/json", "Cache-Control": "public, max-age=30" };
   const cache = caches.default, key = new Request(new URL("/api/clock-cache", request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
-  const parts = await Promise.allSettled([nba(), nhl()]);
+  const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn)]);
   const games = parts.flatMap(p => p.status === "fulfilled" ? p.value : []);
   const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games }), { headers });
   waitUntil(cache.put(key, res.clone()));

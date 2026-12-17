@@ -8,7 +8,7 @@ import { gradeCurrent } from "../_freepick.js";
 //    About 20 sport-hours a day (college basketball included) -> ~7,200 credits a month.
 //  - Odds: 1 credit per sport, at most every 3 hours, only for sports with games in the next 2 days.
 //    Up to 20 sports -> at most ~4,800 credits a month.
-//  - Cricket/rugby/AFL live scores while in play -> ~1,500 credits a month, plus ~500 per five-day Test match.
+//  - Cricket live scores while in play -> ~1,500 credits a month, plus ~500 per five-day Test match.
 //  - Soccer scores for top leagues football-data does not cover (Belgium, Scotland, Liga MX, MLS, Europa, cups) while in play -> ~1,000.
 //  - Final scores: one more check (2 credits) per sport at most every 30 min after play, until all are final.
 //  - Golf tournament winners: ~240 a month.
@@ -17,11 +17,11 @@ import { gradeCurrent } from "../_freepick.js";
 const BASE = "https://api.the-odds-api.com/v4";
 const SCORE_SPORTS = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb", "americanfootball_ncaaf", "basketball_ncaab"];
 // Also try live scores for these sport groups (The Odds API covers scores for some of them; unsupported ones are skipped for a day).
-const SCORE_GROUPS = ["Cricket", "Rugby League", "Rugby Union", "Aussie Rules"];
+const SCORE_GROUPS = ["Cricket"]; // rugby and Aussie rules are no longer on the site
 const ODDS_FIRST = ["soccer_italy_serie_a", "soccer_epl", "soccer_uefa_champs_league", "soccer_spain_la_liga",
   "americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb"];
 // Odds for every in-season sport in these groups too, up to MAX_ODDS sports in total (1 credit each per 3 hours).
-const ODDS_GROUPS = ["Mixed Martial Arts", "Boxing", "Tennis", "Cricket", "Rugby League", "Rugby Union", "Aussie Rules", "Soccer"];
+const ODDS_GROUPS = ["Mixed Martial Arts", "Boxing", "Tennis", "Cricket", "Soccer"];
 // College basketball stays in; other basketball/hockey leagues (Euroleague, AHL, Liiga, PWHL, SHL...) are left out.
 const ODDS_EXTRA = ["basketball_ncaab"];
 // Cricket: only internationals and the IPL.
