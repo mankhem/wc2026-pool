@@ -661,7 +661,9 @@ function games(){leagues();
   $('#stabs').innerHTML=[['','All sports'],...grps.map(g=>[g,g])].map(([g,l])=>{const n=lc(g);return `<button role="tab" data-g="${esc(g)}" aria-selected="${SG===g}">${g?icon(g):''}${esc(l)}${n?`<i>${n}</i>`:''}</button>`}).join('');
   const gc=g=>all.filter(x=>groupOf(x.lk)===g).length;
   $('#sbar').hidden=!grps.length;
-  $('#sbar-s').innerHTML=grps.map(g=>{const n=lc(g);return `<button data-g="${esc(g)}" aria-current="${SG===g}">${icon(g)}${esc(g)}${n?`<i>${n} live</i>`:`<small>${gc(g)}</small>`}</button>`}).join('');
+  // Top bar: sports with games in play first (major sports first among them), then the rest in the usual order.
+  const live1=grps.map(g=>[g,lc(g)]),bar=live1.filter(x=>x[1]).concat(live1.filter(x=>!x[1])).map(x=>x[0]);
+  $('#sbar-s').innerHTML=bar.map(g=>{const n=lc(g);return `<button data-g="${esc(g)}" aria-current="${SG===g}">${icon(g)}${esc(g)}${n?`<i>${n} live</i>`:`<small>${gc(g)}</small>`}</button>`}).join('');
   if(SG)base=base.filter(g=>groupOf(g.lk)===SG);
   // day picker
   const nl=base.filter(isLive).length;
