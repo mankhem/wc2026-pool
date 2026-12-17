@@ -1,20 +1,19 @@
 {
- "label": "Wednesday's pick",
- "game": "Liverpool vs Bournemouth",
- "sport": "Soccer",
- "league": "EFL Cup",
- "pick": "Liverpool to Qualify",
- "odds": "-200",
- "short": "Liverpool to Qualify -200",
- "date": "2026-12-16",
- "time": "3:00 PM ET",
- "result": "win",
- "note": "Liverpool haven't lost a league match at Anfield in December since 2012, and Bournemouth have failed to win in 12 consecutive visits to the ground. The Cherries arrive with three straight defeats (Hull, Plzeň, Arsenal) and a defence that's been leaking badly. Liverpool, third in the league, have progressed from 21 of their 27 previous League Cup quarter-finals. Add the Anfield atmosphere to a side that simply knows how to win in this competition, and the arc points one way.",
+ "label": "Thursday's pick",
+ "game": "Real Madrid vs Valencia",
+ "sport": "Basketball",
+ "league": "EuroLeague",
+ "pick": "Over 187.5 Points",
+ "odds": "",
+ "short": "Over 187.5 Points",
+ "date": "2026-12-17",
+ "time": "2:45 PM ET",
+ "result": "",
+ "note": "Both teams boast the two highest-scoring offenses in the EuroLeague — Real Madrid average 94.6 ppg and Valencia 93.4 ppg. Valencia's elite away record (6 of 7 road wins) shows they don't slow down on the road, while Madrid's home offense at the Movistar Arena tends to push the pace further. Two top-2 attack units meeting at full tempo makes a high-scoring affair the most likely outcome.",
  "colors": [
-  "#C8102E",
-  "#1A1A1A"
+  "#A8841C",
+  "#F37021"
  ],
- "called": "2026-12-15",
- "updated": "2026-12-16T23:05:00+00:00",
- "final": "Liverpool 4-2 Bournemouth"
+ "called": "2026-12-17",
+ "updated": "2026-12-17T07:20:00+00:00"
 }
