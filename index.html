@@ -1031,7 +1031,7 @@ function mergeClock(){if(!CLK||!CLK.games)return;
     g.status=c.done?'final':'live';g.hs=c.hs==null?null:String(c.hs);g.as=c.as==null?null:String(c.as);
     g.clock=c.clock||'';g.goals=c.goals||null;g.leaders=c.leaders||null}}
 // Don't trust a stale schedule file: work out started/ended from the clock.
-const DUR=k=>/^soccer/.test(k)?2.4:/^basketball/.test(k)?2.8:/^icehockey/.test(k)?3:/^americanfootball/.test(k)?3.8:/^baseball/.test(k)?3.6:/^cricket/.test(k)?9:/^(mma|boxing)/.test(k)?6:3;
+const DUR=k=>/^soccer/.test(k)?2.4:/^basketball/.test(k)?2.8:/^icehockey/.test(k)?3:/^americanfootball/.test(k)?3.8:/^baseball/.test(k)?3.6:k==='cricket_test_match'?120:/^cricket/.test(k)?9:/^(mma|boxing)/.test(k)?6:3;
 // Some leagues only for one team's games (Saudi Pro League: Ronaldo's Al Nassr).
 const ONLY_TEAM={soccer_saudi_arabia_pro_league:/nassr/i};
 // Soccer: only top leagues, European cups and big domestic cups (same list as the odds).
