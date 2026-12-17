@@ -61,7 +61,8 @@ def score_of(ev, team):
 
 def schedule_only(key):
     now = datetime.now(timezone.utc)
-    since = (now - timedelta(hours=4)).isoformat()
+    # Keep games for 4 hours after the start; Test matches run for up to five days.
+    since = (now - timedelta(hours=120 if key == "cricket_test_match" else 4)).isoformat()
     games = [{"id": ev["id"], "start": ev["commence_time"], "home": ev["home_team"], "away": ev["away_team"],
               "status": "upcoming" if ev["commence_time"] > now.isoformat() else "started",
               "hs": None, "as": None, "ml": None}
