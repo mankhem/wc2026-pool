@@ -128,7 +128,9 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn),
     ...((await cricketOn(env, request)) ? [cricket()] : [])]);
   const games = parts.flatMap(p => p.status === "fulfilled" ? p.value : []);
-  const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games }), { headers });
+  // Feed failures are listed so a missing score can be traced from the browser.
+  const errors = parts.filter(p => p.status === "rejected").map(p => String(p.reason && p.reason.message || p.reason));
+  const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games, errors }), { headers });
   waitUntil(cache.put(key, res.clone()));
   return res;
 }
