@@ -1,6 +1,90 @@
 {
  "parlays": [
   {
+   "type": "auto-soccer",
+   "date": "2026-12-18",
+   "book": "",
+   "odds_american": "+677",
+   "odds_decimal": 7.77,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
+     "sport": "soccer_epl",
+     "game": "Tottenham Hotspur @ Liverpool",
+     "market": "h2h",
+     "pick": "Liverpool to win",
+     "odds_american": "-114",
+     "odds_decimal": 1.88,
+     "start": "2026-12-19T17:30:00Z"
+    },
+    {
+     "id": "609b2e14389497dc5d19d823b8afba64",
+     "sport": "soccer_italy_serie_a",
+     "game": "Juventus @ AS Roma",
+     "market": "h2h",
+     "pick": "AS Roma to win",
+     "odds_american": "-104",
+     "odds_decimal": 1.96,
+     "start": "2026-12-19T19:45:00Z"
+    },
+    {
+     "id": "a59c135ff20f24b122d68dc19653f8b5",
+     "sport": "soccer_italy_serie_a",
+     "game": "Lazio @ Frosinone",
+     "market": "h2h",
+     "pick": "Lazio to win",
+     "odds_american": "+111",
+     "odds_decimal": 2.11,
+     "start": "2026-12-18T17:30:00Z"
+    }
+   ]
+  },
+  {
+   "type": "auto-us",
+   "date": "2026-12-18",
+   "book": "",
+   "odds_american": "-112",
+   "odds_decimal": 1.89,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "337a082604acb078e9485c194fca3c0f",
+     "sport": "basketball_nba",
+     "game": "Los Angeles Clippers @ Miami Heat",
+     "market": "h2h",
+     "pick": "Miami Heat to win",
+     "odds_american": "-435",
+     "odds_decimal": 1.23,
+     "start": "2026-12-19T00:10:00Z"
+    },
+    {
+     "id": "b5a3f20449e902364f7a57c85db65d2e",
+     "sport": "basketball_ncaab",
+     "game": "Missouri Tigers @ Indiana Hoosiers",
+     "market": "h2h",
+     "pick": "Indiana Hoosiers to win",
+     "odds_american": "-417",
+     "odds_decimal": 1.24,
+     "start": "2026-12-18T22:30:00Z"
+    },
+    {
+     "id": "3fdceeb92fa970c7306e08a5f73d73a7",
+     "sport": "basketball_ncaab",
+     "game": "Alabama St Hornets @ Air Force Falcons",
+     "market": "h2h",
+     "pick": "Air Force Falcons to win",
+     "odds_american": "-417",
+     "odds_decimal": 1.24,
+     "start": "2026-12-19T01:30:00Z"
+    }
+   ]
+  },
+  {
    "date": "2026-12-16",
    "book": "BetRivers",
    "odds_american": "+840",
@@ -29,7 +113,8 @@
      "final": "Phoenix Suns 120 @ Detroit Pistons 108",
      "result": "win"
     }
-   ]
+   ],
+   "type": "nba"
   },
   {
    "date": "2026-12-14",
@@ -60,7 +145,8 @@
      "final": "Atlanta Hawks 106 @ Phoenix Suns 124",
      "result": "loss"
     }
-   ]
+   ],
+   "type": "nba"
   }
  ],
  "summary": {
@@ -73,6 +159,53 @@
   "roi": -1.0,
   "staked": 0.5
  },
- "updated": "2026-12-18T15:41:58+00:00",
- "note": "NBA Parlay of the Day, graded after the games. Kept separate from the picks record. Profit is in units at the posted stake."
+ "updated": "2026-12-18T15:50:46+00:00",
+ "note": "Daily parlays, graded after the games, one record per type. Kept separate from the picks record. Profit is in units at the posted stake.",
+ "types": [
+  {
+   "type": "nba",
+   "title": "NBA Parlay of the Day",
+   "started": "2026-12-14",
+   "summary": {
+    "parlays": 2,
+    "wins": 0,
+    "losses": 2,
+    "pushes": 0,
+    "pending": 0,
+    "units": -0.5,
+    "roi": -1.0,
+    "staked": 0.5
+   }
+  },
+  {
+   "type": "auto-soccer",
+   "title": "Auto parlay \u00b7 big soccer games",
+   "started": "2026-12-18",
+   "summary": {
+    "parlays": 0,
+    "wins": 0,
+    "losses": 0,
+    "pushes": 0,
+    "pending": 1,
+    "units": 0,
+    "roi": 0,
+    "staked": 0
+   }
+  },
+  {
+   "type": "auto-us",
+   "title": "Auto parlay \u00b7 US sports favorites",
+   "started": "2026-12-18",
+   "summary": {
+    "parlays": 0,
+    "wins": 0,
+    "losses": 0,
+    "pushes": 0,
+    "pending": 1,
+    "units": 0,
+    "roi": 0,
+    "staked": 0
+   }
+  }
+ ]
 }

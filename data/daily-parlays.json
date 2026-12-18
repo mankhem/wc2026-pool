@@ -1,0 +1,97 @@
+{
+ "date": "2026-12-18",
+ "generated_at": "2026-12-18T15:50:21+00:00",
+ "cards": [
+  {
+   "type": "auto-soccer",
+   "title": "Auto parlay \u00b7 big soccer games",
+   "legs": [
+    {
+     "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
+     "sport": "soccer_epl",
+     "game": "Liverpool vs Tottenham Hotspur",
+     "home": "Liverpool",
+     "away": "Tottenham Hotspur",
+     "pick": "Liverpool to win",
+     "side": "home",
+     "dec": 1.88,
+     "odds_american": "-114",
+     "start": "2026-12-19T17:30:00Z"
+    },
+    {
+     "id": "609b2e14389497dc5d19d823b8afba64",
+     "sport": "soccer_italy_serie_a",
+     "game": "AS Roma vs Juventus",
+     "home": "AS Roma",
+     "away": "Juventus",
+     "pick": "AS Roma to win",
+     "side": "home",
+     "dec": 1.96,
+     "odds_american": "-104",
+     "start": "2026-12-19T19:45:00Z"
+    },
+    {
+     "id": "a59c135ff20f24b122d68dc19653f8b5",
+     "sport": "soccer_italy_serie_a",
+     "game": "Frosinone vs Lazio",
+     "home": "Frosinone",
+     "away": "Lazio",
+     "pick": "Lazio to win",
+     "side": "away",
+     "dec": 2.11,
+     "odds_american": "+111",
+     "start": "2026-12-18T17:30:00Z"
+    }
+   ],
+   "odds_decimal": 7.77,
+   "odds_american": "+677",
+   "units": 1
+  },
+  {
+   "type": "auto-us",
+   "title": "Auto parlay \u00b7 US sports favorites",
+   "legs": [
+    {
+     "id": "337a082604acb078e9485c194fca3c0f",
+     "sport": "basketball_nba",
+     "game": "Miami Heat vs Los Angeles Clippers",
+     "home": "Miami Heat",
+     "away": "Los Angeles Clippers",
+     "pick": "Miami Heat to win",
+     "side": "home",
+     "dec": 1.23,
+     "odds_american": "-435",
+     "start": "2026-12-19T00:10:00Z"
+    },
+    {
+     "id": "b5a3f20449e902364f7a57c85db65d2e",
+     "sport": "basketball_ncaab",
+     "game": "Indiana Hoosiers vs Missouri Tigers",
+     "home": "Indiana Hoosiers",
+     "away": "Missouri Tigers",
+     "pick": "Indiana Hoosiers to win",
+     "side": "home",
+     "dec": 1.24,
+     "odds_american": "-417",
+     "start": "2026-12-18T22:30:00Z"
+    },
+    {
+     "id": "3fdceeb92fa970c7306e08a5f73d73a7",
+     "sport": "basketball_ncaab",
+     "game": "Air Force Falcons vs Alabama St Hornets",
+     "home": "Air Force Falcons",
+     "away": "Alabama St Hornets",
+     "pick": "Air Force Falcons to win",
+     "side": "home",
+     "dec": 1.24,
+     "odds_american": "-417",
+     "start": "2026-12-19T01:30:00Z"
+    }
+   ],
+   "odds_decimal": 1.89,
+   "odds_american": "-112",
+   "units": 1
+  }
+ ],
+ "note": "Built automatically once a day from the market favorites on the board. Not Swami Ji picks."
+}

@@ -773,20 +773,26 @@ function record(r){r=withFree(r);const s=r&&r.summary;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
 // NBA Parlay of the Day: its own record (data/parlay-record.json), never mixed into the picks record above.
-function parlayRecord(R){const el=$('#plRec');if(!el)return;const ps=(R&&R.parlays)||[],s=R&&R.summary;
-  if(!ps.length){el.innerHTML='';return}
+let PRT='nba';
+function parlayRecord(R){const el=$('#plRec');if(!el)return;const all=(R&&R.parlays)||[];
+  const types=((R&&R.types)||[{type:'nba',title:'NBA Parlay of the Day',summary:R&&R.summary}]).filter(x=>all.some(p=>(p.type||'nba')===x.type));
+  if(!types.length){el.innerHTML='';return}
+  if(!types.some(x=>x.type===PRT))PRT=types[0].type;
+  const T=types.find(x=>x.type===PRT),ps=all.filter(p=>(p.type||'nba')===PRT),s=T.summary;
   const sign=v=>(v>0?'+':'')+(+v).toFixed(2);const pct=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%';
   const rec=`${s.wins}-${s.losses}${s.pushes?'-'+s.pushes:''}`;
   const mark=r=>r==='win'?'<span class="ok">✓</span>':r==='loss'?'<span class="no">✗</span>':r==='push'?'<span class="pu">P</span>':'<span class="pu">·</span>';
   const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  el.innerHTML=`<div class="plr"><div class="plr-h"><div><h3>NBA Parlay of the Day record</h3><p>Our daily NBA parlay, graded after the games and kept separate from the picks record. Profit at the posted stake of ${esc(ps[0].units||0.25)} units.</p></div></div>
+  el.innerHTML=`<div class="plr"><div class="plr-h"><div><h3>Parlay track records</h3><p>Each daily parlay has its own record, graded after the games and kept separate from the picks record. ${esc(T.title)}: profit at the posted stake of ${esc(ps[0].units)} unit${ps[0].units===1?'':'s'}, tracked since ${esc(day(T.started||ps[ps.length-1].date))}.</p></div></div>
+  <div class="tabs" id="plr-tabs" role="tablist" style="margin-bottom:14px">${types.map(x=>`<button class="tab" role="tab" aria-selected="${x.type===PRT}" data-t="${esc(x.type)}">${esc(x.title)}</button>`).join('')}</div>
   <div class="plr-k">${[['Record',rec],['Units',sign(s.units)+'u'],['ROI',pct(s.roi)],['Parlays graded',s.parlays+(s.pending?' (+'+s.pending+' pending)':'')]].map(([l,v])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>
   <div class="panel"><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Legs</th><th>Odds</th><th>Result</th><th>Profit</th></tr></thead><tbody>
    ${ps.map(p=>`<tr><td data-l="Date">${esc(day(p.date))}</td><td data-l="Legs">${p.legs.map(l=>`<span class="plg">${mark(l.result)} <b>${esc(l.pick)}</b> ${esc(l.odds_american||'')}<small>${esc(l.final||l.game)}</small></span>`).join('')}</td><td data-l="Odds">${esc(p.odds_american)}</td><td data-l="Result"><span class="res ${esc(p.result==='pending'?'push':p.result)}">${esc(p.result.toUpperCase())}</span></td><td data-l="Profit" class="${p.profit>0?'pos':p.profit<0?'neg':''}">${p.profit==null?'–':esc(sign(p.profit))+'u'}</td></tr>`).join('')}
   </tbody></table></div></div>
-  <p class="note">No parlay is posted on days without enough plus-money legs priced close to fair. A parlay wins only if every leg wins; a pushed leg drops out.</p></div>`}
+  <p class="note">${PRT==='nba'?'No NBA parlay is posted on days without enough plus-money legs priced close to fair. ':'Locked once a day at about 10 AM ET. A soccer "to win" leg loses on a draw. '}A parlay wins only if every leg wins; a pushed leg drops out.</p></div>`;
+  $('#plr-tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){PRT=b.dataset.t;parlayRecord(R)}}}
 
-let PREC=null;
+let PREC=null,DPL=null;
 let FPH=[],T25=[];let PICKS=null,NBAP=null,PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
 const AN_TABS=[['all','All'],['Injury','Injuries'],['Contract','Contracts'],['Transfer','Transfers'],['Trade','Trades'],['Retirement','Retirements'],['Coach','Coaches']];
 function athleteNews(){const items=(AN&&AN.items)||[];
@@ -927,17 +933,20 @@ function favs(){const now=Date.now();
 // Parlay: the one saved in Admin wins; otherwise an automatic one from the favorites (market favorite in each game).
 const am2dec=a=>{a=+a;return a>0?1+a/100:1+100/Math.abs(a)};
 function plCard(t,legs,o){const tot=legs.reduce((m,l)=>m*l.dec,1);
-  return `<div class="pl"><div class="pl-h"><h3>${esc(t)}${o.result?`<span class="tagr ${esc(o.result)}">${esc(o.result.toUpperCase())}</span>`:''}</h3><b>${esc(price(tot))}</b></div>
+  return `<div class="pl"><div class="pl-h"><h3>${esc(t)}${o.result&&o.result!=='pending'?`<span class="tagr ${esc(o.result)}">${esc(o.result.toUpperCase())}</span>`:''}</h3><b>${esc(price(tot))}</b></div>
     ${legs.map((l,i)=>`<div class="pl-l"><i>${i+1}</i><div><b>${esc(l.pick)}</b><small>${esc(l.game)}${l.start?' · '+esc(tm(l.start)):''}</small></div><span class="odd">${esc(price(l.dec))}</span></div>`).join('')}
-    <p class="note" style="margin:10px 0 0">${o.auto?'Built automatically from the market favorites on the board. Not a Swami Ji pick.':esc(o.note||'')} $10 pays about $${(10*tot).toFixed(2)} if every leg wins.${o.auto?' <a href="#today">See our real picks</a>':''}</p></div>`}
+    <p class="note" style="margin:10px 0 0">${o.auto?'Built automatically once a day from the market favorites on the board and graded in the parlay record. Not a Swami Ji pick.':esc(o.note||'')} $10 pays about $${(10*tot).toFixed(2)} if every leg wins.${o.auto?' <a href="#today">See our real picks</a>':''}</p></div>`}
 const favLeg=g=>{const h=g.ml.home.price<=g.ml.away.price;return {game:`${g.home} vs ${g.away}`,pick:`${h?g.home:g.away} to win`,dec:(h?g.ml.home:g.ml.away).price,start:g.start}};
 function parlay(cands){const P=PARLAY||{};const set=(P.cards||(P.legs?[P]:[])).filter(c=>c.legs&&c.legs.length>=2);let html='';
   // NBA Parlay of the Day (data/nba-parlay.json, made each morning by the picks engine's method). Shown for 30 hours.
   const N=NBAP,nba=N&&N.available&&N.legs&&N.legs.length>=2&&Date.now()-new Date(N.generated_at)<30*36e5
     ?plCard(N.title||'NBA Parlay of the Day',N.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds_american),start:l.start})),{note:[N.note,N.disclaimer].filter(Boolean).join(' ')}):'';
-  if(set.length)html=nba+set.map(c=>plCard(c.title||'Swami Ji parlay',c.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)})),c)).join('');
-  else if(nba)html=nba;
-  else{const ok=g=>g.ml&&g.ml.home&&g.ml.away;
+  html=nba+set.map(c=>plCard(c.title||'Swami Ji parlay',c.legs.map(l=>({game:l.game,pick:l.pick,dec:am2dec(l.odds)})),c)).join('');
+  // Auto parlays: the copy locked once a day (data/daily-parlays.json), so what members see is what gets graded
+  // in the parlay track record. Only if that file is missing or older than 30 hours, build them live as before.
+  const D=DPL,locked=D&&D.cards&&Date.now()-new Date(D.generated_at)<30*36e5;
+  if(locked)html+=D.cards.map(c=>plCard(c.title,c.legs,{auto:1,result:(PREC&&(PREC.parlays||[]).find(p=>p.type===c.type&&p.date===D.date)||{}).result})).join('');
+  else{const ok=g=>g.ml&&g.ml.home&&g.ml.away&&Math.min(g.ml.home.price,g.ml.away.price)>=1.2&&Math.min(g.ml.home.price,g.ml.away.price)<=50;
     const soc=cands.filter(ok).slice(0,3).map(favLeg);
     const now=Date.now(),us=['basketball_nba','icehockey_nhl','americanfootball_nfl','basketball_ncaab','americanfootball_ncaaf'];
     const usg=allGames().filter(g=>g.status==='upcoming'&&us.includes(g.lk)&&new Date(g.start)-now<24*36e5&&ok(g))
@@ -1080,14 +1089,14 @@ let SP=null;
 function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated,CLK&&CLK.updated].filter(Boolean).sort().pop();
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25,prec]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json'),load('data/nba-parlay.json'),load('data/picks.json'),load('data/top25.json'),load('data/parlay-record.json')]);
+async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25,prec,dpl]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json'),load('data/nba-parlay.json'),load('data/picks.json'),load('data/top25.json'),load('data/parlay-record.json'),load('data/daily-parlays.json')]);
   // A file or the Admin data can fail to load for a moment (e.g. while the site redeploys).
   // Then keep what is already on screen instead of blanking it.
   if(t25&&t25.teams)T25=t25.teams;
   const part=!cms||!fp;
   // Pinned athlete news (data/athlete-pinned.json) shows first until its 'until' date passes.
   if(an&&pin&&pin.items){const now=new Date().toISOString(),p=pin.items.filter(i=>i&&i.title&&(!i.until||i.until>now));an.items=[...p,...(an.items||[]).filter(i=>!p.some(q=>q.link===i.link))]}
-  NBAP=nbap||NBAP;PICKS=pk||PICKS;PREC=prec||PREC;
+  NBAP=nbap||NBAP;PICKS=pk||PICKS;PREC=prec||PREC;DPL=dpl||DPL;
   const c=cms||{};AN=an||AN;PARLAY=c.parlay||(cms?null:PARLAY);NEWS=(c.news&&!(nw&&(nw.updated||'')>(c.news.updated||''))?c.news:nw)||NEWS;
   // Free pick: the newer of the Admin copy and the file (by 'updated').
   {const prev=FP,k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k;
