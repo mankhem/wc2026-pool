@@ -2,7 +2,8 @@
 
 Same method as the picks bot: fair line = Pinnacle (fallback LowVig, BetOnline) with the margin
 removed; legs at one book, one per game; every +EV leg up to 4, topped up to 2 with legs that are
-at most 1% under fair. Writes a JSON file the site can render.
+at most 1% under fair. Owner rules: every leg is plus money (+100 or longer, no laying odds), and
+all games are on the same day (US Eastern). Writes a JSON file the site can render.
 
 Usage:  ODDS_API_KEY=... python nba_parlay.py out/nba-parlay.json
         python nba_parlay.py out/nba-parlay.json --sample sample_events.json   (no key, test data)
@@ -13,6 +14,7 @@ import math
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -20,9 +22,10 @@ SPORT = "basketball_nba"
 SHARP = ["pinnacle", "lowvig", "betonlineag"]
 BOOKS = ["draftkings", "fanduel", "betmgm", "williamhill_us", "espnbet", "betrivers",
          "fanatics", "bovada", "betonlineag", "mybookieag"]
-MIN_ODDS, MAX_ODDS = 1.5, 3.5
+MIN_ODDS, MAX_ODDS = 2.0, 3.5   # 2.0 = +100: plus-money legs only, no laying odds (-)
 MIN_LEGS, MAX_LEGS, MIN_LEG_EV = 2, 4, -0.01
 HOURS_AHEAD, MAX_SHARP_AGE_MIN = 16, 60
+DAY_TZ = ZoneInfo("America/New_York")   # all legs must be played on the same day here
 UNITS = 0.25
 
 
@@ -92,7 +95,11 @@ def legs_by_book(events, now):
 def build(events, now=None):
     now = now or datetime.now(timezone.utc)
     best = None
+    groups = {}
     for bk, cs in legs_by_book(events, now).items():
+        for c in cs:
+            groups.setdefault((bk, t(c["start"]).astimezone(DAY_TZ).date()), []).append(c)
+    for (bk, _day), cs in groups.items():
         legs, games = [], set()
         for c in sorted(cs, key=lambda c: c["edge_pct"], reverse=True):
             if c["game_id"] in games:
@@ -109,7 +116,7 @@ def build(events, now=None):
             best = (legs, price, edge, legs[0]["_book"])
     if not best:
         return {"date": now.date().isoformat(), "available": False, "generated_at": now.isoformat(timespec="seconds"),
-                "message": "No NBA parlay today: not enough legs priced close to fair at one book."}
+                "message": "No NBA parlay today: not enough plus-money legs on the same day priced close to fair at one book."}
     legs, price, edge, book = best
     note = ("Every leg is priced at or better than the sharp market." if edge >= 0 else
             "Legs are the closest to fair on today's board; this is a fun play, not a value bet.")
