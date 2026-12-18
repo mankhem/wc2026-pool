@@ -1066,7 +1066,7 @@ async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25]=await Pro
   // Pinned athlete news (data/athlete-pinned.json) shows first until its 'until' date passes.
   if(an&&pin&&pin.items){const now=new Date().toISOString(),p=pin.items.filter(i=>i&&i.title&&(!i.until||i.until>now));an.items=[...p,...(an.items||[]).filter(i=>!p.some(q=>q.link===i.link))]}
   NBAP=nbap||NBAP;PICKS=pk||PICKS;
-  const c=cms||{};AN=an||AN;PARLAY=c.parlay||(cms?null:PARLAY);NEWS=c.news||nw||NEWS;
+  const c=cms||{};AN=an||AN;PARLAY=c.parlay||(cms?null:PARLAY);NEWS=(c.news&&!(nw&&(nw.updated||'')>(c.news.updated||''))?c.news:nw)||NEWS;
   // Free pick: the newer of the Admin copy and the file (by 'updated').
   {const prev=FP,k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k;
    // Admin data missing this time: keep the pick on screen (it may be a newer Admin pick than the file).

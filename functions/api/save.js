@@ -20,6 +20,7 @@ const clean = {
       tag: clip(p.tag, 30), sport: clip(p.sport, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : "",
       title: clip(p.title, 140), body: clip(p.body, 6000), featured: !!p.featured,
     })),
+    updated: new Date().toISOString(),
   }),
   parlay: v => {
     const one = c => ({
