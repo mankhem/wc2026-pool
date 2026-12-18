@@ -1,13 +1,17 @@
-"""Separate public track record for the NBA Parlay of the Day (data/parlay-record.json).
+"""Separate public track records for the daily parlays (data/parlay-record.json), one per type:
+  nba          NBA Parlay of the Day (data/nba-parlay.json, scripts/nba_parlay.py)
+  auto-soccer  Auto parlay · big soccer games   (data/daily-parlays.json, scripts/daily_parlays.py)
+  auto-us      Auto parlay · US sports favorites (same file)
 
-Runs right after scripts/nba_parlay.py in .github/workflows/nba-parlay.yml:
-  1. adds today's parlay (data/nba-parlay.json) to the record as "pending",
+Runs after those scripts in .github/workflows/nba-parlay.yml:
+  1. adds today's parlays to the record as "pending",
   2. grades every pending parlay whose games are over, from The Odds API scores endpoint
-     (2 credits, only called when something is waiting to be graded).
+     (2 credits per sport, only for sports that have a leg waiting to be graded).
 
 A parlay wins only if every leg wins. A pushed leg drops out and the price is worked out
 from the legs that are left; if every leg pushes, the parlay is a push. Profit is in units
-at the stake the parlay was posted with (0.25 units).
+at the stake the parlay was posted with (NBA 0.25 units, Auto parlays 1 unit).
+A soccer "to win" leg loses on a draw.
 
     ODDS_API_KEY=... python scripts/parlay_record.py
 """
@@ -22,8 +26,9 @@ from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 TODAY = os.path.join(ROOT, "data", "nba-parlay.json")
+DAILY = os.path.join(ROOT, "data", "daily-parlays.json")
+TITLES = {"nba": "NBA Parlay of the Day", "auto-soccer": "Auto parlay · big soccer games", "auto-us": "Auto parlay · US sports favorites"}
 OUT = os.path.join(ROOT, "data", "parlay-record.json")
-SPORT = "basketball_nba"
 KEY = os.environ.get("ODDS_API_KEY", "").strip()
 GAME_HOURS = 3.5   # a game is treated as over this long after tip-off
 
@@ -59,14 +64,15 @@ def grade_leg(leg, home, away, hs, as_):
     if market == "totals" or m:
         line, tot = float(m.group(2)), hs + as_
         return cmp(tot, line) if m.group(1) == "Over" else cmp(line, tot)
-    team = re.sub(r"\s+(ML|[-+][\d.]+)$", "", pick)
+    team = re.sub(r"\s+(ML|to win|[-+][\d.]+)$", "", pick)
     mine, theirs = (hs, as_) if team == home else (as_, hs) if team == away else (None, None)
     if mine is None:
         return None
     m = re.search(r"([-+][\d.]+)$", pick)
     if market == "spreads" and m:
         return cmp(mine + float(m.group(1)), theirs)
-    return cmp(mine, theirs)
+    r = cmp(mine, theirs)
+    return "loss" if r == "push" and str(leg.get("sport", "")).startswith("soccer") else r
 
 
 def settle(p):
@@ -84,8 +90,8 @@ def settle(p):
             p["graded_odds_american"] = american(price)
 
 
-def fetch_scores():
-    url = f"https://api.the-odds-api.com/v4/sports/{SPORT}/scores?" + urllib.parse.urlencode(
+def fetch_scores(sport):
+    url = f"https://api.the-odds-api.com/v4/sports/{sport}/scores?" + urllib.parse.urlencode(
         {"apiKey": KEY, "daysFrom": 3, "dateFormat": "iso"})
     with urllib.request.urlopen(url, timeout=30) as r:
         print("scores credits left:", r.headers.get("x-requests-remaining"), file=sys.stderr)
@@ -97,36 +103,51 @@ def main():
     parlays = rec.setdefault("parlays", [])
     now = datetime.now(timezone.utc)
 
-    # 1. Add today's parlay (once).
+    for p in parlays:
+        p.setdefault("type", "nba")
+
+    def add(kind, date, src, legs):
+        key = (kind, date)
+        if any((p["type"], p["date"]) == key for p in parlays):
+            return
+        parlays.append({
+            "type": kind, "date": date, "book": src.get("book", ""), "odds_american": src["odds_american"],
+            "odds_decimal": src.get("odds_decimal"), "units": src.get("units", 1), "result": "pending", "profit": None,
+            "legs": legs})
+        print("Added", kind, "parlay of", date)
+
+    # 1. Add today's parlays (once per type and day).
     today = load(TODAY, {})
     if today.get("available") and len(today.get("legs") or []) >= 2:
-        key = (today["date"], tuple(l["pick"] for l in today["legs"]))
-        if not any((p["date"], tuple(l["pick"] for l in p["legs"])) == key for p in parlays):
-            parlays.append({
-                "date": today["date"], "book": today.get("book", ""), "odds_american": today["odds_american"],
-                "odds_decimal": today.get("odds_decimal"), "units": today.get("units", 0.25), "result": "pending",
-                "profit": None,
-                "legs": [{k: l.get(k) for k in ("game", "market", "pick", "odds_american", "odds_decimal", "start")}
-                         for l in today["legs"]],
-            })
-            print("Added parlay of", today["date"])
+        add("nba", today["date"], {**today, "units": today.get("units", 0.25)}, [
+            {**{k: l.get(k) for k in ("game", "market", "pick", "odds_american", "odds_decimal", "start")},
+             "id": l.get("game_id"), "sport": "basketball_nba"} for l in today["legs"]])
+    daily = load(DAILY, {})
+    for c in daily.get("cards") or []:
+        if c.get("type") in TITLES and len(c.get("legs") or []) >= 2:
+            add(c["type"], daily["date"], c, [
+                {"id": l["id"], "sport": l["sport"], "game": f'{l["away"]} @ {l["home"]}', "market": "h2h",
+                 "pick": l["pick"], "odds_american": l["odds_american"], "odds_decimal": l["dec"], "start": l["start"]}
+                for l in c["legs"]])
 
     # 2. Grade pending parlays whose games are over.
     due = [p for p in parlays if p["result"] == "pending" and all(
         l.get("start") and now > t(l["start"]) + timedelta(hours=GAME_HOURS) for l in p["legs"])]
     if due and KEY:
-        try:
-            events = fetch_scores()
-        except Exception as e:   # leave them pending and try again tomorrow
-            print("Scores not available:", e, file=sys.stderr)
-            events = []
+        events = []
+        for sport in sorted({l.get("sport") or "basketball_nba" for p in due for l in p["legs"] if not l.get("result")}):
+            try:
+                events += fetch_scores(sport)
+            except Exception as e:   # leave them pending and try again tomorrow
+                print("Scores not available for", sport, e, file=sys.stderr)
         for p in due:
             for l in p["legs"]:
                 if l.get("result"):
                     continue
                 away, home = l["game"].split(" @ ")
-                e = next((e for e in events if e.get("completed") and e["home_team"] == home
-                          and e["away_team"] == away and abs(t(e["commence_time"]) - t(l["start"])) < timedelta(hours=12)), None)
+                e = next((e for e in events if e.get("completed") and (e["id"] == l.get("id") or (
+                    e["home_team"] == home and e["away_team"] == away
+                    and abs(t(e["commence_time"]) - t(l["start"])) < timedelta(hours=12)))), None)
                 if not e:
                     continue
                 sc = {s["name"]: int(s["score"]) for s in e.get("scores") or []}
@@ -138,23 +159,26 @@ def main():
             if p["result"] != "pending":
                 print("Graded parlay of", p["date"], p["result"], p["profit"])
 
-    # 3. Summary.
+    # 3. Summary, one per type.
     parlays.sort(key=lambda p: p["date"], reverse=True)
-    done = [p for p in parlays if p["result"] in ("win", "loss", "push")]
-    staked = sum(p["units"] for p in done if p["result"] != "push")
-    profit = round(sum(p["profit"] or 0 for p in done), 2)
-    rec["summary"] = {
-        "parlays": len(done), "wins": sum(p["result"] == "win" for p in done),
-        "losses": sum(p["result"] == "loss" for p in done), "pushes": sum(p["result"] == "push" for p in done),
-        "pending": len(parlays) - len(done), "units": profit, "roi": round(profit / staked, 4) if staked else 0,
-        "staked": round(staked, 2),
-    }
+
+    def summary(ps):
+        done = [p for p in ps if p["result"] in ("win", "loss", "push")]
+        staked = sum(p["units"] for p in done if p["result"] != "push")
+        profit = round(sum(p["profit"] or 0 for p in done), 2)
+        return {"parlays": len(done), "wins": sum(p["result"] == "win" for p in done),
+                "losses": sum(p["result"] == "loss" for p in done), "pushes": sum(p["result"] == "push" for p in done),
+                "pending": len(ps) - len(done), "units": profit, "roi": round(profit / staked, 4) if staked else 0,
+                "staked": round(staked, 2)}
+    rec["types"] = [{"type": k, "title": v, "started": min((p["date"] for p in parlays if p["type"] == k), default=None),
+                     "summary": summary([p for p in parlays if p["type"] == k])} for k, v in TITLES.items()]
+    rec["summary"] = summary([p for p in parlays if p["type"] == "nba"])   # kept for older pages
     rec["updated"] = now.isoformat(timespec="seconds")
-    rec["note"] = ("NBA Parlay of the Day, graded after the games. Kept separate from the picks record. "
+    rec["note"] = ("Daily parlays, graded after the games, one record per type. Kept separate from the picks record. "
                    "Profit is in units at the posted stake.")
     with open(OUT, "w") as f:
         json.dump(rec, f, indent=1)
-    print(json.dumps(rec["summary"]))
+    print(json.dumps(rec["types"]))
 
 
 if __name__ == "__main__":
