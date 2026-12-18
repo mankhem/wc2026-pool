@@ -272,6 +272,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .g1 .h{text-align:right;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g1 .a{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g1 .sc{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1;background:#0A0F18;border-radius:7px;padding:5px 0}
+.g1 .cs,.dlg .vs .cs{display:block;white-space:normal;font-family:'Bebas Neue',sans-serif;font-size:19px;line-height:1.1;color:var(--gold);font-weight:400}.dlg .vs .cs{font-size:26px}
 .g1 .sc.l{color:var(--live)}.g1 .sc.v{font-family:'Outfit',sans-serif;font-size:13px;color:var(--muted);background:none}
 .g1 .od{display:flex;gap:4px;align-items:center}.g1 .pg{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);line-height:1.1;max-width:44px;text-align:right}.g1 .od .odd{min-width:50px;padding:3px 5px;font-size:13px}
 @media(max-width:600px){.g1{grid-template-columns:46px minmax(0,1fr) 52px minmax(0,1fr);gap:6px;padding:10px 8px;font-size:14px}.g1 .od{display:none}.g1 .t{font-size:12px}}
@@ -549,6 +550,8 @@ const tm=iso=>{const d=new Date(iso),t=new Date(),tom=new Date(Date.now()+864e5)
 const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(iso).toLocaleDateString()};
 const order={live:0,started:0,upcoming:1,final:2};
 const isLive=g=>g.status==='live'||g.status==='started';
+// Cricket scores are text like "108/2 (41 ov)", so they go under each team instead of in the middle box.
+const CRK=g=>/^cricket_/.test(g.lk||'');
 // The Right now board only lists games a live feed has actually scored (no guessed "Started" rows).
 // Cricket counts once either side has batted.
 const hasScore=g=>g.status==='live'&&(/^cricket_/.test(g.lk||'')?!!(g.hs||g.as):g.hs!=null&&g.hs!==''&&g.as!=null&&g.as!=='');
@@ -670,9 +673,11 @@ function games(){leagues();
     const sc=g.hs!=null&&g.as!=null?`${g.hs}-${g.as}`:'';fresh[g.id]=sc;
     const fl=!FIRSTRENDER&&sc&&PREV[g.id]!==undefined&&PREV[g.id]!==sc;
     return `<button class="g1${fl?' flash':''}" data-id="${esc(g.id)}"><span class="t ${isLive(g)?'l':''}">${esc(stat(g))}</span>
-    <span class="h ${win(g,'h')?'lose':''}">${esc(g.home)}</span>
+    ${CRK(g)?`<span class="h">${esc(g.home)}${g.hs?`<small class="cs">${esc(g.hs)}</small>`:''}</span>
+    <span class="sc v">v</span>
+    <span class="a">${esc(g.away)}${g.as?`<small class="cs">${esc(g.as)}</small>`:''}</span>`:`<span class="h ${win(g,'h')?'lose':''}">${esc(g.home)}</span>
     <span class="sc ${isLive(g)?'l':''} ${sc?'':'v'}">${sc?`${esc(g.hs)} - ${esc(g.as)}`:'vs'}</span>
-    <span class="a ${win(g,'a')?'lose':''}">${esc(g.away)}</span>
+    <span class="a ${win(g,'a')?'lose':''}">${esc(g.away)}</span>`}
     <span class="od">${g.ml&&g.ml.away&&g.ml.home?`${isLive(g)?'<small class="pg">Pre-game</small>':''}<span class="odd">${esc(price(g.ml.home.price))}</span><span class="odd">${esc(price(g.ml.away.price))}</span>`:''}</span></button>`}).join('')}`).join('')}</div>`;
   Object.assign(PREV,fresh);FIRSTRENDER=false}
 
@@ -690,7 +695,7 @@ function details(id){const g=allGames().find(x=>x.id===id);if(!g)return;
   const fpHit=FP&&FP.pick&&words.every(w=>String(FP.game||'').toLowerCase().includes(w));
   const fb=(t)=>`<button data-team="${esc(t)}" aria-pressed="${FAV.t.includes(t)}">★ Follow ${esc(t)}</button>`;
   $('#dlg').innerHTML=`<div class="lgn" style="color:var(--muted)">${esc(g.sp)}</div><h3 id="dlg-h">${esc(g.away)} vs ${esc(g.home)}</h3>
-    <div class="vs"><b>${esc(g.away)}</b><span class="sc">${g.status==='upcoming'||(g.status==='started'&&g.hs==null)?'vs':`${esc(g.as??'')}–${esc(g.hs??'')}`}</span><b>${esc(g.home)}</b></div>
+    <div class="vs">${CRK(g)?`<b>${esc(g.away)}${g.as?`<small class="cs">${esc(g.as)}</small>`:''}</b><span class="sc">v</span><b>${esc(g.home)}${g.hs?`<small class="cs">${esc(g.hs)}</small>`:''}</b>`:`<b>${esc(g.away)}</b><span class="sc">${g.status==='upcoming'||(g.status==='started'&&g.hs==null)?'vs':`${esc(g.as??'')}–${esc(g.hs??'')}`}</span><b>${esc(g.home)}</b>`}</div>
     <div class="facts"><div>${g.status==='live'?'<b style="color:var(--live)">Live now'+(clk(g)?' · '+esc(clk(g)):'')+'</b>'+(socMin(g)&&!g.clock?' <small>(minute estimated from kickoff)</small>':''):g.status==='started'?'<b style="color:var(--live)">In progress</b> (started '+esc(tm(g.start))+'). Live score not available for this league yet.':g.status==='final'?'Final score':'Kickoff: <b>'+esc(tm(g.start))+'</b>'}</div>
     ${g.ml&&(g.ml.home||g.ml.away)?`<div>${isLive(g)||g.status==='final'?'Pre-game moneyline':'Best moneyline'}: ${esc(g.away)} <b>${esc(price(g.ml.away?.price))}</b>${g.ml.draw?` · Draw <b>${esc(price(g.ml.draw.price))}</b>`:''} · ${esc(g.home)} <b>${esc(price(g.ml.home?.price))}</b></div>`:''}</div>
     ${g.goals&&g.goals.length?`<div class="note2" style="border-color:var(--line)"><b>Goals</b>${g.goals.map(x=>`<div class="sl"><span>${esc(x.min)}</span><b>${esc(x.name)}</b><small>${esc(x.team||'')} ${esc(x.sc||'')}</small></div>`).join('')}</div>`:''}
