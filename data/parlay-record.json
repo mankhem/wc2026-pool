@@ -1,0 +1,78 @@
+{
+ "parlays": [
+  {
+   "date": "2026-12-16",
+   "book": "BetRivers",
+   "odds_american": "+840",
+   "odds_decimal": 9.4,
+   "units": 0.25,
+   "result": "loss",
+   "profit": -0.25,
+   "legs": [
+    {
+     "game": "Golden State Warriors @ Indiana Pacers",
+     "market": "h2h",
+     "pick": "Golden State Warriors ML",
+     "odds_american": "+230",
+     "odds_decimal": 3.3,
+     "start": "2026-12-17T00:10:00Z",
+     "final": "Golden State Warriors 106 @ Indiana Pacers 129",
+     "result": "loss"
+    },
+    {
+     "game": "Phoenix Suns @ Detroit Pistons",
+     "market": "h2h",
+     "pick": "Phoenix Suns ML",
+     "odds_american": "+185",
+     "odds_decimal": 2.85,
+     "start": "2026-12-17T00:10:00Z",
+     "final": "Phoenix Suns 120 @ Detroit Pistons 108",
+     "result": "win"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "book": "Bovada",
+   "odds_american": "+319",
+   "odds_decimal": 4.19,
+   "units": 0.25,
+   "result": "loss",
+   "profit": -0.25,
+   "legs": [
+    {
+     "game": "Golden State Warriors @ Memphis Grizzlies",
+     "market": "totals",
+     "pick": "Under 224",
+     "odds_american": "-105",
+     "odds_decimal": 1.95,
+     "start": null,
+     "final": "Golden State Warriors 129 @ Memphis Grizzlies 135",
+     "result": "loss"
+    },
+    {
+     "game": "Atlanta Hawks @ Phoenix Suns",
+     "market": "h2h",
+     "pick": "Atlanta Hawks ML",
+     "odds_american": "+115",
+     "odds_decimal": 2.15,
+     "start": null,
+     "final": "Atlanta Hawks 106 @ Phoenix Suns 124",
+     "result": "loss"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "parlays": 2,
+  "wins": 0,
+  "losses": 2,
+  "pushes": 0,
+  "pending": 0,
+  "units": -0.5,
+  "roi": -1.0,
+  "staked": 0.5
+ },
+ "updated": "2026-12-18T15:41:58+00:00",
+ "note": "NBA Parlay of the Day, graded after the games. Kept separate from the picks record. Profit is in units at the posted stake."
+}

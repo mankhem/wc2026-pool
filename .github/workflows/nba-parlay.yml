@@ -1,6 +1,6 @@
 name: NBA parlay of the day
 # Builds the daily NBA parlay (same method as the picks bot) into data/nba-parlay.json.
-# Costs 6 Odds API credits a run.
+# Costs 6 Odds API credits a run, plus 2 when yesterday's parlay is graded into data/parlay-record.json.
 on:
   schedule:
     - cron: "0 15 * * *"   # 11:00 AM Curaçao time
@@ -20,8 +20,11 @@ jobs:
       - run: python scripts/nba_parlay.py data/nba-parlay.json
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      - run: python scripts/parlay_record.py   # separate parlay track record; grades yesterday's parlay (2 credits)
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
       - run: |
           git config user.name "sports-edge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/nba-parlay.json
+          git add data/nba-parlay.json data/parlay-record.json
           git diff --cached --quiet || (git commit -m "NBA parlay of the day" && git pull --rebase && git push)

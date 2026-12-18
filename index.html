@@ -127,6 +127,10 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 .res{display:inline-block;min-width:46px;text-align:center;border-radius:5px;padding:1px 6px;font-size:12px;font-weight:700}
 .res.win{background:rgba(34,197,94,.15);color:var(--win)}.res.loss{background:rgba(239,68,68,.15);color:var(--loss)}.res.push,.res.void{background:#1B2433;color:var(--soft)}
 .pos{color:var(--win)}.neg{color:var(--loss)}
+.plr{margin-top:34px}.plr-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}.plr-h h3{font-size:28px}.plr-h p{color:var(--soft);margin:2px 0 0;font-size:14px}
+.plr-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}@media(max-width:600px){.plr-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plr-k div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.plr-k b{display:block;font-family:'Bebas Neue',sans-serif;font-size:32px;font-weight:400;line-height:1}.plr-k span{font-size:13px;color:var(--muted)}
+.plg{display:block;line-height:1.35;padding:2px 0}.plg small{display:block;color:var(--muted);font-size:12px}.plg .ok{color:var(--win);font-weight:700}.plg .no{color:var(--loss);font-weight:700}.plg .pu{color:var(--soft);font-weight:700}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}.stack td:empty{display:none}}
 
 /* free pick banner */
@@ -467,6 +471,7 @@ footer b{color:var(--soft)}
 <section id="record"><div class="wrap">
   <div class="sec-h"><div><h2>Public track record</h2><p>Every pick we post is graded automatically after the game, wins and losses alike.</p></div></div>
   <div id="recBody"></div>
+  <div id="plRec"></div>
 </div></section>
 
 <section id="learn"><div class="wrap">
@@ -767,6 +772,21 @@ function record(r){r=withFree(r);const s=r&&r.summary;
   </tbody></table></div></div>`;
   if(r.sample)$('#kpi-note').textContent='Sample numbers for this preview only. The live site shows real graded picks.'}
 
+// NBA Parlay of the Day: its own record (data/parlay-record.json), never mixed into the picks record above.
+function parlayRecord(R){const el=$('#plRec');if(!el)return;const ps=(R&&R.parlays)||[],s=R&&R.summary;
+  if(!ps.length){el.innerHTML='';return}
+  const sign=v=>(v>0?'+':'')+(+v).toFixed(2);const pct=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%';
+  const rec=`${s.wins}-${s.losses}${s.pushes?'-'+s.pushes:''}`;
+  const mark=r=>r==='win'?'<span class="ok">✓</span>':r==='loss'?'<span class="no">✗</span>':r==='push'?'<span class="pu">P</span>':'<span class="pu">·</span>';
+  const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  el.innerHTML=`<div class="plr"><div class="plr-h"><div><h3>NBA Parlay of the Day record</h3><p>Our daily NBA parlay, graded after the games and kept separate from the picks record. Profit at the posted stake of ${esc(ps[0].units||0.25)} units.</p></div></div>
+  <div class="plr-k">${[['Record',rec],['Units',sign(s.units)+'u'],['ROI',pct(s.roi)],['Parlays graded',s.parlays+(s.pending?' (+'+s.pending+' pending)':'')]].map(([l,v])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="panel"><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Legs</th><th>Odds</th><th>Result</th><th>Profit</th></tr></thead><tbody>
+   ${ps.map(p=>`<tr><td data-l="Date">${esc(day(p.date))}</td><td data-l="Legs">${p.legs.map(l=>`<span class="plg">${mark(l.result)} <b>${esc(l.pick)}</b> ${esc(l.odds_american||'')}<small>${esc(l.final||l.game)}</small></span>`).join('')}</td><td data-l="Odds">${esc(p.odds_american)}</td><td data-l="Result"><span class="res ${esc(p.result==='pending'?'push':p.result)}">${esc(p.result.toUpperCase())}</span></td><td data-l="Profit" class="${p.profit>0?'pos':p.profit<0?'neg':''}">${p.profit==null?'–':esc(sign(p.profit))+'u'}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <p class="note">No parlay is posted on days without enough plus-money legs priced close to fair. A parlay wins only if every leg wins; a pushed leg drops out.</p></div>`}
+
+let PREC=null;
 let FPH=[],T25=[];let PICKS=null,NBAP=null,PARLAY=null,LIVE=null,REC=null,FP=null,NEWS=null,PLAN='',AN=null,anTag='all',anMax=12;
 const AN_TABS=[['all','All'],['Injury','Injuries'],['Contract','Contracts'],['Transfer','Transfers'],['Trade','Trades'],['Retirement','Retirements'],['Coach','Coaches']];
 function athleteNews(){const items=(AN&&AN.items)||[];
@@ -989,7 +1009,7 @@ function todayPicks(){const P=PICKS,all=(P&&P.picks)||[],now=Date.now();
   if(done.length)h+=`<h3 style="font-size:22px;margin-top:28px">Recent results</h3><div class="pls">${done.map(card).join('')}</div>`;
   if(P&&P.disclaimer)h+=`<p class="note" style="margin-top:12px">${esc(P.disclaimer)}</p>`;
   $('#todayBody').innerHTML=h}
-function renderAll(){todayPicks();freePick();favs();sgp();strip();mini();games();odds();news();athleteNews();record(REC)}
+function renderAll(){todayPicks();freePick();favs();sgp();strip();mini();games();odds();news();athleteNews();record(REC);parlayRecord(PREC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
   document.querySelectorAll('#fmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));odds();news();record(REC)}});
@@ -1060,14 +1080,14 @@ let SP=null;
 function stamp(){const t=[SP&&SP.updated,SP&&SP.scores_updated,LIVE&&LIVE.updated,US&&US.updated,CLK&&CLK.updated].filter(Boolean).sort().pop();
   const up=t?'Updated '+ago(t):'';$('#upd').textContent=up;$('#foot-upd').textContent=up?'Scores and schedule: '+up+'.':''}
 const load=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json'),load('data/nba-parlay.json'),load('data/picks.json'),load('data/top25.json')]);
+async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25,prec]=await Promise.all([load('data/sports.json'),load('data/record.json'),load('data/free-pick.json'),load('data/news.json'),load('api/content'),load('data/athlete-news.json'),load('data/free-picks.json'),load('data/athlete-pinned.json'),load('data/nba-parlay.json'),load('data/picks.json'),load('data/top25.json'),load('data/parlay-record.json')]);
   // A file or the Admin data can fail to load for a moment (e.g. while the site redeploys).
   // Then keep what is already on screen instead of blanking it.
   if(t25&&t25.teams)T25=t25.teams;
   const part=!cms||!fp;
   // Pinned athlete news (data/athlete-pinned.json) shows first until its 'until' date passes.
   if(an&&pin&&pin.items){const now=new Date().toISOString(),p=pin.items.filter(i=>i&&i.title&&(!i.until||i.until>now));an.items=[...p,...(an.items||[]).filter(i=>!p.some(q=>q.link===i.link))]}
-  NBAP=nbap||NBAP;PICKS=pk||PICKS;
+  NBAP=nbap||NBAP;PICKS=pk||PICKS;PREC=prec||PREC;
   const c=cms||{};AN=an||AN;PARLAY=c.parlay||(cms?null:PARLAY);NEWS=(c.news&&!(nw&&(nw.updated||'')>(c.news.updated||''))?c.news:nw)||NEWS;
   // Free pick: the newer of the Admin copy and the file (by 'updated').
   {const prev=FP,k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k;
