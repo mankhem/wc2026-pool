@@ -745,7 +745,7 @@ function odds(){const hasO=s=>s.games.some(g=>g.status!=='final'&&g.ml&&(g.ml.ho
 // Free picks count in the public record: 1 unit each, at the posted odds.
 function withFree(r){const fr=FPH.filter(p=>['win','loss','push'].includes(p.result));if(!fr.length)return r;
   const am=o=>{const n=parseFloat(String(o).replace(/[^\d.+-]/g,''));return isNaN(n)?null:n},pr=o=>{const n=am(o)??-110;return n>0?n/100:100/Math.abs(n)};
-  const rows=fr.map(p=>({date:p.called,sport:[p.sport,p.league].filter(Boolean).join(' · '),game:p.game,pick:p.pick+' (free pick)',price:am(p.odds)==null?null:1+pr(p.odds),units:1,result:p.result,final:p.final||'',profit:+(p.result==='win'?pr(p.odds):p.result==='loss'?-1:0).toFixed(2)}));
+  const rows=fr.map(p=>({date:p.called,sport:[p.sport,String(p.league||'').replace(new RegExp('^\\s*'+String(p.sport||'').replace(/[^\w ]/g,'')+'\\s+','i'),'')||p.league].filter(Boolean).join(' · '),game:p.game,pick:p.pick+' (free pick)',price:am(p.odds)==null?null:1+pr(p.odds),units:1,result:p.result,final:p.final||'',profit:+(p.result==='win'?pr(p.odds):p.result==='loss'?-1:0).toFixed(2)}));
   const base=r&&r.summary?r:{summary:{picks:0,wins:0,losses:0,pushes:0,units:0,staked:0,roi:0,clv:null},months:[],recent:[]};const s={...base.summary};
   const staked=(s.staked||(s.roi?s.units/s.roi:0)||0)+rows.filter(x=>x.result!=='push').length;
   s.picks+=rows.length;s.wins+=rows.filter(x=>x.result==='win').length;s.losses+=rows.filter(x=>x.result==='loss').length;s.pushes=(s.pushes||0)+rows.filter(x=>x.result==='push').length;
@@ -1071,7 +1071,7 @@ async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25]=await Pro
   {const prev=FP,k=c['free-pick'],ku=k&&k.updated||'',fu=fp&&fp.updated||'';FP=k&&k.pick&&(!fp||ku>=fu)?k:fp||k;
    // Admin data missing this time: keep the pick on screen (it may be a newer Admin pick than the file).
    if(prev&&prev.pick&&(!cms||((!FP||!(FP.pick||FP.auto))&&part)))FP=prev}
-  const dd=p=>Date.parse(p.gameDate||p.called)||0;FPH=[...(c['fp-history']||[]),...((fph&&fph.picks)||[])].filter((p,i,a)=>p&&p.pick&&a.findIndex(q=>q.game===p.game&&q.pick===p.pick&&Math.abs(dd(q)-dd(p))<4*864e5)===i);
+  const dd=p=>Date.parse(p.gameDate||p.called)||0;const same=(p,q)=>q&&q.game===p.game&&q.pick===p.pick&&Math.abs(dd(q)-dd(p))<4*864e5,fpf=(fph&&fph.picks)||[];FPH=[...(c['fp-history']||[]),...fpf].filter((p,i,a)=>p&&p.pick&&a.findIndex(q=>same(p,q))===i).map(p=>{const f=!p.odds&&fpf.find(q=>q.odds&&same(p,q));return f?{...p,odds:f.odds}:p});
   const st=c.settings||{};
   if(st.signupForm&&st.signupField)SIGNUP={form:st.signupForm,field:st.signupField};PLAN=(sp&&sp.plan)||'';
   if(!sp&&SP)sp=SP;
