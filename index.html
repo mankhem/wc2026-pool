@@ -70,11 +70,13 @@ nav .btn{margin-left:auto;min-height:40px;padding:0 16px}
 .board-h h3{font-size:24px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 4px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
-.mini .tm{display:flex;justify-content:space-between;gap:10px}
-.mini .tm b{font-weight:600}
-.mini .st{grid-row:span 2;align-self:center;font-size:13px;color:var(--muted);text-align:right;min-width:68px}
-.mini .st.l{color:var(--live);font-weight:600}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.mini .tm{min-width:0}.mini .tm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini .tm:first-of-type{text-align:right}
+.mini .msc{font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1;background:#0A0F18;border-radius:7px;padding:5px 10px;text-align:center;white-space:nowrap}
+.mini .msc.ck{font-family:'Outfit',sans-serif;font-size:12px;line-height:1.25;white-space:normal;max-width:130px}
+.mini .st{grid-column:1/-1;grid-row:1;font-size:12px;color:var(--muted);text-align:center}
+.mini .st.l{color:var(--live);font-weight:600}.mini .msc.l{color:var(--live)}
 .mini-h{margin-top:14px;padding:6px 4px 4px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--gold)}
 .mini .rk{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);margin-right:5px}
 .lose{color:var(--muted)}
@@ -575,20 +577,22 @@ function tabs(el,cur,set){el.innerHTML=sports.map(s=>`<button class="tab" role="
 
 function status(g){return g.status==='live'?'<span class="l">'+esc(clk(g)||'LIVE')+'</span>':g.status==='final'?'<span class="f">Final</span>':esc(tm(g.start))}
 
+// Right now board: the score sits in the middle, between the two teams (away left, home right).
+const msc=g=>{const ck=/^cricket_/.test(g.lk||'');return `<div class="msc${ck?' ck':''}${isLive(g)?' l':''}">${esc(g.as??'')}${ck?' v ':' - '}${esc(g.hs??'')}</div>`};
 function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:s.key})));
   const byHot=(a,b)=>hot(b)-hot(a)||rk(a)-rk(b);// Only games in play right now; the day's full schedule is under Scores.
   const pick=all.filter(g=>hasScore(g)&&!/^(americanfootball_ncaaf|basketball_ncaab)$/.test(g.lk)).sort(byHot).slice(0,6);
   $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
-    <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b><span>${esc(g.as??'')}</span></div>
-    <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}<br>${esc(g.sp)}</div>
-    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games live right now. See the full schedule under Scores.':'Game schedules appear here after the first data update.')+'</div>';
+    <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))} · ${esc(g.sp)}</div>
+    <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b></div>${msc(g)}
+    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games live right now. See the full schedule under Scores.':'Game schedules appear here after the first data update.')+'</div>';
   // College extras: today's college football, and today's college basketball games with an AP Top 25 team (data/top25.json).
   const byT=(a,b)=>a.start.localeCompare(b.start);
   const rank=t=>{const i=T25.indexOf(t);return i>-1?i+1:0},nm=t=>rank(t)?`<i class="rk">${rank(t)}</i>${esc(t)}`:esc(t);
   const row=g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
-    <div class="tm ${win(g,'a')?'lose':''}"><b>${nm(g.away)}</b><span>${esc(g.as??'')}</span></div>
     <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}</div>
-    <div class="tm ${win(g,'h')?'lose':''}"><b>${nm(g.home)}</b><span>${esc(g.hs??'')}</span></div></div>`;
+    <div class="tm ${win(g,'a')?'lose':''}"><b>${nm(g.away)}</b></div>${msc(g)}
+    <div class="tm ${win(g,'h')?'lose':''}"><b>${nm(g.home)}</b></div></div>`;
   const cf=all.filter(g=>g.lk==='americanfootball_ncaaf'&&hasScore(g)).sort(byT);
   const cb=all.filter(g=>g.lk==='basketball_ncaab'&&hasScore(g)&&(rank(g.home)||rank(g.away))).sort(byT);
   if(!pick.length&&(cf.length||cb.length))$('#mini').innerHTML='';
