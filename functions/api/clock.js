@@ -84,38 +84,68 @@ async function espn(key) {
 }
 
 // Cricket: CricketData.org (CricAPI), which needs CRICKETDATA_KEY (free plan: 100 calls a day).
-// Called at most once every 10 minutes, and only while a big cricket match is on, so a Test day uses ~50 calls.
+// Its match list is long (club and associate games first), so it is read only to find the CricketData ids of
+// the big games in play (at most 4 pages, cached 6 hours). Each found match is then polled on its own,
+// at most every 15 minutes. Two Tests on the same day come to about 70 calls.
 // Sent with key "cricket"; the page matches it to the right cricket league by team names.
-const CRICKET_TTL = 600;
-async function cricket(env, request, waitUntil) {
-  const cache = caches.default, ck = new Request(new URL("/api/cricket-cache", request.url).toString());
-  const hit = await cache.match(ck);
-  if (hit) return hit.json();
-  const r = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${encodeURIComponent(env.CRICKETDATA_KEY)}&offset=0`);
+const CD = "https://api.cricapi.com/v1/";
+const norm = t => String(t || "").toLowerCase().replace(/[^a-z ]/g, "").trim();
+const sameSide = (a, b) => { const x = norm(a), y = norm(b); return x === y || (x.startsWith(y + " ") || y.startsWith(x + " ")) && /women/.test(x) === /women/.test(y); };
+const pairs = (m, g) => (m.teams || []).length === 2 && ((sameSide(m.teams[0], g.home) && sameSide(m.teams[1], g.away)) || (sameSide(m.teams[0], g.away) && sameSide(m.teams[1], g.home)));
+
+async function cdGet(env, path) {
+  const r = await fetch(`${CD}${path}${path.includes("?") ? "&" : "?"}apikey=${encodeURIComponent(env.CRICKETDATA_KEY)}`);
   if (!r.ok) throw new Error("cricketdata " + r.status);
   const d = await r.json();
   if (d.status && d.status !== "success") throw new Error("cricketdata " + (d.reason || d.status));
-  const games = (d.data || []).filter(m => m.matchStarted && (m.teams || []).length === 2).map(m => {
-    const [home, away] = m.teams;
-    // "England Inning 1" -> that team's innings, joined like "325 & 180/4 (52 ov)".
-    const inn = t => (m.score || []).filter(x => String(x.inning || "").toLowerCase().startsWith(t.toLowerCase()))
-      .map((x, i, a) => `${x.r}${x.w < 10 ? "/" + x.w : ""}${i === a.length - 1 && !m.matchEnded ? ` (${x.o} ov)` : ""}`).join(" & ");
-    return { key: "cricket", start: (m.dateTimeGMT || "") + (/Z$/.test(m.dateTimeGMT || "") ? "" : "Z"), done: !!m.matchEnded,
-      home, away, hs: inn(home), as: inn(away), clock: m.matchEnded ? "" : "Live", status: m.status || "" };
-  });
-  waitUntil(cache.put(ck, new Response(JSON.stringify(games), { headers: { "Cache-Control": `public, max-age=${CRICKET_TTL}` } })));
-  return games;
+  return d;
 }
 
-// A big cricket match (Tests run 5 days) is under way, per data/sports.json.
-async function cricketOn(env, request) {
+async function cachedJSON(request, name, ttl, waitUntil, load) {
+  const cache = caches.default, ck = new Request(new URL("/api/cache/" + name, request.url).toString());
+  const hit = await cache.match(ck);
+  if (hit) return hit.json();
+  const v = await load();
+  waitUntil(cache.put(ck, new Response(JSON.stringify(v), { headers: { "Cache-Control": `public, max-age=${ttl}` } })));
+  return v;
+}
+
+function toGame(m) {
+  const [home, away] = m.teams;
+  // "England Inning 1" -> that team's innings, joined like "325 & 180/4 (52 ov)".
+  const inn = t => (m.score || []).filter(x => norm(x.inning).startsWith(norm(t)))
+    .map((x, i, a) => `${x.r}${x.w < 10 ? "/" + x.w : ""}${i === a.length - 1 && !m.matchEnded && x.w < 10 ? ` (${x.o} ov)` : ""}`).join(" & ");
+  return { key: "cricket", start: (m.dateTimeGMT || "") + (/Z$/.test(m.dateTimeGMT || "") ? "" : "Z"), done: !!m.matchEnded,
+    home, away, hs: inn(home), as: inn(away), clock: m.matchEnded ? "" : "Live", status: m.status || "" };
+}
+
+async function cricket(env, request, waitUntil, big) {
+  const key = big.map(g => g.home + "-" + g.away).sort().join("|").replace(/[^A-Za-z|-]/g, "");
+  const ids = await cachedJSON(request, "cricket-ids-" + key, 6 * 3600, waitUntil, async () => {
+    const found = {};
+    for (let off = 0; off < 100 && Object.keys(found).length < big.length; off += 25) {
+      const list = (await cdGet(env, `currentMatches?offset=${off}`)).data || [];
+      for (const m of list) for (const g of big) if (pairs(m, g)) found[g.home + g.away] = m.id;
+      if (list.length < 25) break;
+    }
+    return Object.values(found);
+  });
+  const games = await Promise.all(ids.map(id => cachedJSON(request, "cricket-match-" + id, 900, waitUntil, async () => {
+    const m = (await cdGet(env, `match_info?id=${encodeURIComponent(id)}`)).data;
+    return m && m.matchStarted && (m.teams || []).length === 2 ? toGame(m) : null;
+  }).catch(() => null)));
+  return games.filter(Boolean);
+}
+
+// Big cricket games under way (Tests run 5 days), per data/sports.json.
+async function cricketLive(env, request) {
   try {
     const sp = await (await env.ASSETS.fetch(new URL("/data/sports.json", request.url))).json(), now = Date.now();
-    return (sp.sports || []).some(s => /^cricket_(test_match|odi|international_t20|ipl)$/.test(s.key) && (s.games || []).some(g => {
+    return (sp.sports || []).filter(s => /^cricket_(test_match|odi|international_t20|ipl)$/.test(s.key)).flatMap(s => (s.games || []).filter(g => {
       const t = Date.parse(g.start), len = s.key === "cricket_test_match" ? 5 * 86400e3 : 10 * 3600e3;
       return t <= now && t > now - len && g.status !== "final";
     }));
-  } catch { return false; }
+  } catch { return []; }
 }
 
 // Leagues on ESPN with a game that started in the last 5 hours and isn't marked final.
@@ -134,7 +164,7 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const hit = await cache.match(key);
   if (hit) return hit;
   const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn),
-    ...(env.CRICKETDATA_KEY && await cricketOn(env, request) ? [cricket(env, request, waitUntil)] : [])]);
+    ...(env.CRICKETDATA_KEY ? [cricketLive(env, request).then(big => big.length ? cricket(env, request, waitUntil, big) : [])] : [])]);
   const games = parts.flatMap(p => p.status === "fulfilled" ? p.value : []);
   const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games }), { headers });
   waitUntil(cache.put(key, res.clone()));
