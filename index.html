@@ -1020,7 +1020,7 @@ let CLK=null;
 function mergeClock(){if(!CLK||!CLK.games)return;
   for(let c of CLK.games){
     // Cricket comes without a league key (any cricket_ league), and grounds are often neutral, so home/away can be swapped.
-    const cr=c.key==='cricket',near=g=>Math.abs(new Date(g.start)-new Date(c.start))<(cr?12:4)*36e5;
+    const cr=c.key==='cricket',near=g=>Math.abs(new Date(g.start)-new Date(c.start))<(cr?6*24:4)*36e5; // feeds can list a Test's start on different days
     let g=null;for(const s of sports.filter(x=>cr?/^cricket_/.test(x.key):x.key===c.key)){
       g=s.games.find(g=>sameT(g.home,c.home)&&sameT(g.away,c.away)&&near(g));if(g)break;
       if(cr){const r=s.games.find(g=>sameT(g.home,c.away)&&sameT(g.away,c.home)&&near(g));if(r){c={...c,home:c.away,away:c.home,hs:c.as,as:c.hs};g=r;break}}}
