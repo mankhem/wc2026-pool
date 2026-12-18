@@ -2,11 +2,11 @@
 // Soccer: anytime goalscorer, total corners, both teams to score, shots on target.
 // NFL: spread, game total, anytime touchdown scorer, QB passing yards.
 // Costs 1 credit per market returned per call (up to 4 per game). Each game is cached 12 hours, and a daily cap
-// per sport family stops spending: soccer at most ~960 credits a month, NFL ~24 a game day (~300 a month).
+// per sport family stops spending: soccer at most ~1,200 credits a month (totals added for the same-game parlay), NFL ~24 a game day (~300 a month).
 const BASE = "https://api.the-odds-api.com/v4";
 const FAMILY = {
   soccer: { leagues: ["soccer_italy_serie_a", "soccer_epl", "soccer_spain_la_liga", "soccer_germany_bundesliga", "soccer_france_ligue_one"],
-    markets: "player_goal_scorer_anytime,alternate_totals_corners,btts,player_shots_on_target", cap: 32 },
+    markets: "player_goal_scorer_anytime,alternate_totals_corners,btts,player_shots_on_target,totals", cap: 40 },
   // Al Nassr (Ronaldo) games only: main total, BTTS and goalscorers; US + EU books for better Saudi coverage.
   saudi: { leagues: ["soccer_saudi_arabia_pro_league"], markets: "totals,btts,player_goal_scorer_anytime", regions: "us,eu", cap: 12 },
   nfl: { leagues: ["americanfootball_nfl"], markets: "spreads,totals,player_anytime_td,player_pass_yds", cap: 24 },

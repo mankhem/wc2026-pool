@@ -2,6 +2,7 @@
   nba          NBA Parlay of the Day (data/nba-parlay.json, scripts/nba_parlay.py)
   auto-soccer  Auto parlay · big soccer games   (data/daily-parlays.json, scripts/daily_parlays.py)
   auto-us      Auto parlay · US sports favorites (same file)
+  sgp          Same-game parlay of the day, one per sport (same file); only legs a final score can settle
 
 Runs after those scripts in .github/workflows/nba-parlay.yml:
   1. adds today's parlays to the record as "pending",
@@ -27,7 +28,8 @@ from datetime import datetime, timedelta, timezone
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 TODAY = os.path.join(ROOT, "data", "nba-parlay.json")
 DAILY = os.path.join(ROOT, "data", "daily-parlays.json")
-TITLES = {"nba": "NBA Parlay of the Day", "auto-soccer": "Auto parlay · big soccer games", "auto-us": "Auto parlay · US sports favorites"}
+TITLES = {"nba": "NBA Parlay of the Day", "auto-soccer": "Auto parlay · big soccer games", "auto-us": "Auto parlay · US sports favorites",
+          "sgp": "Same-game parlay of the day"}
 OUT = os.path.join(ROOT, "data", "parlay-record.json")
 KEY = os.environ.get("ODDS_API_KEY", "").strip()
 GAME_HOURS = 3.5   # a game is treated as over this long after tip-off
@@ -60,6 +62,17 @@ def grade_leg(leg, home, away, hs, as_):
     """win / loss / push for one leg, from the final score."""
     pick, market = leg["pick"], leg.get("market", "")
     cmp = lambda x, y: "win" if x > y else "loss" if x < y else "push"
+    g = leg.get("g")
+    if g:   # same-game parlay legs carry how to grade them
+        if g["k"] == "tot":
+            return cmp(hs + as_, g["line"]) if g["side"] == "over" else cmp(g["line"], hs + as_)
+        if g["k"] == "btts":
+            return "win" if ((hs > 0 and as_ > 0) == (g["v"] == "yes")) else "loss"
+        mine, theirs = (hs, as_) if g["side"] == "home" else (as_, hs)
+        if g["k"] == "spr":
+            return cmp(mine + g["point"], theirs)
+        r = cmp(mine, theirs)
+        return "loss" if r == "push" and str(leg.get("sport", "")).startswith("soccer") else r
     m = re.match(r"(Over|Under)\s+([\d.]+)", pick)
     if market == "totals" or m:
         line, tot = float(m.group(2)), hs + as_
@@ -107,11 +120,11 @@ def main():
         p.setdefault("type", "nba")
 
     def add(kind, date, src, legs):
-        key = (kind, date)
-        if any((p["type"], p["date"]) == key for p in parlays):
+        key = (kind, date, src.get("id"))
+        if any((p["type"], p["date"], p.get("id")) == key for p in parlays):
             return
         parlays.append({
-            "type": kind, "date": date, "book": src.get("book", ""), "odds_american": src["odds_american"],
+            "type": kind, "date": date, **({"id": src["id"], "title": src["title"]} if src.get("id") else {}), "book": src.get("book", ""), "odds_american": src["odds_american"],
             "odds_decimal": src.get("odds_decimal"), "units": src.get("units", 1), "result": "pending", "profit": None,
             "legs": legs})
         print("Added", kind, "parlay of", date)
@@ -124,7 +137,11 @@ def main():
              "id": l.get("game_id"), "sport": "basketball_nba"} for l in today["legs"]])
     daily = load(DAILY, {})
     for c in daily.get("cards") or []:
-        if c.get("type") in TITLES and len(c.get("legs") or []) >= 2:
+        if c.get("type") == "sgp" and len(c.get("legs") or []) >= 2:
+            add("sgp", daily["date"], c, [
+                {"id": c["id"], "sport": c["sport"], "game": f'{c["away"]} @ {c["home"]}', "market": "sgp", "pick": l["x"],
+                 "g": l["g"], "odds_american": l["odds_american"], "odds_decimal": l["d"], "start": c["start"]} for l in c["legs"]])
+        elif c.get("type") in TITLES and len(c.get("legs") or []) >= 2:
             add(c["type"], daily["date"], c, [
                 {"id": l["id"], "sport": l["sport"], "game": f'{l["away"]} @ {l["home"]}', "market": "h2h",
                  "pick": l["pick"], "odds_american": l["odds_american"], "odds_decimal": l["dec"], "start": l["start"]}

@@ -91,6 +91,39 @@
    "odds_decimal": 1.89,
    "odds_american": "-112",
    "units": 1
+  },
+  {
+   "type": "sgp",
+   "title": "Liverpool win, both score",
+   "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
+   "sport": "soccer_epl",
+   "home": "Liverpool",
+   "away": "Tottenham Hotspur",
+   "start": "2026-12-19T17:30:00Z",
+   "units": 1,
+   "odds_decimal": 3.03,
+   "odds_american": "+203",
+   "legs": [
+    {
+     "x": "Liverpool to win",
+     "d": 1.88,
+     "g": {
+      "k": "win",
+      "side": "home"
+     },
+     "team": "Liverpool",
+     "odds_american": "-114"
+    },
+    {
+     "x": "Both teams to score",
+     "d": 1.61,
+     "g": {
+      "k": "btts",
+      "v": "yes"
+     },
+     "odds_american": "-164"
+    }
+   ]
   }
  ],
  "note": "Built automatically once a day from the market favorites on the board. Not Swami Ji picks."

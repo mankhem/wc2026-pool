@@ -85,6 +85,48 @@
    ]
   },
   {
+   "type": "sgp",
+   "date": "2026-12-18",
+   "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
+   "title": "Liverpool win, both score",
+   "book": "",
+   "odds_american": "+203",
+   "odds_decimal": 3.03,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
+     "sport": "soccer_epl",
+     "game": "Tottenham Hotspur @ Liverpool",
+     "market": "sgp",
+     "pick": "Liverpool to win",
+     "g": {
+      "k": "win",
+      "side": "home"
+     },
+     "odds_american": "-114",
+     "odds_decimal": 1.88,
+     "start": "2026-12-19T17:30:00Z"
+    },
+    {
+     "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
+     "sport": "soccer_epl",
+     "game": "Tottenham Hotspur @ Liverpool",
+     "market": "sgp",
+     "pick": "Both teams to score",
+     "g": {
+      "k": "btts",
+      "v": "yes"
+     },
+     "odds_american": "-164",
+     "odds_decimal": 1.61,
+     "start": "2026-12-19T17:30:00Z"
+    }
+   ]
+  },
+  {
    "date": "2026-12-16",
    "book": "BetRivers",
    "odds_american": "+840",
@@ -159,7 +201,7 @@
   "roi": -1.0,
   "staked": 0.5
  },
- "updated": "2026-12-18T15:50:46+00:00",
+ "updated": "2026-12-18T17:50:13+00:00",
  "note": "Daily parlays, graded after the games, one record per type. Kept separate from the picks record. Profit is in units at the posted stake.",
  "types": [
   {
@@ -195,6 +237,21 @@
   {
    "type": "auto-us",
    "title": "Auto parlay \u00b7 US sports favorites",
+   "started": "2026-12-18",
+   "summary": {
+    "parlays": 0,
+    "wins": 0,
+    "losses": 0,
+    "pushes": 0,
+    "pending": 1,
+    "units": 0,
+    "roi": 0,
+    "staked": 0
+   }
+  },
+  {
+   "type": "sgp",
+   "title": "Same-game parlay of the day",
    "started": "2026-12-18",
    "summary": {
     "parlays": 0,
