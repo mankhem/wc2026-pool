@@ -85,6 +85,38 @@
    ]
   },
   {
+   "type": "nba",
+   "date": "2026-12-18",
+   "book": "BetRivers",
+   "odds_american": "+940",
+   "odds_decimal": 10.39,
+   "units": 0.25,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "game": "New York Knicks @ Washington Wizards",
+     "market": "h2h",
+     "pick": "Washington Wizards ML",
+     "odds_american": "+230",
+     "odds_decimal": 3.3,
+     "start": "2026-12-19T00:10:00Z",
+     "id": "ce2e98943ea5c6540da03670737b9fd1",
+     "sport": "basketball_nba"
+    },
+    {
+     "game": "Phoenix Suns @ Milwaukee Bucks",
+     "market": "h2h",
+     "pick": "Milwaukee Bucks ML",
+     "odds_american": "+215",
+     "odds_decimal": 3.15,
+     "start": "2026-12-19T01:10:00Z",
+     "id": "d635602acc416b9ef25bd0c0fa032440",
+     "sport": "basketball_nba"
+    }
+   ]
+  },
+  {
    "date": "2026-12-16",
    "book": "BetRivers",
    "odds_american": "+840",
@@ -154,12 +186,12 @@
   "wins": 0,
   "losses": 2,
   "pushes": 0,
-  "pending": 0,
+  "pending": 1,
   "units": -0.5,
   "roi": -1.0,
   "staked": 0.5
  },
- "updated": "2026-12-18T15:50:46+00:00",
+ "updated": "2026-12-18T19:20:55+00:00",
  "note": "Daily parlays, graded after the games, one record per type. Kept separate from the picks record. Profit is in units at the posted stake.",
  "types": [
   {
@@ -171,7 +203,7 @@
     "wins": 0,
     "losses": 2,
     "pushes": 0,
-    "pending": 0,
+    "pending": 1,
     "units": -0.5,
     "roi": -1.0,
     "staked": 0.5
