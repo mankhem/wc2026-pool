@@ -83,6 +83,41 @@ async function espn(key) {
   });
 }
 
+// Cricket: CricketData.org (CricAPI), which needs CRICKETDATA_KEY (free plan: 100 calls a day).
+// Called at most once every 10 minutes, and only while a big cricket match is on, so a Test day uses ~50 calls.
+// Sent with key "cricket"; the page matches it to the right cricket league by team names.
+const CRICKET_TTL = 600;
+async function cricket(env, request, waitUntil) {
+  const cache = caches.default, ck = new Request(new URL("/api/cricket-cache", request.url).toString());
+  const hit = await cache.match(ck);
+  if (hit) return hit.json();
+  const r = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${encodeURIComponent(env.CRICKETDATA_KEY)}&offset=0`);
+  if (!r.ok) throw new Error("cricketdata " + r.status);
+  const d = await r.json();
+  if (d.status && d.status !== "success") throw new Error("cricketdata " + (d.reason || d.status));
+  const games = (d.data || []).filter(m => m.matchStarted && (m.teams || []).length === 2).map(m => {
+    const [home, away] = m.teams;
+    // "England Inning 1" -> that team's innings, joined like "325 & 180/4 (52 ov)".
+    const inn = t => (m.score || []).filter(x => String(x.inning || "").toLowerCase().startsWith(t.toLowerCase()))
+      .map((x, i, a) => `${x.r}${x.w < 10 ? "/" + x.w : ""}${i === a.length - 1 && !m.matchEnded ? ` (${x.o} ov)` : ""}`).join(" & ");
+    return { key: "cricket", start: (m.dateTimeGMT || "") + (/Z$/.test(m.dateTimeGMT || "") ? "" : "Z"), done: !!m.matchEnded,
+      home, away, hs: inn(home), as: inn(away), clock: m.matchEnded ? "" : "Live", status: m.status || "" };
+  });
+  waitUntil(cache.put(ck, new Response(JSON.stringify(games), { headers: { "Cache-Control": `public, max-age=${CRICKET_TTL}` } })));
+  return games;
+}
+
+// A big cricket match (Tests run 5 days) is under way, per data/sports.json.
+async function cricketOn(env, request) {
+  try {
+    const sp = await (await env.ASSETS.fetch(new URL("/data/sports.json", request.url))).json(), now = Date.now();
+    return (sp.sports || []).some(s => /^cricket_(test_match|odi|international_t20|ipl)$/.test(s.key) && (s.games || []).some(g => {
+      const t = Date.parse(g.start), len = s.key === "cricket_test_match" ? 5 * 86400e3 : 10 * 3600e3;
+      return t <= now && t > now - len && g.status !== "final";
+    }));
+  } catch { return false; }
+}
+
 // Leagues on ESPN with a game that started in the last 5 hours and isn't marked final.
 async function liveLeagues(env, request) {
   try {
@@ -98,7 +133,8 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const cache = caches.default, key = new Request(new URL("/api/clock-cache", request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
-  const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn)]);
+  const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn),
+    ...(env.CRICKETDATA_KEY && await cricketOn(env, request) ? [cricket(env, request, waitUntil)] : [])]);
   const games = parts.flatMap(p => p.status === "fulfilled" ? p.value : []);
   const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games }), { headers });
   waitUntil(cache.put(key, res.clone()));
