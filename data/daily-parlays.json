@@ -1,23 +1,11 @@
 {
- "date": "2026-12-18",
- "generated_at": "2026-12-18T15:50:21+00:00",
+ "date": "2026-12-19",
+ "generated_at": "2026-12-19T18:56:31+00:00",
  "cards": [
   {
    "type": "auto-soccer",
    "title": "Auto parlay \u00b7 big soccer games",
    "legs": [
-    {
-     "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
-     "sport": "soccer_epl",
-     "game": "Liverpool vs Tottenham Hotspur",
-     "home": "Liverpool",
-     "away": "Tottenham Hotspur",
-     "pick": "Liverpool to win",
-     "side": "home",
-     "dec": 1.88,
-     "odds_american": "-114",
-     "start": "2026-12-19T17:30:00Z"
-    },
     {
      "id": "609b2e14389497dc5d19d823b8afba64",
      "sport": "soccer_italy_serie_a",
@@ -26,25 +14,37 @@
      "away": "Juventus",
      "pick": "AS Roma to win",
      "side": "home",
-     "dec": 1.96,
-     "odds_american": "-104",
+     "dec": 2.12,
+     "odds_american": "+112",
      "start": "2026-12-19T19:45:00Z"
     },
     {
-     "id": "a59c135ff20f24b122d68dc19653f8b5",
+     "id": "62a071dd8ec7c330800083b0cec9f74c",
+     "sport": "soccer_epl",
+     "game": "Arsenal vs Manchester United",
+     "home": "Arsenal",
+     "away": "Manchester United",
+     "pick": "Arsenal to win",
+     "side": "home",
+     "dec": 1.4,
+     "odds_american": "-250",
+     "start": "2026-12-20T16:30:00Z"
+    },
+    {
+     "id": "552b63b2a82982737926242c050629ef",
      "sport": "soccer_italy_serie_a",
-     "game": "Frosinone vs Lazio",
-     "home": "Frosinone",
-     "away": "Lazio",
-     "pick": "Lazio to win",
-     "side": "away",
-     "dec": 2.11,
-     "odds_american": "+111",
-     "start": "2026-12-18T17:30:00Z"
+     "game": "Atalanta BC vs Napoli",
+     "home": "Atalanta BC",
+     "away": "Napoli",
+     "pick": "Atalanta BC to win",
+     "side": "home",
+     "dec": 2.5,
+     "odds_american": "+150",
+     "start": "2026-12-20T19:45:00Z"
     }
    ],
-   "odds_decimal": 7.77,
-   "odds_american": "+677",
+   "odds_decimal": 7.42,
+   "odds_american": "+642",
    "units": 1
   },
   {
@@ -52,76 +52,110 @@
    "title": "Auto parlay \u00b7 US sports favorites",
    "legs": [
     {
-     "id": "337a082604acb078e9485c194fca3c0f",
-     "sport": "basketball_nba",
-     "game": "Miami Heat vs Los Angeles Clippers",
-     "home": "Miami Heat",
-     "away": "Los Angeles Clippers",
-     "pick": "Miami Heat to win",
+     "id": "4d41bdd667cca71b8228eff68a413218",
+     "sport": "basketball_ncaab",
+     "game": "South Florida Bulls vs Kennesaw St Owls",
+     "home": "South Florida Bulls",
+     "away": "Kennesaw St Owls",
+     "pick": "South Florida Bulls to win",
+     "side": "home",
+     "dec": 1.22,
+     "odds_american": "-455",
+     "start": "2026-12-19T19:00:00Z"
+    },
+    {
+     "id": "70160f517b93fd87bf3fc82e881eb4ec",
+     "sport": "basketball_ncaab",
+     "game": "East Tennessee St Buccaneers vs UNC Greensboro Spartans",
+     "home": "East Tennessee St Buccaneers",
+     "away": "UNC Greensboro Spartans",
+     "pick": "East Tennessee St Buccaneers to win",
      "side": "home",
      "dec": 1.23,
      "odds_american": "-435",
-     "start": "2026-12-19T00:10:00Z"
+     "start": "2026-12-19T21:00:00Z"
     },
     {
-     "id": "b5a3f20449e902364f7a57c85db65d2e",
+     "id": "f58fe0e155dbbd78df69b0323d8970dd",
      "sport": "basketball_ncaab",
-     "game": "Indiana Hoosiers vs Missouri Tigers",
-     "home": "Indiana Hoosiers",
-     "away": "Missouri Tigers",
-     "pick": "Indiana Hoosiers to win",
-     "side": "home",
-     "dec": 1.24,
-     "odds_american": "-417",
-     "start": "2026-12-18T22:30:00Z"
-    },
-    {
-     "id": "3fdceeb92fa970c7306e08a5f73d73a7",
-     "sport": "basketball_ncaab",
-     "game": "Air Force Falcons vs Alabama St Hornets",
-     "home": "Air Force Falcons",
-     "away": "Alabama St Hornets",
-     "pick": "Air Force Falcons to win",
-     "side": "home",
-     "dec": 1.24,
-     "odds_american": "-417",
-     "start": "2026-12-19T01:30:00Z"
+     "game": "Northwestern St Demons vs McNeese Cowboys",
+     "home": "Northwestern St Demons",
+     "away": "McNeese Cowboys",
+     "pick": "McNeese Cowboys to win",
+     "side": "away",
+     "dec": 1.25,
+     "odds_american": "-400",
+     "start": "2026-12-19T21:30:00Z"
     }
    ],
-   "odds_decimal": 1.89,
-   "odds_american": "-112",
+   "odds_decimal": 1.88,
+   "odds_american": "-114",
    "units": 1
   },
   {
    "type": "sgp",
-   "title": "Liverpool win, both score",
-   "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
-   "sport": "soccer_epl",
-   "home": "Liverpool",
-   "away": "Tottenham Hotspur",
-   "start": "2026-12-19T17:30:00Z",
+   "title": "Roma win, both score",
+   "id": "609b2e14389497dc5d19d823b8afba64",
+   "sport": "soccer_italy_serie_a",
+   "home": "AS Roma",
+   "away": "Juventus",
+   "start": "2026-12-19T19:45:00Z",
    "units": 1,
-   "odds_decimal": 3.03,
-   "odds_american": "+203",
+   "odds_decimal": 3.33,
+   "odds_american": "+233",
    "legs": [
     {
-     "x": "Liverpool to win",
-     "d": 1.88,
+     "x": "AS Roma to win",
+     "d": 2.12,
      "g": {
       "k": "win",
       "side": "home"
      },
-     "team": "Liverpool",
-     "odds_american": "-114"
+     "team": "AS Roma",
+     "odds_american": "+112"
     },
     {
      "x": "Both teams to score",
-     "d": 1.61,
+     "d": 1.57,
      "g": {
       "k": "btts",
       "v": "yes"
      },
-     "odds_american": "-164"
+     "odds_american": "-175"
+    }
+   ]
+  },
+  {
+   "type": "sgp",
+   "title": "Shootout",
+   "id": "171aba127aaad3dcbe32a02fc194eb32",
+   "sport": "americanfootball_nfl",
+   "home": "Philadelphia Eagles",
+   "away": "Seattle Seahawks",
+   "start": "2026-12-19T22:00:00Z",
+   "units": 1,
+   "odds_decimal": 2.26,
+   "odds_american": "+126",
+   "legs": [
+    {
+     "x": "Seattle Seahawks to win",
+     "d": 1.17,
+     "g": {
+      "k": "win",
+      "side": "away"
+     },
+     "team": "Seattle Seahawks",
+     "odds_american": "-588"
+    },
+    {
+     "x": "Over 39 total points",
+     "d": 1.93,
+     "g": {
+      "k": "tot",
+      "side": "over",
+      "line": 39
+     },
+     "odds_american": "-108"
     }
    ]
   }
