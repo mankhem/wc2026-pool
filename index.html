@@ -562,7 +562,8 @@ const isLive=g=>g.status==='live'||g.status==='started';
 const CRK=g=>/^cricket_/.test(g.lk||'');
 // The Right now board only lists games a live feed has actually scored (no guessed "Started" rows).
 // Cricket counts once either side has batted.
-const hasScore=g=>g.status==='live'&&(/^cricket_/.test(g.lk||'')?!!(g.hs||g.as):g.hs!=null&&g.hs!==''&&g.as!=null&&g.as!=='');
+// MMA fights have no score while in progress, so a fight counts once the live feed has it (it then shows the round).
+const hasScore=g=>g.status==='live'&&(/^cricket_/.test(g.lk||'')?!!(g.hs||g.as):/^mma_/.test(g.lk||'')?!!g.clock:g.hs!=null&&g.hs!==''&&g.as!=null&&g.as!=='');
 const RANK=['soccer_italy_serie_a','soccer_uefa_champs_league','soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_france_ligue_one','soccer_uefa_europa_league','americanfootball_nfl','basketball_nba','icehockey_nhl','basketball_ncaab'];
 const rk=g=>{const i=RANK.indexOf(g.lk);return i<0?99:i};
 // Big clubs always go first. hot() scores how big a game is: top soccer league + big names.
@@ -570,7 +571,8 @@ const BIG=/\b(real madrid|barcelona|atl[eé]tico|manchester city|man city|manche
 const nBig=g=>(BIG.test(g.home)?1:0)+(BIG.test(g.away)?1:0);
 const hot=g=>{const b=nBig(g);return (RANK.indexOf(g.lk)>-1&&RANK.indexOf(g.lk)<4?3:/^soccer/.test(g.lk||'')?1:0)+b*4+(b===2?4:0)};
 const sorted=gs=>[...gs].sort((a,b)=>order[a.status]-order[b.status]||(a.status==='final'?b.start.localeCompare(a.start):a.start.localeCompare(b.start))||rk(a)-rk(b));
-const win=(g,side)=>g.status==='final'&&+g[side==='h'?'hs':'as']<+g[side==='h'?'as':'hs'];
+// True when this side lost (shown dimmed). Cricket and MMA scores aren't plain numbers, so their feeds name the winner.
+const win=(g,side)=>g.status==='final'&&(g.wn?g.wn!==side:+g[side==='h'?'hs':'as']<+g[side==='h'?'as':'hs']);
 
 function tabs(el,cur,set){el.innerHTML=sports.map(s=>`<button class="tab" role="tab" aria-selected="${s.key===cur}" data-k="${esc(s.key)}">${esc(s.title)}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('.tab');if(b)set(b.dataset.k)}}
@@ -706,7 +708,7 @@ function details(id){const g=allGames().find(x=>x.id===id);if(!g)return;
   const fb=(t)=>`<button data-team="${esc(t)}" aria-pressed="${FAV.t.includes(t)}">★ Follow ${esc(t)}</button>`;
   $('#dlg').innerHTML=`<div class="lgn" style="color:var(--muted)">${esc(g.sp)}</div><h3 id="dlg-h">${esc(g.away)} vs ${esc(g.home)}</h3>
     <div class="vs">${CRK(g)?`<b>${esc(g.away)}${g.as?`<small class="cs">${esc(g.as)}</small>`:''}</b><span class="sc">v</span><b>${esc(g.home)}${g.hs?`<small class="cs">${esc(g.hs)}</small>`:''}</b>`:`<b>${esc(g.away)}</b><span class="sc">${g.status==='upcoming'||(g.status==='started'&&g.hs==null)?'vs':`${esc(g.as??'')}–${esc(g.hs??'')}`}</span><b>${esc(g.home)}</b>`}</div>
-    <div class="facts"><div>${g.status==='live'?'<b style="color:var(--live)">Live now'+(clk(g)?' · '+esc(clk(g)):'')+'</b>'+(socMin(g)&&!g.clock?' <small>(minute estimated from kickoff)</small>':''):g.status==='started'?'<b style="color:var(--live)">In progress</b> (started '+esc(tm(g.start))+'). Live score not available for this league yet.':g.status==='final'?'Final score':'Kickoff: <b>'+esc(tm(g.start))+'</b>'}</div>
+    <div class="facts"><div>${g.status==='live'?'<b style="color:var(--live)">Live now'+(clk(g)?' · '+esc(clk(g)):'')+'</b>'+(socMin(g)&&!g.clock?' <small>(minute estimated from kickoff)</small>':''):g.status==='started'?'<b style="color:var(--live)">In progress</b> (started '+esc(tm(g.start))+'). Live score not available for this league yet.':g.status==='final'?(g.wn&&/^mma_/.test(g.lk||'')?'Result':'Final score'):'Kickoff: <b>'+esc(tm(g.start))+'</b>'}</div>${g.note&&(g.status==='live'||g.status==='final')?`<div>${esc(g.note)}</div>`:''}
     ${g.ml&&(g.ml.home||g.ml.away)?`<div>${isLive(g)||g.status==='final'?'Pre-game moneyline':'Best moneyline'}: ${esc(g.away)} <b>${esc(price(g.ml.away?.price))}</b>${g.ml.draw?` · Draw <b>${esc(price(g.ml.draw.price))}</b>`:''} · ${esc(g.home)} <b>${esc(price(g.ml.home?.price))}</b></div>`:''}</div>
     ${g.goals&&g.goals.length?`<div class="note2" style="border-color:var(--line)"><b>Goals</b>${g.goals.map(x=>`<div class="sl"><span>${esc(x.min)}</span><b>${esc(x.name)}</b><small>${esc(x.team||'')} ${esc(x.sc||'')}</small></div>`).join('')}</div>`:''}
     ${g.leaders&&g.leaders.length?`<div class="note2" style="border-color:var(--line)"><b>Top scorers this game</b>${g.leaders.map(x=>`<div class="sl"><span>${esc(x.team)}</span><b>${esc(x.name)}</b><small>${esc(x.line)}</small></div>`).join('')}</div>`:''}
@@ -1060,13 +1062,17 @@ let CLK=null;
 function mergeClock(){if(!CLK||!CLK.games)return;
   for(let c of CLK.games){
     // Cricket comes without a league key (any cricket_ league), and grounds are often neutral, so home/away can be swapped.
-    const cr=c.key==='cricket',near=g=>Math.abs(new Date(g.start)-new Date(c.start))<(cr?6*24:4)*36e5; // feeds can list a Test's start on different days
+    // MMA fighters can be listed either way round too, and a card's fights all share one start time in the schedule.
+    const cr=c.key==='cricket',mma=c.key==='mma_mixed_martial_arts',sw=cr||mma;
+    const near=g=>Math.abs(new Date(g.start)-new Date(c.start))<(cr?(c.multi||c.multi===undefined?6*24:14):mma?8:4)*36e5; // feeds can list a Test's start on different days
+    // "India" must not match "India Women" or "India A".
+    const tag=t=>(String(t).match(/\b(women|a|u19|xi)\b/gi)||[]).join(' ').toLowerCase(),same=(a,b)=>sameT(a,b)&&(!cr||tag(a)===tag(b));
     let g=null;for(const s of sports.filter(x=>cr?/^cricket_/.test(x.key):x.key===c.key)){
-      g=s.games.find(g=>sameT(g.home,c.home)&&sameT(g.away,c.away)&&near(g));if(g)break;
-      if(cr){const r=s.games.find(g=>sameT(g.home,c.away)&&sameT(g.away,c.home)&&near(g));if(r){c={...c,home:c.away,away:c.home,hs:c.as,as:c.hs};g=r;break}}}
+      g=s.games.find(g=>same(g.home,c.home)&&same(g.away,c.away)&&near(g));if(g)break;
+      if(sw){const r=s.games.find(g=>same(g.home,c.away)&&same(g.away,c.home)&&near(g));if(r){c={...c,home:c.away,away:c.home,hs:c.as,as:c.hs,win:c.win==='h'?'a':c.win==='a'?'h':c.win};g=r;break}}}
     if(!g)continue;
     g.status=c.done?'final':'live';g.hs=c.hs==null?null:String(c.hs);g.as=c.as==null?null:String(c.as);
-    g.clock=c.clock||'';g.goals=c.goals||null;g.leaders=c.leaders||null}}
+    g.clock=c.clock||'';g.goals=c.goals||null;g.leaders=c.leaders||null;g.note=c.status||'';g.wn=c.win||''}}
 // Don't trust a stale schedule file: work out started/ended from the clock.
 const DUR=k=>/^soccer/.test(k)?2.4:/^basketball/.test(k)?2.8:/^icehockey/.test(k)?3:/^americanfootball/.test(k)?3.8:/^baseball/.test(k)?3.6:k==='cricket_test_match'?120:/^cricket/.test(k)?9:/^(mma|boxing)/.test(k)?6:3;
 // Some leagues only for one team's games (Saudi Pro League: Ronaldo's Al Nassr).
