@@ -605,6 +605,8 @@ let FAV={l:[],t:[]};try{FAV={l:[],t:[],...JSON.parse(localStorage.getItem('favs'
 const saveFav=()=>{try{localStorage.setItem('favs',JSON.stringify(FAV))}catch(e){}};
 const POP=['soccer_italy_serie_a','soccer_epl','soccer_uefa_champs_league','basketball_nba','americanfootball_nfl'];
 let limit=40;
+// Women's leagues are hidden for now (request #33). Set HIDE_WOMEN to false to show them again.
+const HIDE_WOMEN=true,WOMEN=/women|wncaa|\bwnba|nwsl|\bwta\b|lpga|liga ?f\b|\bwsl\b/i;
 const allGames=()=>sports.flatMap(s=>s.games.map(g=>({...g,lk:s.key,sp:s.title})));
 const isFavG=g=>FAV.l.includes(g.lk)||FAV.t.includes(g.home)||FAV.t.includes(g.away);
 const dayLabel=iso=>{const d=new Date(iso),t=new Date(),tom=new Date(Date.now()+864e5);
@@ -1117,7 +1119,7 @@ async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25,prec,dpl]=
   const st=c.settings||{};
   if(st.signupForm&&st.signupField)SIGNUP={form:st.signupForm,field:st.signupField};PLAN=(sp&&sp.plan)||'';
   if(!sp&&SP)sp=SP;
-  sports=(sp&&sp.sports||[]).map(onlyTeams).filter(s=>s.games.length);REC=rec||REC;
+  sports=(sp&&sp.sports||[]).filter(s=>!(HIDE_WOMEN&&WOMEN.test(s.key+' '+s.title))).map(onlyTeams).filter(s=>s.games.length);REC=rec||REC;
   if(sportS!=='all'&&sportS!=='fav'&&!sports.find(s=>s.key===sportS))sportS=FAV.l.length||FAV.t.length?'fav':'all';
   if(!refresh.done){refresh.done=1;filt=sports.some(x=>x.games.some(isLive))?'live':ymd(new Date())}
   if(!String(sportO).startsWith('golf:')&&!sports.find(s=>s.key===sportO))sportO=(sports[0]||{}).key;
