@@ -7,7 +7,8 @@ const NBA = "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboar
 const NHL = "https://api-web.nhle.com/v1/score/now";
 
 async function json(url) {
-  const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json", Referer: url.includes("nba.com") ? "https://www.nba.com/" : "https://www.nhl.com/", Origin: url.includes("nba.com") ? "https://www.nba.com" : "https://www.nhl.com" } });
+  // ESPN wants no NBA/NHL Referer or Origin.
+  const r = url.includes("espn.com") ? await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json" } }) : await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json", Referer: url.includes("nba.com") ? "https://www.nba.com/" : "https://www.nhl.com/", Origin: url.includes("nba.com") ? "https://www.nba.com" : "https://www.nhl.com" } });
   if (!r.ok) throw new Error(url + " " + r.status);
   return r.json();
 }
@@ -228,20 +229,23 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const cache = caches.default, key = new Request(new URL("/api/clock-cache", request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
+  const errors = []; // feed problems, shown in the response to help diagnose missing scores
   const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn),
     // Cricket from ESPN first; CricketData (100 calls a day) only if ESPN has nothing.
     // The Odds API sometimes lists a Test that is already under way by its next day's start, so ESPN is asked
     // whenever any big cricket game is on the schedule within 5 days; CricketData only for games already started.
     cricketSoon(env, request).then(async soon => {
       if (!soon) return [];
-      const e = await espnCricket().catch(() => []);
+      const e = await espnCricket().catch(x => { errors.push("cricket: " + String(x && x.message || x).slice(0, 160)); return []; });
+      if (!e.length) errors.push("cricket: ESPN had no live or finished matches");
       if (e.length || !env.CRICKETDATA_KEY) return e;
       const big = await cricketLive(env, request);
       return big.length ? cricket(env, request, waitUntil, big) : [];
     }),
     mmaLive(env, request).then(on => on ? espnMMA() : [])]);
   const games = parts.flatMap(p => p.status === "fulfilled" ? p.value : []);
-  const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games }), { headers });
+  for (const p of parts) if (p.status === "rejected") errors.push(String(p.reason && p.reason.message || p.reason).slice(0, 160));
+  const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games, errors }), { headers });
   waitUntil(cache.put(key, res.clone()));
   return res;
 }
