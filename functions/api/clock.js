@@ -201,7 +201,7 @@ async function espnMMA() {
   const seen = new Set(), out = [];
   const lists = await Promise.allSettled(["sport=mma", "sport=mma&league=ufc"].map(espnHeader));
   for (const p of lists) if (p.status === "fulfilled") for (const l of p.value) for (const e of l.events || []) {
-    const st = evState(e); if ((st !== "in" && st !== "post") || seen.has(e.id)) continue; seen.add(e.id);
+    const id = String(e.competitionId || e.id); const st = evState(e); if ((st !== "in" && st !== "post") || seen.has(id)) continue; seen.add(id);
     const [H, A] = sides(e); if (!H.displayName || !A.displayName) continue;
     const fs = e.fullStatus || {}, live = st === "in", r = fs.result || {}, rd = fs.period ? `R${fs.period}` : "";
     const w = H.winner ? "h" : A.winner ? "a" : "";
@@ -212,6 +212,22 @@ async function espnMMA() {
     out.push({ key: "mma_mixed_martial_arts", start: e.date, done: !live, home: H.displayName, away: A.displayName, hs, as,
       clock: live ? [rd, fs.displayClock && fs.displayClock !== "-" ? fs.displayClock : ""].filter(Boolean).join(" ") || "Live" : "",
       status: live ? "" : w ? `${(w === "h" ? H : A).displayName} won${how ? " by " + how : ""}` : how || "Draw / no contest", win: w });
+  }
+  // The header can leave fights out on a long card, so also read the UFC and PFL scoreboards (one event per card,
+  // one competition per fight). They have no finish method, so header entries win where both have a fight.
+  const boards = await Promise.allSettled(["ufc", "pfl"].map(l => json(`https://site.api.espn.com/apis/site/v2/sports/mma/${l}/scoreboard`)));
+  for (const b of boards) if (b.status === "fulfilled") for (const ev of b.value.events || []) for (const c of ev.competitions || []) {
+    const t = (c.status || {}).type || {}, st = t.state, id = String(c.id);
+    if ((st !== "in" && st !== "post") || seen.has(id)) continue; seen.add(id);
+    const cs = [...(c.competitors || [])].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const nm = x => (x && (x.athlete || {}).displayName) || (x && x.displayName) || "", H = cs[0], A = cs[1];
+    if (!nm(H) || !nm(A)) continue;
+    const live = st === "in", w = H.winner ? "h" : A.winner ? "a" : "", fs = c.status || {}, rd = fs.period ? `R${fs.period}` : "";
+    const ck = fs.displayClock && fs.displayClock !== "-" ? fs.displayClock : "";
+    out.push({ key: "mma_mixed_martial_arts", start: c.startDate || c.date || ev.date, done: !live, home: nm(H), away: nm(A),
+      hs: live ? null : w ? (w === "h" ? "W" : "L") : "D", as: live ? null : w ? (w === "a" ? "W" : "L") : "D",
+      clock: live ? [rd, ck].filter(Boolean).join(" ") || "Live" : "",
+      status: live ? "" : w ? `${nm(w === "h" ? H : A)} won${rd && ck ? ` (${rd} ${ck})` : ""}` : "Draw / no contest", win: w });
   }
   return out;
 }
