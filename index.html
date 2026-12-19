@@ -902,7 +902,12 @@ function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp')
   const tag=`<span class="tag">${esc(f.label||'Sunday free pick')}</span>`,rb=res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:'';
   $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<div class="hd">${tag}<b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div><div class="fpl">${f.legs.map(l=>`<div><span class="lt">${esc(l.time||'')}</span><span class="lg">${esc(l.game||'')}</span><span class="lp">${esc(l.pick)}</span></div>`).join('')}</div>`:`<div class="hd">${tag}</div><small>${meta}</small><div class="gm">${esc(f.game)}</div><div class="fppl"><b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div>`)+(f.legs&&f.legs.length>=2?`<small>${meta}</small>`:'');
   $('#fp-note').textContent=f.note||'';$('#fp-th').hidden=!f.note}
-function news(){const n=(NEWS&&NEWS.posts)||[];
+// The banner pick's Thread write-up shows first in Previews and news, and follows the banner when the pick or its thread changes.
+function fpPost(){const f=FP;if(!f||!f.pick||!f.note)return null;
+  const day=f.date?new Date(f.date+'T12:00:00').toLocaleDateString([], {weekday:'long'}):'';
+  return {tag:'Free pick',sport:f.league||f.sport||'',date:f.date||f.called||'',featured:true,title:`${f.game}: ${f.pick}${f.odds?' '+f.odds:''}`,
+    body:`Pick: ${f.game}, ${f.pick}${f.odds?' at '+f.odds:''}.${day||f.time?' '+[day,f.time].filter(Boolean).join(', ')+'.':''}\n\n${f.note}\n\nBet only what you can afford to lose.`}}
+function news(){const fpp=fpPost(),n=fpp?[fpp,...((NEWS&&NEWS.posts)||[]).filter(p=>!/^free pick$/i.test(p.tag||''))]:((NEWS&&NEWS.posts)||[]);
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'<div class="empty">Previews and news posts from the team will show up here.</div>';
   if(NEWS&&NEWS.sample)$('#news').insertAdjacentHTML('beforeend','<p class="note" style="grid-column:1/-1">Sample posts for this preview.</p>');
