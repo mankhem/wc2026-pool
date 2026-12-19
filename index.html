@@ -1066,7 +1066,7 @@ function mergeClock(){if(!CLK||!CLK.games)return;
     const cr=c.key==='cricket',mma=c.key==='mma_mixed_martial_arts',sw=cr||mma;
     const near=g=>Math.abs(new Date(g.start)-new Date(c.start))<(cr?(c.multi||c.multi===undefined?6*24:14):mma?8:4)*36e5; // feeds can list a Test's start on different days
     // "India" must not match "India Women" or "India A".
-    const tag=t=>(String(t).match(/\b(women|a|u19|xi)\b/gi)||[]).join(' ').toLowerCase(),same=(a,b)=>sameT(a,b)&&(!cr||tag(a)===tag(b));
+    const tag=t=>(String(t).match(/\b(women|a|u19|xi|lions|emerging|academy)\b/gi)||[]).join(' ').toLowerCase(),same=(a,b)=>sameT(a,b)&&(!cr||tag(a)===tag(b));
     let g=null;for(const s of sports.filter(x=>cr?/^cricket_/.test(x.key):x.key===c.key)){
       g=s.games.find(g=>same(g.home,c.home)&&same(g.away,c.away)&&near(g));if(g)break;
       if(sw){const r=s.games.find(g=>same(g.home,c.away)&&same(g.away,c.home)&&near(g));if(r){c={...c,home:c.away,away:c.home,hs:c.as,as:c.hs,win:c.win==='h'?'a':c.win==='a'?'h':c.win};g=r;break}}}
