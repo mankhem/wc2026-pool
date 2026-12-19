@@ -1,5 +1,5 @@
 // Free game clocks, live scores and scorers straight from the leagues' own public feeds.
-// NBA: period + clock + top scorer per team. NHL: period + clock + goal scorers.
+// NBA: period + clock + top scorer per team. NHL: period + clock + goal scorers. Cricket and MMA: ESPN's scoreboard header.
 // NFL, college football, college basketball, MLB and the big soccer leagues: ESPN's public scoreboard,
 // fetched only for leagues that have a game in play right now (from data/sports.json).
 // No API key and no Odds API credits. Cached for 30 seconds so a busy site makes ~2 calls a minute.
@@ -137,6 +137,71 @@ async function cricket(env, request, waitUntil, big) {
   return games.filter(Boolean);
 }
 
+// ESPN's public scoreboard header (no key, no Odds API credits). The Odds API has no scores for cricket or MMA.
+// Cricket: every live international from ESPNcricinfo in one call. MMA: one entry per fight (UFC, PFL...).
+async function espnHeader(q) {
+  const d = await json(`https://site.web.api.espn.com/apis/v2/scoreboard/header?${q}`);
+  return ((d.sports || [])[0] || {}).leagues || [];
+}
+const evState = e => (e.fullStatus && e.fullStatus.type && e.fullStatus.type.state) || e.status || "";
+const sides = e => { const cs = e.competitors || [], H = cs.find(x => x.homeAway === "home") || cs[0] || {}, A = cs.find(x => x.homeAway === "away") || cs[1] || {}; return [H, A]; };
+
+async function espnCricket() {
+  const out = [];
+  for (const l of await espnHeader("sport=cricket")) for (const e of l.events || []) {
+    const st = evState(e); if (st !== "in" && st !== "post") continue;
+    const [H, A] = sides(e); if (!H.displayName || !A.displayName) continue;
+    const fs = e.fullStatus || {}, t = fs.type || {}, live = st === "in";
+    // "127 & 285/7 (102.4 ov, target 282)" -> "127 & 285/7 (102.4 ov)"
+    const sc = x => x.score ? String(x.score).replace(/,\s*target\s*\d+/i, "").trim() : null;
+    const brk = /stumps|lunch|tea|innings break|rain|delay|drinks/i.exec(`${t.shortDetail || ""} ${t.description || ""}`);
+    // Multi-day games (Tests) may be listed by another day's start, so the page matches them over a wider window.
+    const multi = Date.parse(e.endDate) - Date.parse(e.date) > 30 * 3600e3 || /\btest\b/i.test(`${e.description || ""} ${e.name || ""} ${l.name || ""}`);
+    out.push({ key: "cricket", multi, start: e.date, done: !live, home: H.displayName, away: A.displayName, hs: sc(H), as: sc(A),
+      clock: live ? (brk ? brk[0].replace(/^\w/, c => c.toUpperCase()) : "Live") : "", status: fs.summary || e.summary || "",
+      win: H.winner ? "h" : A.winner ? "a" : "" });
+  }
+  return out;
+}
+
+async function cricketSoon(env, request) {
+  try {
+    const sp = await (await env.ASSETS.fetch(new URL("/data/sports.json", request.url))).json(), now = Date.now();
+    return (sp.sports || []).some(s => /^cricket_(test_match|odi|international_t20|ipl)$/.test(s.key) && (s.games || []).some(g => {
+      const t = Date.parse(g.start); return t > now - 5 * 86400e3 && t < now + 2 * 86400e3 && g.status !== "final";
+    }));
+  } catch { return false; }
+}
+
+// MMA fights started in the last 8 hours (fight cards run long), per data/sports.json.
+async function mmaLive(env, request) {
+  try {
+    const sp = await (await env.ASSETS.fetch(new URL("/data/sports.json", request.url))).json(), now = Date.now();
+    return (sp.sports || []).some(s => s.key === "mma_mixed_martial_arts" && (s.games || []).some(g => {
+      const t = Date.parse(g.start); return t <= now + 3600e3 && t > now - 8 * 3600e3;
+    }));
+  } catch { return false; }
+}
+
+async function espnMMA() {
+  const seen = new Set(), out = [];
+  const lists = await Promise.allSettled(["sport=mma", "sport=mma&league=ufc"].map(espnHeader));
+  for (const p of lists) if (p.status === "fulfilled") for (const l of p.value) for (const e of l.events || []) {
+    const st = evState(e); if ((st !== "in" && st !== "post") || seen.has(e.id)) continue; seen.add(e.id);
+    const [H, A] = sides(e); if (!H.displayName || !A.displayName) continue;
+    const fs = e.fullStatus || {}, live = st === "in", r = fs.result || {}, rd = fs.period ? `R${fs.period}` : "";
+    const w = H.winner ? "h" : A.winner ? "a" : "";
+    // Fights have no score: the winner gets W, the loser L. A finished fight with no winner is a draw or no contest.
+    const hs = live ? null : w ? (w === "h" ? "W" : "L") : "D", as = live ? null : w ? (w === "a" ? "W" : "L") : "D";
+    const how = [r.displayName, r.displayDescription && r.displayDescription !== r.displayName ? `(${r.displayDescription})` : "",
+      rd && fs.displayClock ? `${rd} ${fs.displayClock}` : ""].filter(Boolean).join(" ");
+    out.push({ key: "mma_mixed_martial_arts", start: e.date, done: !live, home: H.displayName, away: A.displayName, hs, as,
+      clock: live ? [rd, fs.displayClock && fs.displayClock !== "-" ? fs.displayClock : ""].filter(Boolean).join(" ") || "Live" : "",
+      status: live ? "" : w ? `${(w === "h" ? H : A).displayName} won${how ? " by " + how : ""}` : how || "Draw / no contest", win: w });
+  }
+  return out;
+}
+
 // Big cricket games under way (Tests run 5 days), per data/sports.json.
 async function cricketLive(env, request) {
   try {
@@ -164,7 +229,17 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const hit = await cache.match(key);
   if (hit) return hit;
   const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn),
-    ...(env.CRICKETDATA_KEY ? [cricketLive(env, request).then(big => big.length ? cricket(env, request, waitUntil, big) : [])] : [])]);
+    // Cricket from ESPN first; CricketData (100 calls a day) only if ESPN has nothing.
+    // The Odds API sometimes lists a Test that is already under way by its next day's start, so ESPN is asked
+    // whenever any big cricket game is on the schedule within 5 days; CricketData only for games already started.
+    cricketSoon(env, request).then(async soon => {
+      if (!soon) return [];
+      const e = await espnCricket().catch(() => []);
+      if (e.length || !env.CRICKETDATA_KEY) return e;
+      const big = await cricketLive(env, request);
+      return big.length ? cricket(env, request, waitUntil, big) : [];
+    }),
+    mmaLive(env, request).then(on => on ? espnMMA() : [])]);
   const games = parts.flatMap(p => p.status === "fulfilled" ? p.value : []);
   const res = new Response(JSON.stringify({ updated: new Date().toISOString(), games }), { headers });
   waitUntil(cache.put(key, res.clone()));
