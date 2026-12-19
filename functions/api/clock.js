@@ -140,9 +140,22 @@ async function cricket(env, request, waitUntil, big) {
 
 // ESPN's public scoreboard header (no key, no Odds API credits). The Odds API has no scores for cricket or MMA.
 // Cricket: every live international from ESPNcricinfo in one call. MMA: one entry per fight (UFC, PFL...).
+// ESPN can refuse some addresses or headers from Cloudflare's servers, so try a few until one answers.
 async function espnHeader(q) {
-  const d = await json(`https://site.web.api.espn.com/apis/v2/scoreboard/header?${q}`);
-  return ((d.sports || [])[0] || {}).leagues || [];
+  const tries = [
+    [`https://site.api.espn.com/apis/v2/scoreboard/header?${q}`, {}],
+    [`https://site.web.api.espn.com/apis/v2/scoreboard/header?${q}`, {}],
+    [`https://site.api.espn.com/apis/v2/scoreboard/header?${q}`, { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json" }],
+  ];
+  const fails = [];
+  for (const [url, headers] of tries) {
+    try {
+      const r = await fetch(url, { headers });
+      if (r.ok) return ((((await r.json()).sports) || [])[0] || {}).leagues || [];
+      fails.push(`${new URL(url).host}${headers["User-Agent"] ? " (browser UA)" : ""} ${r.status}`);
+    } catch (e) { fails.push(`${new URL(url).host} ${e.message}`); }
+  }
+  throw new Error("ESPN header " + fails.join(", "));
 }
 const evState = e => (e.fullStatus && e.fullStatus.type && e.fullStatus.type.state) || e.status || "";
 const sides = e => { const cs = e.competitors || [], H = cs.find(x => x.homeAway === "home") || cs[0] || {}, A = cs.find(x => x.homeAway === "away") || cs[1] || {}; return [H, A]; };
