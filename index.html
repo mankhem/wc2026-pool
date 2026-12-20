@@ -406,17 +406,6 @@ footer b{color:var(--soft)}
   </div>
 </div></header>
 
-<section id="favs" style="padding:36px 0 0" hidden><div class="wrap">
-  <div class="sec-h"><div><h2>Swami Ji favorites</h2><p>The biggest games on the board right now, picked automatically: top leagues and big names first.</p></div></div>
-  <div class="mw" id="favlist"></div>
-  <div id="parlay"></div>
-</div></section>
-
-<section id="sgp" style="padding:36px 0 0" hidden><div class="wrap">
-  <div class="sec-h"><div><h2>Same-game parlay of the day</h2><p>One parlay per sport on the biggest game: winner, both teams to score, totals and spreads. Locked once a day, graded in public. Built automatically, not Swami Ji picks.</p></div></div>
-  <div id="sgplist"></div>
-</div></section>
-
 <section id="hubsec" style="padding:36px 0"><div class="wrap">
   <div class="hub">
     <a href="#odds"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><path d="M13 33l9-9 6 6 11-12"/><path d="M32 18h7v7"/></svg><div><b>Odds</b><span>Best price for every game</span></div><i>All odds →</i></a>
@@ -781,7 +770,7 @@ function record(r){r=withFree(r);const s=r&&r.summary;
 // NBA Parlay of the Day: its own record (data/parlay-record.json), never mixed into the picks record above.
 let PRT='nba';
 function parlayRecord(R){const el=$('#plRec');if(!el)return;const all=(R&&R.parlays)||[];
-  const types=((R&&R.types)||[{type:'nba',title:'NBA Parlay of the Day',summary:R&&R.summary}]).filter(x=>all.some(p=>(p.type||'nba')===x.type));
+  const types=((R&&R.types)||[{type:'nba',title:'NBA Parlay of the Day',summary:R&&R.summary}]).filter(x=>x.type!=='sgp'&&all.some(p=>(p.type||'nba')===x.type));
   if(!types.length){el.innerHTML='';return}
   if(!types.some(x=>x.type===PRT))PRT=types[0].type;
   const T=types.find(x=>x.type===PRT),ps=all.filter(p=>(p.type||'nba')===PRT),s=T.summary;
@@ -1025,7 +1014,7 @@ function todayPicks(){const P=PICKS,all=(P&&P.picks)||[],now=Date.now();
   if(done.length)h+=`<h3 style="font-size:22px;margin-top:28px">Recent results</h3><div class="pls">${done.map(card).join('')}</div>`;
   if(P&&P.disclaimer)h+=`<p class="note" style="margin-top:12px">${esc(P.disclaimer)}</p>`;
   $('#todayBody').innerHTML=h}
-function renderAll(){todayPicks();freePick();favs();sgp();strip();mini();games();odds();news();athleteNews();record(REC);parlayRecord(PREC)}
+function renderAll(){todayPicks();freePick();strip();mini();games();odds();news();athleteNews();record(REC);parlayRecord(PREC)}
 
 document.querySelectorAll('#fmt button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===fmt);b.onclick=()=>{fmt=b.dataset.o;try{localStorage.setItem('fmt',fmt)}catch(e){}
   document.querySelectorAll('#fmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));odds();news();record(REC)}});
