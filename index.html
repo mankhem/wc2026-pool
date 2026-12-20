@@ -70,6 +70,7 @@ nav .btn{margin-left:auto;min-height:40px;padding:0 16px}
 .board-h h3{font-size:24px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.25}}
+#news:not(:empty)+#todayBody>.empty{display:none}
 .mini{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
 .mini .tm{min-width:0}.mini .tm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini .msc+.tm{text-align:right}
@@ -409,17 +410,9 @@ footer b{color:var(--soft)}
 <section id="hubsec" style="padding:36px 0"><div class="wrap">
   <div class="hub">
     <a href="#odds"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><path d="M13 33l9-9 6 6 11-12"/><path d="M32 18h7v7"/></svg><div><b>Odds</b><span>Best price for every game</span></div><i>All odds →</i></a>
-    <a href="#picks"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><circle cx="26" cy="26" r="10"/><circle cx="26" cy="26" r="3" fill="#F0B429"/><path d="M26 10v5M26 37v5M10 26h5M37 26h5"/></svg><div><b>Picks</b><span>Free pick and our full record</span></div><i>All picks →</i></a>
+    <a href="#today"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><circle cx="26" cy="26" r="10"/><circle cx="26" cy="26" r="3" fill="#F0B429"/><path d="M26 10v5M26 37v5M10 26h5M37 26h5"/></svg><div><b>Picks</b><span>Free pick and our full record</span></div><i>All picks →</i></a>
     <a href="#scores"><svg viewBox="0 0 52 52" fill="none" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" stroke="#1C2535"/><path d="M15 36V24h7v12M22 36V16h8v20M30 36v-8h7v8M12 36h28"/></svg><div><b>Scoreboard</b><span>Live scores and schedule</span></div><i>All games →</i></a>
   </div>
-</div></section>
-
-<section id="picks"><div class="wrap">
-  <div class="sec-h"><div><h2>Previews and news</h2><p>Game previews, injury notes and the free pick write-up from the Swami Ji team, plus the closest matchups on today's board.</p></div></div>
-  <div class="news" id="news"></div>
-  <div id="mw-wrap"><h3 style="font-size:26px;margin-top:30px">Matchups to watch</h3>
-  <p class="note" style="margin-top:2px">The tightest moneylines on the board right now, where the market sees a coin flip.</p>
-  <div class="mw" id="mw"></div></div>
 </div></section>
 
 <section id="news-feed"><div class="wrap">
@@ -488,6 +481,7 @@ footer b{color:var(--soft)}
 
 <section id="today"><div class="wrap">
   <div class="sec-h"><div><h2>Today's picks</h2><p>Value picks checked by hand before they go out, with the price, stake and a short reason. Every one is graded after the game.</p></div></div>
+  <div class="news" id="news" style="margin-bottom:18px"></div>
   <div id="todayBody"><div class="empty">Today's picks show up here as soon as they are approved.</div></div>
 </div></section>
 
@@ -705,7 +699,7 @@ function details(id){const g=allGames().find(x=>x.id===id);if(!g)return;
     <div id="tops"></div>
     <div class="fol">${fb(g.away)}${fb(g.home)}</div>
     ${fpHit?`<div class="note2"><b>Swami Ji free pick:</b> ${esc(FP.pick)} ${esc(FP.odds||'')}</div>`:''}
-    ${rel.map(p=>`<div class="note2"><b>${esc(p.title)}</b><p style="margin:6px 0 0;color:var(--soft)">${esc(String(p.body||'').split(/\n\s*\n/)[0])}</p><a href="#picks" data-close>Read the full preview</a></div>`).join('')}
+    ${rel.map(p=>`<div class="note2"><b>${esc(p.title)}</b><p style="margin:6px 0 0;color:var(--soft)">${esc(String(p.body||'').split(/\n\s*\n/)[0])}</p><a href="#today" data-close>Read the full preview</a></div>`).join('')}
     <div class="note2" style="border-color:var(--line)">Want our pick on games like this? <a href="#today">See today's picks</a></div>`;
   $('#ov').hidden=false;$('#dlg-x').focus();
   if(FAVIDS.includes(g.id)&&PROPL.includes(g.lk)&&g.status==='upcoming'&&/^[a-f0-9]{32}$/.test(g.id))
@@ -893,21 +887,16 @@ function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp')
   const tag=`<span class="tag">${esc(f.label||'Sunday free pick')}</span>`,rb=res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:'';
   $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<div class="hd">${tag}<b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div><div class="fpl">${f.legs.map(l=>`<div><span class="lt">${esc(l.time||'')}</span><span class="lg">${esc(l.game||'')}</span><span class="lp">${esc(l.pick)}</span></div>`).join('')}</div>`:`<div class="hd">${tag}</div><small>${meta}</small><div class="gm">${esc(f.game)}</div><div class="fppl"><b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div>`)+(f.legs&&f.legs.length>=2?`<small>${meta}</small>`:'');
   $('#fp-note').textContent=f.note||'';$('#fp-th').hidden=!f.note}
-// The banner pick's Thread write-up shows first in Previews and news, and follows the banner when the pick or its thread changes.
+// The banner pick's Thread write-up shows first in Today's picks, and follows the banner when the pick or its thread changes.
 function fpPost(){const f=FP;if(!f||!f.pick||!f.note)return null;
   const day=f.date?new Date(f.date+'T12:00:00').toLocaleDateString([], {weekday:'long'}):'';
   return {tag:'Free pick',sport:f.league||f.sport||'',date:f.date||f.called||'',featured:true,title:`${f.game}: ${f.pick}${f.odds?' '+f.odds:''}`,
     body:`Pick: ${f.game}, ${f.pick}${f.odds?' at '+f.odds:''}.${day||f.time?' '+[day,f.time].filter(Boolean).join(', ')+'.':''}\n\n${f.note}\n\nBet only what you can afford to lose.`}}
 function news(){const fpp=fpPost(),n=fpp?[fpp,...((NEWS&&NEWS.posts)||[]).filter(p=>!/^free pick$/i.test(p.tag||''))]:((NEWS&&NEWS.posts)||[]);
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
-    :'<div class="empty">Previews and news posts from the team will show up here.</div>';
+    :'';
   if(NEWS&&NEWS.sample)$('#news').insertAdjacentHTML('beforeend','<p class="note" style="grid-column:1/-1">Sample posts for this preview.</p>');
-  const prob=x=>1/x.price;
-  const all=sports.flatMap(s=>s.games.filter(g=>g.status==='upcoming'&&g.ml&&g.ml.home&&g.ml.away&&!g.ml.draw).map(g=>({...g,sp:s.title,gap:Math.abs(prob(g.ml.home)-prob(g.ml.away))})));
-  const top=all.sort((a,b)=>a.gap-b.gap).slice(0,3);
-  $('#mw-wrap').hidden=!top.length;$('#mw').innerHTML=top.length?top.map(g=>`<div class="g"><div class="g-top">${esc(tm(g.start))}<span>${esc(g.sp)}</span></div>
-    <div class="row"><span class="n">${esc(g.away)}</span><span></span><span class="odd">${esc(price(g.ml.away.price))}<small>Best price</small></span></div>
-    <div class="row"><span class="n">${esc(g.home)}</span><span></span><span class="odd">${esc(price(g.ml.home.price))}<small>Best price</small></span></div></div>`).join(''):'<div class="empty">No upcoming games with odds right now.</div>'}
+}
 const PROPS={};const getProps=g=>PROPS[g.id]||(PROPS[g.id]=fetch(`api/props?sport=${g.lk}&event=${g.id}${g.status==='upcoming'?'':'&after=1'}`).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>d&&d.props));
 const NFLL=['americanfootball_nfl'];const SAUL=['soccer_saudi_arabia_pro_league'];
 function nassrIdeas(g,p){const ml=(g.ml&&g.ml.home&&g.ml.away)?g.ml:(p.ml&&p.ml.home&&p.ml.away?p.ml:null),side=/nassr/i.test(g.home)?'home':'away',nt=g[side];
