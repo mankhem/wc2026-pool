@@ -351,7 +351,7 @@ footer b{color:var(--soft)}
 <span id="top"></span>
 <nav><div class="wrap">
   <a class="logo" href="#top"><img src="img/logo-mark.png" alt="" width="34" height="34">Swami Ji <b>Sports Edge</b></a>
-  <div class="links"><a href="#scores">Scores</a><a href="#odds">Odds</a><a href="#news-feed">News</a><a href="#learn">How to bet</a><a href="#record">Track record</a><a href="#today">Picks</a></div>
+  <div class="links"><a href="#news-feed">News</a><a href="#scores">Scores</a><a href="#odds">Odds</a><a href="#learn">How to bet</a><a href="#record">Track record</a><a href="#today">Picks</a></div>
   <label class="tzn" title="Time zone"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><select id="tz" aria-label="Time zone"><option value="America/New_York">ET</option><option value="America/Chicago">CT</option><option value="America/Denver">MT</option><option value="America/Phoenix">AZ</option><option value="America/Los_Angeles">PT</option><option value="America/Anchorage">AKT</option><option value="Pacific/Honolulu">HT</option><option value="America/Puerto_Rico">AT</option><option value="Europe/London">GMT</option><option value="Europe/Paris">CET</option><option value="Asia/Kolkata">IST</option><option value="local">My device</option></select></label>
   <a class="btn gold" id="nav-join" href="#today">Today's picks</a>
 </div></nav>
@@ -452,12 +452,6 @@ footer b{color:var(--soft)}
   <p class="note">Odds move fast and may differ at your book. Data from The Odds API, refreshed every three hours.</p>
 </div></section>
 
-<section id="record"><div class="wrap">
-  <div class="sec-h"><div><h2>Public track record</h2><p>Every pick we post is graded automatically after the game, wins and losses alike.</p></div></div>
-  <div id="recBody"></div>
-  <div id="plRec"></div>
-</div></section>
-
 <section id="learn"><div class="wrap">
   <div class="sec-h"><div><h2>How to bet</h2><p>New to sports betting? Start here. The basics in plain words, then how to place your first bet online.</p></div></div>
   <div class="steps s3">
@@ -477,6 +471,12 @@ footer b{color:var(--soft)}
   </div>
   <div style="margin-top:22px;background:var(--card);border:1px solid rgba(240,180,41,.4);border-radius:12px;padding:14px 16px"><b>Bet smart.</b> Pick a set budget (your bankroll) and bet a small, steady amount each time, usually 1 to 2% of it. Never chase losses. If gambling stops being fun, call or text <b>1-800-GAMBLER</b> for free, confidential help.</div>
   <p class="note" style="margin-top:14px">Want to go deeper? Good beginner guides: <a href="https://www.sportsbettingdime.com/guides/betting-101/" target="_blank" rel="noopener">Sports Betting Dime: Betting 101</a> · <a href="https://www.pickswise.com/sports-betting/educational-guides/" target="_blank" rel="noopener">Pickswise educational guides</a> · <a href="https://www.toffeeweb.com/how-to-place-a-bet-online/" target="_blank" rel="noopener">How to place a bet online</a></p>
+</div></section>
+
+<section id="record"><div class="wrap">
+  <div class="sec-h"><div><h2>Public track record</h2><p>Every pick we post is graded automatically after the game, wins and losses alike.</p></div></div>
+  <div id="recBody"></div>
+  <div id="plRec"></div>
 </div></section>
 
 <section id="today"><div class="wrap">
@@ -514,9 +514,9 @@ footer b{color:var(--soft)}
 <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-h"><button class="x" id="dlg-x" aria-label="Close">×</button><div id="dlg"></div></div></div>
 <div class="bnav" role="navigation" aria-label="Quick menu">
   <a href="#top"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#news-feed"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8" fill="none"/></svg>News</a>
   <a href="#scores" data-live><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" fill="none"/></svg>Live</a>
   <a href="#odds"><svg viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-7" fill="none"/></svg>Odds</a>
-  <a href="#news-feed"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8" fill="none"/></svg>News</a>
   <a href="#learn"><svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3-9 3z"/><path d="M6 8v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V8M21 6v6" fill="none"/></svg>How to bet</a>
 </div>
 
