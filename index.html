@@ -994,13 +994,11 @@ let SGPH='';
 // Today's picks from the picks engine (data/picks.json, copied from the bot every 15 minutes).
 function todayPicks(){const P=PICKS,all=(P&&P.picks)||[],now=Date.now();
   const open=all.filter(p=>!p.result&&(!p.start||new Date(p.start)>now-6*36e5)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
-  const done=all.filter(p=>p.result).sort((a,b)=>String(b.start).localeCompare(String(a.start))).slice(0,6);
   const card=p=>p.kind==='parlay'&&p.legs&&p.legs.length>=2
     ?plCard(p.title||'Parlay',p.legs.map(l=>({game:l.game,pick:l.pick,dec:l.odds_decimal||am2dec(l.odds_american),start:l.start})),{result:p.result,note:[p.units?p.units+' units.':'',p.writeup||''].filter(Boolean).join(' ')})
     :`<div class="pl"><div class="pl-h"><h3>${esc(p.pick)}${p.result?`<span class="tagr ${esc(p.result)}">${esc(String(p.result).toUpperCase())}</span>`:''}</h3><b>${esc(price(p.odds_decimal||am2dec(p.odds_american)))}</b></div>
       <p class="note" style="margin:6px 0 0">${esc([p.sport,p.game,p.start?tm(p.start):''].filter(Boolean).join(' · '))}${p.units?' · '+esc(p.units)+' units':''}</p>${p.writeup?`<p style="margin:10px 0 0">${esc(p.writeup)}</p>`:''}</div>`;
   let h=open.length?`<div class="pls">${open.map(card).join('')}</div>`:'<div class="empty">Today\'s picks show up here as soon as they are approved.</div>';
-  if(done.length)h+=`<h3 style="font-size:22px;margin-top:28px">Recent results</h3><div class="pls">${done.map(card).join('')}</div>`;
   if(P&&P.disclaimer)h+=`<p class="note" style="margin-top:12px">${esc(P.disclaimer)}</p>`;
   $('#todayBody').innerHTML=h}
 function renderAll(){todayPicks();freePick();strip();mini();games();odds();news();athleteNews();record(REC);parlayRecord(PREC)}
