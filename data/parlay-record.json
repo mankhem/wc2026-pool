@@ -1,6 +1,208 @@
 {
  "parlays": [
   {
+   "type": "nba",
+   "date": "2026-12-20",
+   "book": "Caesars",
+   "odds_american": "+500",
+   "odds_decimal": 6.0,
+   "units": 0.25,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "game": "Washington Wizards @ Brooklyn Nets",
+     "market": "h2h",
+     "pick": "Washington Wizards ML",
+     "odds_american": "+118",
+     "odds_decimal": 2.18,
+     "start": "2026-12-20T20:10:00Z",
+     "id": "fc1961ecd80ca6764043b43bd20d2888",
+     "sport": "basketball_nba"
+    },
+    {
+     "game": "Indiana Pacers @ Los Angeles Clippers",
+     "market": "h2h",
+     "pick": "Los Angeles Clippers ML",
+     "odds_american": "+175",
+     "odds_decimal": 2.75,
+     "start": "2026-12-21T03:10:00Z",
+     "id": "0f149fbe9cee55717a879f879613bbc2",
+     "sport": "basketball_nba"
+    }
+   ]
+  },
+  {
+   "type": "auto-soccer",
+   "date": "2026-12-20",
+   "book": "",
+   "odds_american": "+540",
+   "odds_decimal": 6.41,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "552b63b2a82982737926242c050629ef",
+     "sport": "soccer_italy_serie_a",
+     "game": "Napoli @ Atalanta BC",
+     "market": "h2h",
+     "pick": "Atalanta BC to win",
+     "odds_american": "+150",
+     "odds_decimal": 2.5,
+     "start": "2026-12-20T19:45:00Z"
+    },
+    {
+     "id": "f39ad3b2d7ee539f8c661ce41b931a29",
+     "sport": "soccer_spain_la_liga",
+     "game": "Real Madrid @ Deportivo La Coru\u00f1a",
+     "market": "h2h",
+     "pick": "Real Madrid to win",
+     "odds_american": "-455",
+     "odds_decimal": 1.22,
+     "start": "2026-12-20T20:00:00Z"
+    },
+    {
+     "id": "99bda48fd8bed04e7157ac15a1b50a9a",
+     "sport": "soccer_epl",
+     "game": "Aston Villa @ Chelsea",
+     "market": "h2h",
+     "pick": "Chelsea to win",
+     "odds_american": "+110",
+     "odds_decimal": 2.1,
+     "start": "2026-12-21T20:00:00Z"
+    }
+   ]
+  },
+  {
+   "type": "auto-us",
+   "date": "2026-12-20",
+   "book": "",
+   "odds_american": "-123",
+   "odds_decimal": 1.82,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "53c90fb3fc4c3ff7b3698df446f10cc4",
+     "sport": "basketball_ncaab",
+     "game": "Bethune-Cookman Wildcats @ North Texas Mean Green",
+     "market": "h2h",
+     "pick": "North Texas Mean Green to win",
+     "odds_american": "-500",
+     "odds_decimal": 1.2,
+     "start": "2026-12-20T21:00:00Z"
+    },
+    {
+     "id": "3a9ce89a7389562b1f8121ab482148f2",
+     "sport": "basketball_ncaab",
+     "game": "Kent State Golden Flashes @ Omaha Mavericks",
+     "market": "h2h",
+     "pick": "Kent State Golden Flashes to win",
+     "odds_american": "-455",
+     "odds_decimal": 1.22,
+     "start": "2026-12-21T00:00:00Z"
+    },
+    {
+     "id": "7368856be3f6d4491e4926d982f05ff8",
+     "sport": "basketball_nba",
+     "game": "San Antonio Spurs @ New Orleans Pelicans",
+     "market": "h2h",
+     "pick": "San Antonio Spurs to win",
+     "odds_american": "-417",
+     "odds_decimal": 1.24,
+     "start": "2026-12-21T00:10:00Z"
+    }
+   ]
+  },
+  {
+   "type": "sgp",
+   "date": "2026-12-20",
+   "id": "552b63b2a82982737926242c050629ef",
+   "title": "End to end action",
+   "book": "",
+   "odds_american": "+190",
+   "odds_decimal": 2.9,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "552b63b2a82982737926242c050629ef",
+     "sport": "soccer_italy_serie_a",
+     "game": "Napoli @ Atalanta BC",
+     "market": "sgp",
+     "pick": "Both teams to score",
+     "g": {
+      "k": "btts",
+      "v": "yes"
+     },
+     "odds_american": "-263",
+     "odds_decimal": 1.38,
+     "start": "2026-12-20T19:45:00Z"
+    },
+    {
+     "id": "552b63b2a82982737926242c050629ef",
+     "sport": "soccer_italy_serie_a",
+     "game": "Napoli @ Atalanta BC",
+     "market": "sgp",
+     "pick": "Over 3.5 goals",
+     "g": {
+      "k": "tot",
+      "side": "over",
+      "line": 3.5
+     },
+     "odds_american": "+110",
+     "odds_decimal": 2.1,
+     "start": "2026-12-20T19:45:00Z"
+    }
+   ]
+  },
+  {
+   "type": "sgp",
+   "date": "2026-12-20",
+   "id": "d8cd12e7684fa2aa39f5b188ef6e62e0",
+   "title": "Shootout",
+   "book": "",
+   "odds_american": "+186",
+   "odds_decimal": 2.86,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "d8cd12e7684fa2aa39f5b188ef6e62e0",
+     "sport": "americanfootball_nfl",
+     "game": "New York Jets @ Arizona Cardinals",
+     "market": "sgp",
+     "pick": "New York Jets to win",
+     "g": {
+      "k": "win",
+      "side": "away"
+     },
+     "odds_american": "-208",
+     "odds_decimal": 1.48,
+     "start": "2026-12-20T21:05:00Z"
+    },
+    {
+     "id": "d8cd12e7684fa2aa39f5b188ef6e62e0",
+     "sport": "americanfootball_nfl",
+     "game": "New York Jets @ Arizona Cardinals",
+     "market": "sgp",
+     "pick": "Over 43 total points",
+     "g": {
+      "k": "tot",
+      "side": "over",
+      "line": 43
+     },
+     "odds_american": "-108",
+     "odds_decimal": 1.93,
+     "start": "2026-12-20T21:05:00Z"
+    }
+   ]
+  },
+  {
    "type": "auto-soccer",
    "date": "2026-12-19",
    "book": "",
@@ -49,8 +251,8 @@
    "odds_american": "-114",
    "odds_decimal": 1.88,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "4d41bdd667cca71b8228eff68a413218",
@@ -60,7 +262,9 @@
      "pick": "South Florida Bulls to win",
      "odds_american": "-455",
      "odds_decimal": 1.22,
-     "start": "2026-12-19T19:00:00Z"
+     "start": "2026-12-19T19:00:00Z",
+     "final": "Kennesaw St Owls 90 @ South Florida Bulls 82",
+     "result": "loss"
     },
     {
      "id": "70160f517b93fd87bf3fc82e881eb4ec",
@@ -70,7 +274,9 @@
      "pick": "East Tennessee St Buccaneers to win",
      "odds_american": "-435",
      "odds_decimal": 1.23,
-     "start": "2026-12-19T21:00:00Z"
+     "start": "2026-12-19T21:00:00Z",
+     "final": "UNC Greensboro Spartans 67 @ East Tennessee St Buccaneers 73",
+     "result": "win"
     },
     {
      "id": "f58fe0e155dbbd78df69b0323d8970dd",
@@ -80,7 +286,9 @@
      "pick": "McNeese Cowboys to win",
      "odds_american": "-400",
      "odds_decimal": 1.25,
-     "start": "2026-12-19T21:30:00Z"
+     "start": "2026-12-19T21:30:00Z",
+     "final": "McNeese Cowboys 73 @ Northwestern St Demons 70",
+     "result": "win"
     }
    ]
   },
@@ -93,8 +301,8 @@
    "odds_american": "+233",
    "odds_decimal": 3.33,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "609b2e14389497dc5d19d823b8afba64",
@@ -108,7 +316,9 @@
      },
      "odds_american": "+112",
      "odds_decimal": 2.12,
-     "start": "2026-12-19T19:45:00Z"
+     "start": "2026-12-19T19:45:00Z",
+     "final": "Juventus 3 @ AS Roma 0",
+     "result": "loss"
     },
     {
      "id": "609b2e14389497dc5d19d823b8afba64",
@@ -122,7 +332,9 @@
      },
      "odds_american": "-175",
      "odds_decimal": 1.57,
-     "start": "2026-12-19T19:45:00Z"
+     "start": "2026-12-19T19:45:00Z",
+     "final": "Juventus 3 @ AS Roma 0",
+     "result": "loss"
     }
    ]
   },
@@ -135,8 +347,8 @@
    "odds_american": "+126",
    "odds_decimal": 2.26,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "win",
+   "profit": 1.26,
    "legs": [
     {
      "id": "171aba127aaad3dcbe32a02fc194eb32",
@@ -150,7 +362,9 @@
      },
      "odds_american": "-588",
      "odds_decimal": 1.17,
-     "start": "2026-12-19T22:00:00Z"
+     "start": "2026-12-19T22:00:00Z",
+     "final": "Seattle Seahawks 25 @ Philadelphia Eagles 17",
+     "result": "win"
     },
     {
      "id": "171aba127aaad3dcbe32a02fc194eb32",
@@ -165,7 +379,9 @@
      },
      "odds_american": "-108",
      "odds_decimal": 1.93,
-     "start": "2026-12-19T22:00:00Z"
+     "start": "2026-12-19T22:00:00Z",
+     "final": "Seattle Seahawks 25 @ Philadelphia Eagles 17",
+     "result": "win"
     }
    ]
   },
@@ -176,8 +392,8 @@
    "odds_american": "+677",
    "odds_decimal": 7.77,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
@@ -187,7 +403,9 @@
      "pick": "Liverpool to win",
      "odds_american": "-114",
      "odds_decimal": 1.88,
-     "start": "2026-12-19T17:30:00Z"
+     "start": "2026-12-19T17:30:00Z",
+     "final": "Tottenham Hotspur 1 @ Liverpool 2",
+     "result": "win"
     },
     {
      "id": "609b2e14389497dc5d19d823b8afba64",
@@ -197,7 +415,9 @@
      "pick": "AS Roma to win",
      "odds_american": "-104",
      "odds_decimal": 1.96,
-     "start": "2026-12-19T19:45:00Z"
+     "start": "2026-12-19T19:45:00Z",
+     "final": "Juventus 3 @ AS Roma 0",
+     "result": "loss"
     },
     {
      "id": "a59c135ff20f24b122d68dc19653f8b5",
@@ -207,7 +427,9 @@
      "pick": "Lazio to win",
      "odds_american": "+111",
      "odds_decimal": 2.11,
-     "start": "2026-12-18T17:30:00Z"
+     "start": "2026-12-18T17:30:00Z",
+     "final": "Lazio 6 @ Frosinone 2",
+     "result": "win"
     }
    ]
   },
@@ -304,8 +526,8 @@
    "odds_american": "+203",
    "odds_decimal": 3.03,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "win",
+   "profit": 2.03,
    "legs": [
     {
      "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
@@ -319,7 +541,9 @@
      },
      "odds_american": "-114",
      "odds_decimal": 1.88,
-     "start": "2026-12-19T17:30:00Z"
+     "start": "2026-12-19T17:30:00Z",
+     "final": "Tottenham Hotspur 1 @ Liverpool 2",
+     "result": "win"
     },
     {
      "id": "6a21bda9a4928a268d1cf1c325cc4c2e",
@@ -333,7 +557,9 @@
      },
      "odds_american": "-164",
      "odds_decimal": 1.61,
-     "start": "2026-12-19T17:30:00Z"
+     "start": "2026-12-19T17:30:00Z",
+     "final": "Tottenham Hotspur 1 @ Liverpool 2",
+     "result": "win"
     }
    ]
   },
@@ -407,12 +633,12 @@
   "wins": 0,
   "losses": 3,
   "pushes": 0,
-  "pending": 0,
+  "pending": 1,
   "units": -0.75,
   "roi": -1.0,
   "staked": 0.75
  },
- "updated": "2026-12-19T18:56:32+00:00",
+ "updated": "2026-12-20T18:57:00+00:00",
  "note": "Daily parlays, graded after the games, one record per type. Kept separate from the picks record. Profit is in units at the posted stake.",
  "types": [
   {
@@ -424,7 +650,7 @@
     "wins": 0,
     "losses": 3,
     "pushes": 0,
-    "pending": 0,
+    "pending": 1,
     "units": -0.75,
     "roi": -1.0,
     "staked": 0.75
@@ -435,14 +661,14 @@
    "title": "Auto parlay \u00b7 big soccer games",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 0,
+    "parlays": 1,
     "wins": 0,
-    "losses": 0,
+    "losses": 1,
     "pushes": 0,
     "pending": 2,
-    "units": 0,
-    "roi": 0,
-    "staked": 0
+    "units": -1,
+    "roi": -1.0,
+    "staked": 1
    }
   },
   {
@@ -450,14 +676,14 @@
    "title": "Auto parlay \u00b7 US sports favorites",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 1,
+    "parlays": 2,
     "wins": 1,
-    "losses": 0,
+    "losses": 1,
     "pushes": 0,
     "pending": 1,
-    "units": 0.89,
-    "roi": 0.89,
-    "staked": 1
+    "units": -0.11,
+    "roi": -0.055,
+    "staked": 2
    }
   },
   {
@@ -465,14 +691,14 @@
    "title": "Same-game parlay of the day",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 0,
-    "wins": 0,
-    "losses": 0,
+    "parlays": 3,
+    "wins": 2,
+    "losses": 1,
     "pushes": 0,
-    "pending": 3,
-    "units": 0,
-    "roi": 0,
-    "staked": 0
+    "pending": 2,
+    "units": 2.29,
+    "roi": 0.7633,
+    "staked": 3
    }
   }
  ]

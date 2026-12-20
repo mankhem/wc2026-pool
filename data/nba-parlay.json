@@ -1,6 +1,39 @@
 {
-  "date": "2026-12-19",
-  "available": false,
-  "generated_at": "2026-12-19T18:56:31+00:00",
-  "message": "No NBA parlay today: not enough plus-money legs on the same day priced close to fair at one book."
+  "title": "NBA Parlay of the Day",
+  "brand": "Swami Ji Sports Edge",
+  "available": true,
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T18:56:55+00:00",
+  "book": "Caesars",
+  "legs_count": 2,
+  "odds_decimal": 6.0,
+  "odds_american": "+500",
+  "edge_pct": -0.9,
+  "units": 0.25,
+  "note": "Legs are the closest to fair on today's board; this is a fun play, not a value bet. Small stake only.",
+  "legs": [
+    {
+      "game_id": "fc1961ecd80ca6764043b43bd20d2888",
+      "game": "Washington Wizards @ Brooklyn Nets",
+      "start": "2026-12-20T20:10:00Z",
+      "market": "h2h",
+      "pick": "Washington Wizards ML",
+      "odds_decimal": 2.18,
+      "odds_american": "+118",
+      "fair_american": "+119",
+      "edge_pct": -0.5
+    },
+    {
+      "game_id": "0f149fbe9cee55717a879f879613bbc2",
+      "game": "Indiana Pacers @ Los Angeles Clippers",
+      "start": "2026-12-21T03:10:00Z",
+      "market": "h2h",
+      "pick": "Los Angeles Clippers ML",
+      "odds_decimal": 2.75,
+      "odds_american": "+175",
+      "fair_american": "+176",
+      "edge_pct": -0.5
+    }
+  ],
+  "disclaimer": "For entertainment. No guarantees. 21+. Bet responsibly."
 }
