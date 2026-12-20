@@ -1,20 +1,19 @@
 {
- "label": "Saturday's pick",
- "game": "AS Roma vs Juventus",
- "sport": "Soccer",
- "league": "Serie A",
- "pick": "Donyell Malen 2+ Shots on Target",
- "odds": "-115",
- "short": "Malen 2+ SOT -115",
- "date": "2026-12-19",
- "time": "2:45 PM ET",
- "result": "loss",
- "note": "Malen is Serie A's top scorer with 13 goals in 13 league games, averaging 1.77 shots on target per match (2.70 per 90). He's hit 2+ SOT in 7 of his last 13 league outings — a 54% hit rate. As the league's most consistent SOT producer, 2+ is a strong value pick.",
+ "label": "Sunday's pick",
+ "game": "Indianapolis Colts vs Tennessee Titans",
+ "sport": "American Football",
+ "league": "NFL",
+ "pick": "Over 46.5",
+ "odds": "-110",
+ "short": "Over 46.5 -110",
+ "date": "2026-12-20",
+ "time": "1:00 PM ET",
+ "result": "",
+ "note": "Both defenses rank in the bottom five in DVOA, and the Titans allow 389.5 yards per game — the worst in the league. Nine of Tennessee's 13 games have gone over, eight straight in a row. Cam Ward's offense has surged since Week 6, ranking top-10 in EPA/Drive over the last four weeks. The total climbed from 46.5 to 48.0, signaling sharp money on the over.",
  "colors": [
-  "#8E1F2F",
-  "#1A1A1A"
+  "#002C5F",
+  "#4B92DB"
  ],
- "called": "2026-12-19",
- "updated": "2026-12-20T00:05:00+00:00",
- "final": "AS Roma 0-3 Juventus"
+ "called": "2026-12-20",
+ "updated": "2026-12-20T10:20:00+00:00"
 }
