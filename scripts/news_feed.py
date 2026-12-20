@@ -37,6 +37,11 @@ FEEDS = [
     ("Bleacher Report", "Sports", "https://feeds.bleacherreport.com/articles"),
     ("FanSided", "Sports", "https://fansided.com/feed/"),
 ]
+# NBA insiders on X. X has no free feed, so these search Google News for stories from the last
+# two days that cite each reporter. At most INSIDER_CAP headlines per reporter.
+INSIDERS = ["Shams Charania", "Marc Stein", "Chris Haynes", "Brian Windhorst", "Tim Bontemps"]
+INSIDER_CAP = 6
+FEEDS += [(n, "NBA", "https://news.google.com/rss/search?q=%22" + n.replace(" ", "+") + "%22+when:2d&hl=en-US&gl=US&ceid=US:en") for n in INSIDERS]
 # Betting promos, picks and TV listings from other sites are left out.
 SKIP = re.compile(r"\bpicks?\b|odds|parlay|best bets?|prediction|sportsbook|promo|bonus|polymarket|kalshi|bet ?365|draft ?kings|fan ?duel|betmgm|caesars|bovada|pinnacle|betrivers|espn ?bet|hard ?rock bet|fanatics sportsbook|william hill|paddy power|betfair|betway|where to watch|how to watch|live stream|\bDFS\b|fantasy", re.I)
 TAGS = [
@@ -94,7 +99,8 @@ def main():
     seen, keep, per = set(), [], {}
     for it in sorted(items, key=lambda x: x["date"] or "", reverse=True):
         k = it["title"].lower()
-        if k in seen or per.get(it["source"], 0) >= 30:  # keep a mix of sources
+        cap = INSIDER_CAP if it["source"] in INSIDERS else 30
+        if k in seen or per.get(it["source"], 0) >= cap:  # keep a mix of sources
             continue
         seen.add(k)
         per[it["source"]] = per.get(it["source"], 0) + 1
