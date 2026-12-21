@@ -1,91 +1,46 @@
 {
- "date": "2026-12-20",
- "generated_at": "2026-12-20T18:56:55+00:00",
+ "date": "2026-12-21",
+ "generated_at": "2026-12-21T22:16:23+00:00",
  "cards": [
-  {
-   "type": "auto-soccer",
-   "title": "Auto parlay \u00b7 big soccer games",
-   "legs": [
-    {
-     "id": "552b63b2a82982737926242c050629ef",
-     "sport": "soccer_italy_serie_a",
-     "game": "Atalanta BC vs Napoli",
-     "home": "Atalanta BC",
-     "away": "Napoli",
-     "pick": "Atalanta BC to win",
-     "side": "home",
-     "dec": 2.5,
-     "odds_american": "+150",
-     "start": "2026-12-20T19:45:00Z"
-    },
-    {
-     "id": "f39ad3b2d7ee539f8c661ce41b931a29",
-     "sport": "soccer_spain_la_liga",
-     "game": "Deportivo La Coru\u00f1a vs Real Madrid",
-     "home": "Deportivo La Coru\u00f1a",
-     "away": "Real Madrid",
-     "pick": "Real Madrid to win",
-     "side": "away",
-     "dec": 1.22,
-     "odds_american": "-455",
-     "start": "2026-12-20T20:00:00Z"
-    },
-    {
-     "id": "99bda48fd8bed04e7157ac15a1b50a9a",
-     "sport": "soccer_epl",
-     "game": "Chelsea vs Aston Villa",
-     "home": "Chelsea",
-     "away": "Aston Villa",
-     "pick": "Chelsea to win",
-     "side": "home",
-     "dec": 2.1,
-     "odds_american": "+110",
-     "start": "2026-12-21T20:00:00Z"
-    }
-   ],
-   "odds_decimal": 6.41,
-   "odds_american": "+540",
-   "units": 1
-  },
   {
    "type": "auto-us",
    "title": "Auto parlay \u00b7 US sports favorites",
    "legs": [
     {
-     "id": "53c90fb3fc4c3ff7b3698df446f10cc4",
-     "sport": "basketball_ncaab",
-     "game": "North Texas Mean Green vs Bethune-Cookman Wildcats",
-     "home": "North Texas Mean Green",
-     "away": "Bethune-Cookman Wildcats",
-     "pick": "North Texas Mean Green to win",
-     "side": "home",
-     "dec": 1.2,
-     "odds_american": "-500",
-     "start": "2026-12-20T21:00:00Z"
-    },
-    {
-     "id": "3a9ce89a7389562b1f8121ab482148f2",
-     "sport": "basketball_ncaab",
-     "game": "Omaha Mavericks vs Kent State Golden Flashes",
-     "home": "Omaha Mavericks",
-     "away": "Kent State Golden Flashes",
-     "pick": "Kent State Golden Flashes to win",
-     "side": "away",
-     "dec": 1.22,
-     "odds_american": "-455",
-     "start": "2026-12-21T00:00:00Z"
-    },
-    {
-     "id": "7368856be3f6d4491e4926d982f05ff8",
+     "id": "cb8922b3ac0e004b0dbf29e5bf98509e",
      "sport": "basketball_nba",
-     "game": "New Orleans Pelicans vs San Antonio Spurs",
-     "home": "New Orleans Pelicans",
-     "away": "San Antonio Spurs",
+     "game": "Orlando Magic vs Sacramento Kings",
+     "home": "Orlando Magic",
+     "away": "Sacramento Kings",
+     "pick": "Orlando Magic to win",
+     "side": "home",
+     "dec": 1.21,
+     "odds_american": "-476",
+     "start": "2026-12-22T00:10:00Z"
+    },
+    {
+     "id": "ed4c5282f50add2243a234ceedcd6f90",
+     "sport": "basketball_nba",
+     "game": "San Antonio Spurs vs Milwaukee Bucks",
+     "home": "San Antonio Spurs",
+     "away": "Milwaukee Bucks",
      "pick": "San Antonio Spurs to win",
-     "side": "away",
+     "side": "home",
+     "dec": 1.21,
+     "odds_american": "-476",
+     "start": "2026-12-22T01:10:00Z"
+    },
+    {
+     "id": "77b43da36cd0aebfd7c0596d30e314a9",
+     "sport": "basketball_ncaab",
+     "game": "Utah State Aggies vs GW Revolutionaries",
+     "home": "Utah State Aggies",
+     "away": "GW Revolutionaries",
+     "pick": "Utah State Aggies to win",
+     "side": "home",
      "dec": 1.24,
      "odds_american": "-417",
-     "start": "2026-12-21T00:10:00Z"
+     "start": "2026-12-21T23:30:00Z"
     }
    ],
    "odds_decimal": 1.82,
@@ -94,68 +49,35 @@
   },
   {
    "type": "sgp",
-   "title": "End to end action",
-   "id": "552b63b2a82982737926242c050629ef",
-   "sport": "soccer_italy_serie_a",
-   "home": "Atalanta BC",
-   "away": "Napoli",
-   "start": "2026-12-20T19:45:00Z",
-   "units": 1,
-   "odds_decimal": 2.9,
-   "odds_american": "+190",
-   "legs": [
-    {
-     "x": "Both teams to score",
-     "d": 1.38,
-     "g": {
-      "k": "btts",
-      "v": "yes"
-     },
-     "odds_american": "-263"
-    },
-    {
-     "x": "Over 3.5 goals",
-     "d": 2.1,
-     "g": {
-      "k": "tot",
-      "side": "over",
-      "line": 3.5
-     },
-     "odds_american": "+110"
-    }
-   ]
-  },
-  {
-   "type": "sgp",
    "title": "Shootout",
-   "id": "d8cd12e7684fa2aa39f5b188ef6e62e0",
+   "id": "b2759105c27a25289ea1938f290c50fd",
    "sport": "americanfootball_nfl",
-   "home": "Arizona Cardinals",
-   "away": "New York Jets",
-   "start": "2026-12-20T21:05:00Z",
+   "home": "Kansas City Chiefs",
+   "away": "New England Patriots",
+   "start": "2026-12-22T01:15:00Z",
    "units": 1,
-   "odds_decimal": 2.86,
-   "odds_american": "+186",
+   "odds_decimal": 2.23,
+   "odds_american": "+123",
    "legs": [
     {
-     "x": "New York Jets to win",
-     "d": 1.48,
+     "x": "Kansas City Chiefs to win",
+     "d": 1.17,
      "g": {
       "k": "win",
-      "side": "away"
+      "side": "home"
      },
-     "team": "New York Jets",
-     "odds_american": "-208"
+     "team": "Kansas City Chiefs",
+     "odds_american": "-588"
     },
     {
-     "x": "Over 43 total points",
-     "d": 1.93,
+     "x": "Over 36 total points",
+     "d": 1.91,
      "g": {
       "k": "tot",
       "side": "over",
-      "line": 43
+      "line": 36
      },
-     "odds_american": "-108"
+     "odds_american": "-110"
     }
    ]
   }
