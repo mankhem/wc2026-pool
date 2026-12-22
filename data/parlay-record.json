@@ -2,13 +2,55 @@
  "parlays": [
   {
    "type": "auto-us",
+   "date": "2026-12-22",
+   "book": "",
+   "odds_american": "-125",
+   "odds_decimal": 1.8,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "0de18895300a5001a7fffd694f231a05",
+     "sport": "basketball_ncaab",
+     "game": "Longwood Lancers @ Georgia Tech Yellow Jackets",
+     "market": "h2h",
+     "pick": "Georgia Tech Yellow Jackets to win",
+     "odds_american": "-500",
+     "odds_decimal": 1.2,
+     "start": "2026-12-23T00:00:00Z"
+    },
+    {
+     "id": "61ecd1755df3a06d4fb1bfdc43b677a7",
+     "sport": "basketball_ncaab",
+     "game": "St. Thomas (MN) Tommies @ Stanford Cardinal",
+     "market": "h2h",
+     "pick": "Stanford Cardinal to win",
+     "odds_american": "-476",
+     "odds_decimal": 1.21,
+     "start": "2026-12-23T01:00:00Z"
+    },
+    {
+     "id": "60f1214480de8524154c06a143e1cfca",
+     "sport": "basketball_ncaab",
+     "game": "CSU Bakersfield Roadrunners @ San Diego Toreros",
+     "market": "h2h",
+     "pick": "San Diego Toreros to win",
+     "odds_american": "-417",
+     "odds_decimal": 1.24,
+     "start": "2026-12-22T21:00:00Z"
+    }
+   ]
+  },
+  {
+   "type": "auto-us",
    "date": "2026-12-21",
    "book": "",
    "odds_american": "-123",
    "odds_decimal": 1.82,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "cb8922b3ac0e004b0dbf29e5bf98509e",
@@ -18,7 +60,9 @@
      "pick": "Orlando Magic to win",
      "odds_american": "-476",
      "odds_decimal": 1.21,
-     "start": "2026-12-22T00:10:00Z"
+     "start": "2026-12-22T00:10:00Z",
+     "final": "Sacramento Kings 103 @ Orlando Magic 136",
+     "result": "win"
     },
     {
      "id": "ed4c5282f50add2243a234ceedcd6f90",
@@ -28,7 +72,9 @@
      "pick": "San Antonio Spurs to win",
      "odds_american": "-476",
      "odds_decimal": 1.21,
-     "start": "2026-12-22T01:10:00Z"
+     "start": "2026-12-22T01:10:00Z",
+     "final": "Milwaukee Bucks 103 @ San Antonio Spurs 118",
+     "result": "win"
     },
     {
      "id": "77b43da36cd0aebfd7c0596d30e314a9",
@@ -38,7 +84,9 @@
      "pick": "Utah State Aggies to win",
      "odds_american": "-417",
      "odds_decimal": 1.24,
-     "start": "2026-12-21T23:30:00Z"
+     "start": "2026-12-21T23:30:00Z",
+     "final": "GW Revolutionaries 78 @ Utah State Aggies 66",
+     "result": "loss"
     }
    ]
   },
@@ -51,8 +99,8 @@
    "odds_american": "+123",
    "odds_decimal": 2.23,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "b2759105c27a25289ea1938f290c50fd",
@@ -66,7 +114,9 @@
      },
      "odds_american": "-588",
      "odds_decimal": 1.17,
-     "start": "2026-12-22T01:15:00Z"
+     "start": "2026-12-22T01:15:00Z",
+     "final": "New England Patriots 23 @ Kansas City Chiefs 20",
+     "result": "loss"
     },
     {
      "id": "b2759105c27a25289ea1938f290c50fd",
@@ -81,7 +131,9 @@
      },
      "odds_american": "-110",
      "odds_decimal": 1.91,
-     "start": "2026-12-22T01:15:00Z"
+     "start": "2026-12-22T01:15:00Z",
+     "final": "New England Patriots 23 @ Kansas City Chiefs 20",
+     "result": "win"
     }
    ]
   },
@@ -128,8 +180,8 @@
    "odds_american": "+540",
    "odds_decimal": 6.41,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "552b63b2a82982737926242c050629ef",
@@ -139,7 +191,9 @@
      "pick": "Atalanta BC to win",
      "odds_american": "+150",
      "odds_decimal": 2.5,
-     "start": "2026-12-20T19:45:00Z"
+     "start": "2026-12-20T19:45:00Z",
+     "final": "Napoli 2 @ Atalanta BC 2",
+     "result": "loss"
     },
     {
      "id": "f39ad3b2d7ee539f8c661ce41b931a29",
@@ -149,7 +203,9 @@
      "pick": "Real Madrid to win",
      "odds_american": "-455",
      "odds_decimal": 1.22,
-     "start": "2026-12-20T20:00:00Z"
+     "start": "2026-12-20T20:00:00Z",
+     "final": "Real Madrid 3 @ Deportivo La Coru\u00f1a 0",
+     "result": "win"
     },
     {
      "id": "99bda48fd8bed04e7157ac15a1b50a9a",
@@ -159,7 +215,9 @@
      "pick": "Chelsea to win",
      "odds_american": "+110",
      "odds_decimal": 2.1,
-     "start": "2026-12-21T20:00:00Z"
+     "start": "2026-12-21T20:00:00Z",
+     "final": "Aston Villa 2 @ Chelsea 0",
+     "result": "loss"
     }
    ]
   },
@@ -747,7 +805,7 @@
   "roi": -1.0,
   "staked": 1.0
  },
- "updated": "2026-12-21T22:16:24+00:00",
+ "updated": "2026-12-22T20:36:44+00:00",
  "note": "Daily parlays, graded after the games, one record per type. Kept separate from the picks record. Profit is in units at the posted stake.",
  "types": [
   {
@@ -770,14 +828,14 @@
    "title": "Auto parlay \u00b7 big soccer games",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 2,
+    "parlays": 3,
     "wins": 0,
-    "losses": 2,
+    "losses": 3,
     "pushes": 0,
-    "pending": 1,
-    "units": -2,
+    "pending": 0,
+    "units": -3,
     "roi": -1.0,
-    "staked": 2
+    "staked": 3
    }
   },
   {
@@ -785,14 +843,14 @@
    "title": "Auto parlay \u00b7 US sports favorites",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 3,
+    "parlays": 4,
     "wins": 1,
-    "losses": 2,
+    "losses": 3,
     "pushes": 0,
     "pending": 1,
-    "units": -1.11,
-    "roi": -0.37,
-    "staked": 3
+    "units": -2.11,
+    "roi": -0.5275,
+    "staked": 4
    }
   },
   {
@@ -800,14 +858,14 @@
    "title": "Same-game parlay of the day",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 5,
+    "parlays": 6,
     "wins": 4,
-    "losses": 1,
+    "losses": 2,
     "pushes": 0,
-    "pending": 1,
-    "units": 6.05,
-    "roi": 1.21,
-    "staked": 5
+    "pending": 0,
+    "units": 5.05,
+    "roi": 0.8417,
+    "staked": 6
    }
   }
  ]

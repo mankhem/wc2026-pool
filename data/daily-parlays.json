@@ -1,85 +1,51 @@
 {
- "date": "2026-12-21",
- "generated_at": "2026-12-21T22:16:23+00:00",
+ "date": "2026-12-22",
+ "generated_at": "2026-12-22T20:36:44+00:00",
  "cards": [
   {
    "type": "auto-us",
    "title": "Auto parlay \u00b7 US sports favorites",
    "legs": [
     {
-     "id": "cb8922b3ac0e004b0dbf29e5bf98509e",
-     "sport": "basketball_nba",
-     "game": "Orlando Magic vs Sacramento Kings",
-     "home": "Orlando Magic",
-     "away": "Sacramento Kings",
-     "pick": "Orlando Magic to win",
-     "side": "home",
-     "dec": 1.21,
-     "odds_american": "-476",
-     "start": "2026-12-22T00:10:00Z"
-    },
-    {
-     "id": "ed4c5282f50add2243a234ceedcd6f90",
-     "sport": "basketball_nba",
-     "game": "San Antonio Spurs vs Milwaukee Bucks",
-     "home": "San Antonio Spurs",
-     "away": "Milwaukee Bucks",
-     "pick": "San Antonio Spurs to win",
-     "side": "home",
-     "dec": 1.21,
-     "odds_american": "-476",
-     "start": "2026-12-22T01:10:00Z"
-    },
-    {
-     "id": "77b43da36cd0aebfd7c0596d30e314a9",
+     "id": "0de18895300a5001a7fffd694f231a05",
      "sport": "basketball_ncaab",
-     "game": "Utah State Aggies vs GW Revolutionaries",
-     "home": "Utah State Aggies",
-     "away": "GW Revolutionaries",
-     "pick": "Utah State Aggies to win",
+     "game": "Georgia Tech Yellow Jackets vs Longwood Lancers",
+     "home": "Georgia Tech Yellow Jackets",
+     "away": "Longwood Lancers",
+     "pick": "Georgia Tech Yellow Jackets to win",
+     "side": "home",
+     "dec": 1.2,
+     "odds_american": "-500",
+     "start": "2026-12-23T00:00:00Z"
+    },
+    {
+     "id": "61ecd1755df3a06d4fb1bfdc43b677a7",
+     "sport": "basketball_ncaab",
+     "game": "Stanford Cardinal vs St. Thomas (MN) Tommies",
+     "home": "Stanford Cardinal",
+     "away": "St. Thomas (MN) Tommies",
+     "pick": "Stanford Cardinal to win",
+     "side": "home",
+     "dec": 1.21,
+     "odds_american": "-476",
+     "start": "2026-12-23T01:00:00Z"
+    },
+    {
+     "id": "60f1214480de8524154c06a143e1cfca",
+     "sport": "basketball_ncaab",
+     "game": "San Diego Toreros vs CSU Bakersfield Roadrunners",
+     "home": "San Diego Toreros",
+     "away": "CSU Bakersfield Roadrunners",
+     "pick": "San Diego Toreros to win",
      "side": "home",
      "dec": 1.24,
      "odds_american": "-417",
-     "start": "2026-12-21T23:30:00Z"
+     "start": "2026-12-22T21:00:00Z"
     }
    ],
-   "odds_decimal": 1.82,
-   "odds_american": "-123",
+   "odds_decimal": 1.8,
+   "odds_american": "-125",
    "units": 1
-  },
-  {
-   "type": "sgp",
-   "title": "Shootout",
-   "id": "b2759105c27a25289ea1938f290c50fd",
-   "sport": "americanfootball_nfl",
-   "home": "Kansas City Chiefs",
-   "away": "New England Patriots",
-   "start": "2026-12-22T01:15:00Z",
-   "units": 1,
-   "odds_decimal": 2.23,
-   "odds_american": "+123",
-   "legs": [
-    {
-     "x": "Kansas City Chiefs to win",
-     "d": 1.17,
-     "g": {
-      "k": "win",
-      "side": "home"
-     },
-     "team": "Kansas City Chiefs",
-     "odds_american": "-588"
-    },
-    {
-     "x": "Over 36 total points",
-     "d": 1.91,
-     "g": {
-      "k": "tot",
-      "side": "over",
-      "line": 36
-     },
-     "odds_american": "-110"
-    }
-   ]
   }
  ],
  "note": "Built automatically once a day from the market favorites on the board. Not Swami Ji picks."
