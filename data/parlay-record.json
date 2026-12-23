@@ -1,14 +1,98 @@
 {
  "parlays": [
   {
+   "type": "nba",
+   "date": "2026-12-23",
+   "book": "FanDuel",
+   "odds_american": "+3373",
+   "odds_decimal": 34.73,
+   "units": 0.25,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "game": "Utah Jazz @ New York Knicks",
+     "market": "h2h",
+     "pick": "Utah Jazz ML",
+     "odds_american": "+215",
+     "odds_decimal": 3.15,
+     "start": "2026-12-24T00:40:00Z",
+     "id": "f1da6293477b9faa2c3a31ffa5fbf3f4",
+     "sport": "basketball_nba"
+    },
+    {
+     "game": "Toronto Raptors @ Memphis Grizzlies",
+     "market": "h2h",
+     "pick": "Toronto Raptors ML",
+     "odds_american": "+215",
+     "odds_decimal": 3.15,
+     "start": "2026-12-24T01:10:00Z",
+     "id": "f566c9b3cf70295263ff224411c34bfb",
+     "sport": "basketball_nba"
+    },
+    {
+     "game": "Dallas Mavericks @ Sacramento Kings",
+     "market": "h2h",
+     "pick": "Sacramento Kings ML",
+     "odds_american": "+250",
+     "odds_decimal": 3.5,
+     "start": "2026-12-24T03:10:00Z",
+     "id": "7ad4333a30fe80a84de777d5dd36bf15",
+     "sport": "basketball_nba"
+    }
+   ]
+  },
+  {
+   "type": "auto-us",
+   "date": "2026-12-23",
+   "book": "",
+   "odds_american": "-116",
+   "odds_decimal": 1.86,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "b1e9a52f3e419403923222a22a6927ad",
+     "sport": "basketball_nba",
+     "game": "San Antonio Spurs @ Brooklyn Nets",
+     "market": "h2h",
+     "pick": "San Antonio Spurs to win",
+     "odds_american": "-500",
+     "odds_decimal": 1.2,
+     "start": "2026-12-24T00:40:00Z"
+    },
+    {
+     "id": "69f628aec5d6e8c8d01f3ed078188c6e",
+     "sport": "basketball_nba",
+     "game": "Portland Trail Blazers @ Boston Celtics",
+     "market": "h2h",
+     "pick": "Boston Celtics to win",
+     "odds_american": "-417",
+     "odds_decimal": 1.24,
+     "start": "2026-12-24T00:40:00Z"
+    },
+    {
+     "id": "a215e7359254ae74596ad8c6867202ab",
+     "sport": "basketball_nba",
+     "game": "Minnesota Timberwolves @ Milwaukee Bucks",
+     "market": "h2h",
+     "pick": "Minnesota Timberwolves to win",
+     "odds_american": "-400",
+     "odds_decimal": 1.25,
+     "start": "2026-12-24T01:10:00Z"
+    }
+   ]
+  },
+  {
    "type": "auto-us",
    "date": "2026-12-22",
    "book": "",
    "odds_american": "-125",
    "odds_decimal": 1.8,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "win",
+   "profit": 0.8,
    "legs": [
     {
      "id": "0de18895300a5001a7fffd694f231a05",
@@ -18,7 +102,9 @@
      "pick": "Georgia Tech Yellow Jackets to win",
      "odds_american": "-500",
      "odds_decimal": 1.2,
-     "start": "2026-12-23T00:00:00Z"
+     "start": "2026-12-23T00:00:00Z",
+     "final": "Longwood Lancers 74 @ Georgia Tech Yellow Jackets 84",
+     "result": "win"
     },
     {
      "id": "61ecd1755df3a06d4fb1bfdc43b677a7",
@@ -28,7 +114,9 @@
      "pick": "Stanford Cardinal to win",
      "odds_american": "-476",
      "odds_decimal": 1.21,
-     "start": "2026-12-23T01:00:00Z"
+     "start": "2026-12-23T01:00:00Z",
+     "final": "St. Thomas (MN) Tommies 59 @ Stanford Cardinal 72",
+     "result": "win"
     },
     {
      "id": "60f1214480de8524154c06a143e1cfca",
@@ -38,7 +126,9 @@
      "pick": "San Diego Toreros to win",
      "odds_american": "-417",
      "odds_decimal": 1.24,
-     "start": "2026-12-22T21:00:00Z"
+     "start": "2026-12-22T21:00:00Z",
+     "final": "CSU Bakersfield Roadrunners 72 @ San Diego Toreros 76",
+     "result": "win"
     }
    ]
   },
@@ -800,12 +890,12 @@
   "wins": 0,
   "losses": 4,
   "pushes": 0,
-  "pending": 0,
+  "pending": 1,
   "units": -1.0,
   "roi": -1.0,
   "staked": 1.0
  },
- "updated": "2026-12-22T20:36:44+00:00",
+ "updated": "2026-12-23T20:16:37+00:00",
  "note": "Daily parlays, graded after the games, one record per type. Kept separate from the picks record. Profit is in units at the posted stake.",
  "types": [
   {
@@ -817,7 +907,7 @@
     "wins": 0,
     "losses": 4,
     "pushes": 0,
-    "pending": 0,
+    "pending": 1,
     "units": -1.0,
     "roi": -1.0,
     "staked": 1.0
@@ -843,14 +933,14 @@
    "title": "Auto parlay \u00b7 US sports favorites",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 4,
-    "wins": 1,
+    "parlays": 5,
+    "wins": 2,
     "losses": 3,
     "pushes": 0,
     "pending": 1,
-    "units": -2.11,
-    "roi": -0.5275,
-    "staked": 4
+    "units": -1.31,
+    "roi": -0.262,
+    "staked": 5
    }
   },
   {

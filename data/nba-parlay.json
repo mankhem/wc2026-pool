@@ -1,6 +1,50 @@
 {
-  "date": "2026-12-22",
-  "available": false,
-  "generated_at": "2026-12-22T20:36:43+00:00",
-  "message": "No NBA parlay today: not enough plus-money legs on the same day priced close to fair at one book."
+  "title": "NBA Parlay of the Day",
+  "brand": "Swami Ji Sports Edge",
+  "available": true,
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T20:16:36+00:00",
+  "book": "FanDuel",
+  "legs_count": 3,
+  "odds_decimal": 34.73,
+  "odds_american": "+3373",
+  "edge_pct": 2.5,
+  "units": 0.25,
+  "note": "Every leg is priced at or better than the sharp market. Small stake only.",
+  "legs": [
+    {
+      "game_id": "f1da6293477b9faa2c3a31ffa5fbf3f4",
+      "game": "Utah Jazz @ New York Knicks",
+      "start": "2026-12-24T00:40:00Z",
+      "market": "h2h",
+      "pick": "Utah Jazz ML",
+      "odds_decimal": 3.15,
+      "odds_american": "+215",
+      "fair_american": "+213",
+      "edge_pct": 0.7
+    },
+    {
+      "game_id": "f566c9b3cf70295263ff224411c34bfb",
+      "game": "Toronto Raptors @ Memphis Grizzlies",
+      "start": "2026-12-24T01:10:00Z",
+      "market": "h2h",
+      "pick": "Toronto Raptors ML",
+      "odds_decimal": 3.15,
+      "odds_american": "+215",
+      "fair_american": "+213",
+      "edge_pct": 0.5
+    },
+    {
+      "game_id": "7ad4333a30fe80a84de777d5dd36bf15",
+      "game": "Dallas Mavericks @ Sacramento Kings",
+      "start": "2026-12-24T03:10:00Z",
+      "market": "h2h",
+      "pick": "Sacramento Kings ML",
+      "odds_decimal": 3.5,
+      "odds_american": "+250",
+      "fair_american": "+246",
+      "edge_pct": 1.2
+    }
+  ],
+  "disclaimer": "For entertainment. No guarantees. 21+. Bet responsibly."
 }

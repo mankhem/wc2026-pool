@@ -1,50 +1,50 @@
 {
- "date": "2026-12-22",
- "generated_at": "2026-12-22T20:36:44+00:00",
+ "date": "2026-12-23",
+ "generated_at": "2026-12-23T20:16:36+00:00",
  "cards": [
   {
    "type": "auto-us",
    "title": "Auto parlay \u00b7 US sports favorites",
    "legs": [
     {
-     "id": "0de18895300a5001a7fffd694f231a05",
-     "sport": "basketball_ncaab",
-     "game": "Georgia Tech Yellow Jackets vs Longwood Lancers",
-     "home": "Georgia Tech Yellow Jackets",
-     "away": "Longwood Lancers",
-     "pick": "Georgia Tech Yellow Jackets to win",
-     "side": "home",
+     "id": "b1e9a52f3e419403923222a22a6927ad",
+     "sport": "basketball_nba",
+     "game": "Brooklyn Nets vs San Antonio Spurs",
+     "home": "Brooklyn Nets",
+     "away": "San Antonio Spurs",
+     "pick": "San Antonio Spurs to win",
+     "side": "away",
      "dec": 1.2,
      "odds_american": "-500",
-     "start": "2026-12-23T00:00:00Z"
+     "start": "2026-12-24T00:40:00Z"
     },
     {
-     "id": "61ecd1755df3a06d4fb1bfdc43b677a7",
-     "sport": "basketball_ncaab",
-     "game": "Stanford Cardinal vs St. Thomas (MN) Tommies",
-     "home": "Stanford Cardinal",
-     "away": "St. Thomas (MN) Tommies",
-     "pick": "Stanford Cardinal to win",
-     "side": "home",
-     "dec": 1.21,
-     "odds_american": "-476",
-     "start": "2026-12-23T01:00:00Z"
-    },
-    {
-     "id": "60f1214480de8524154c06a143e1cfca",
-     "sport": "basketball_ncaab",
-     "game": "San Diego Toreros vs CSU Bakersfield Roadrunners",
-     "home": "San Diego Toreros",
-     "away": "CSU Bakersfield Roadrunners",
-     "pick": "San Diego Toreros to win",
+     "id": "69f628aec5d6e8c8d01f3ed078188c6e",
+     "sport": "basketball_nba",
+     "game": "Boston Celtics vs Portland Trail Blazers",
+     "home": "Boston Celtics",
+     "away": "Portland Trail Blazers",
+     "pick": "Boston Celtics to win",
      "side": "home",
      "dec": 1.24,
      "odds_american": "-417",
-     "start": "2026-12-22T21:00:00Z"
+     "start": "2026-12-24T00:40:00Z"
+    },
+    {
+     "id": "a215e7359254ae74596ad8c6867202ab",
+     "sport": "basketball_nba",
+     "game": "Milwaukee Bucks vs Minnesota Timberwolves",
+     "home": "Milwaukee Bucks",
+     "away": "Minnesota Timberwolves",
+     "pick": "Minnesota Timberwolves to win",
+     "side": "away",
+     "dec": 1.25,
+     "odds_american": "-400",
+     "start": "2026-12-24T01:10:00Z"
     }
    ],
-   "odds_decimal": 1.8,
-   "odds_american": "-125",
+   "odds_decimal": 1.86,
+   "odds_american": "-116",
    "units": 1
   }
  ],
