@@ -567,11 +567,14 @@ const msc=g=>{const ck=/^cricket_/.test(g.lk||'');return `<div class="msc${ck?' 
 function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:s.key})));
   const byHot=(a,b)=>hot(b)-hot(a)||rk(a)-rk(b);// Only games in play right now; the day's full schedule is under Scores.
   const pick=all.filter(g=>hasScore(g)&&!/^(americanfootball_ncaaf|basketball_ncaab)$/.test(g.lk)).sort(byHot).slice(0,6);
-  $('#mini').innerHTML=pick.length?pick.map(g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
-    <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))} · ${esc(g.sp)}</div>
+  // Grouped by league, each with its own header, so NBA, NHL and soccer scores are easy to tell apart.
+  const grp=[];pick.forEach(g=>{let x=grp.find(y=>y.sp===g.sp);if(!x)grp.push(x={sp:g.sp,gs:[]});x.gs.push(g)});
+  const card=(g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
+    <div class="st ${isLive(g)?'l':''}">${g.status==='live'?esc(clk(g)||'LIVE'):g.status==='started'?esc(clk(g)||'Started'):g.status==='final'?'Final':esc(tm(g.start))}</div>
     <div class="tm ${win(g,'a')?'lose':''}"><b>${esc(g.away)}</b></div>${msc(g)}
-    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b></div></div>`).join(''):'<div class="empty">'+(sports.length?'No games live right now. See the full schedule under Scores.':'Game schedules appear here after the first data update.')+'</div>';
-  // College extras: live college football and live college basketball (AP Top 25 ranks from data/top25.json shown as badges).
+    <div class="tm ${win(g,'h')?'lose':''}"><b>${esc(g.home)}</b></div></div>`);
+  $('#mini').innerHTML=pick.length?grp.map(x=>`<div class="mini-h">${esc(x.sp)} live</div>${x.gs.map(card).join('')}`).join(''):'<div class="empty">'+(sports.length?'No games live right now. See the full schedule under Scores.':'Game schedules appear here after the first data update.')+'</div>';
+  // College extras: live college football, and live college basketball games with an AP Top 25 team (data/top25.json).
   const byT=(a,b)=>a.start.localeCompare(b.start);
   const rank=t=>{const i=T25.indexOf(t);return i>-1?i+1:0},nm=t=>rank(t)?`<i class="rk">${rank(t)}</i>${esc(t)}`:esc(t);
   const row=g=>`<div class="mini" data-id="${esc(g.id)}" role="button" tabindex="0">
@@ -579,12 +582,10 @@ function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:
     <div class="tm ${win(g,'a')?'lose':''}"><b>${nm(g.away)}</b></div>${msc(g)}
     <div class="tm ${win(g,'h')?'lose':''}"><b>${nm(g.home)}</b></div></div>`;
   const cf=all.filter(g=>g.lk==='americanfootball_ncaaf'&&hasScore(g)).sort(byT);
-  // All live college basketball games; AP Top 25 teams first, then by tip-off.
-  const t25=g=>Math.min(rank(g.home)||99,rank(g.away)||99);
-  const cb=all.filter(g=>g.lk==='basketball_ncaab'&&hasScore(g)).sort((a,b)=>t25(a)-t25(b)||byT(a,b));
+  const cb=all.filter(g=>g.lk==='basketball_ncaab'&&hasScore(g)&&(rank(g.home)||rank(g.away))).sort(byT);
   if(!pick.length&&(cf.length||cb.length))$('#mini').innerHTML='';
   $('#mini').innerHTML+=(cf.length?`<div class="mini-h">College football live</div>${cf.map(row).join('')}`:'')
-    +(cb.length?`<div class="mini-h">College basketball live</div>${cb.map(row).join('')}`:'')}
+    +(cb.length?`<div class="mini-h">College basketball: Top 25 live</div>${cb.map(row).join('')}`:'')}
 
 let FAV={l:[],t:[]};try{FAV={l:[],t:[],...JSON.parse(localStorage.getItem('favs')||'{}')}}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('favs',JSON.stringify(FAV))}catch(e){}};
