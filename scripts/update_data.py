@@ -158,7 +158,10 @@ def main():
                 g.update(status=o["status"], hs=o.get("hs"), **{"as": o.get("as")})
         ids = {g["id"] for g in s["games"]}
         cutoff = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
-        s["games"] += [g for g in old.values() if g["id"] not in ids and g.get("status") == "final" and g["start"] > cutoff]
+        # Games that have started leave the free /events list after a while. Keep them for two days, so the
+        # scoreboard can show their final score (the site fills it in from its live feeds).
+        now = datetime.now(timezone.utc).isoformat()
+        s["games"] += [g for g in old.values() if g["id"] not in ids and cutoff < g["start"] < now]
         s["games"].sort(key=lambda g: g["start"])
     with open(OUT, "w") as f:
         json.dump(out, f, separators=(",", ":"))

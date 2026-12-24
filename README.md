@@ -11,6 +11,8 @@ A one-page site with live scores, schedules, best moneyline odds and a public tr
 
 ## Track record
 
+The record is kept in units and shown in dollars. `UNIT_USD` in `index.html` is the dollars per unit (100).
+
 `data/record.json` is filled from the picks bot's `picks.db`:
 
     python scripts/export_record.py path/to/picks.db
@@ -34,6 +36,10 @@ Each refresh costs 3 credits per sport (scores + moneyline odds). 8 leagues ever
 
 
 Edit `data/free-pick.json` on GitHub (open the file, tap the pencil, change the text, Commit changes). `game` is "Team A vs Team B", `short` is the text on the picture, `colors` are the two team colors. Set `result` to `win`, `loss` or `push` after the game to show the badge. Leave `pick` empty to hide the banner.
+
+## News section
+
+Headlines come from `scripts/news_feed.py`, sorted by sport. Starting lineups, game previews and recaps come from ESPN's public feeds through `functions/api/gameday.js` and `functions/api/game.js`; the player search uses `functions/api/player.js`. None of these use Odds API credits. The X accounts are the `NS` list in `index.html`.
 
 ## Previews and news
 

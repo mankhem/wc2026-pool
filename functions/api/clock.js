@@ -1,38 +1,18 @@
 // Free game clocks, live scores and scorers straight from the leagues' own public feeds.
-// NBA: period + clock + top scorer per team. NHL: period + clock + goal scorers. Cricket and MMA: ESPN's scoreboard header.
-// NFL, college football, college basketball, MLB and the big soccer leagues: ESPN's public scoreboard,
+// NHL: period + clock + goal scorers. Cricket and MMA: ESPN's scoreboard header.
+// NBA (its own feed refuses Cloudflare's servers), NFL, college football, college basketball, MLB and the big soccer leagues: ESPN's public scoreboard,
 // fetched only for leagues that have a game in play right now (from data/sports.json).
 // No API key and no Odds API credits. Cached for 30 seconds so a busy site makes ~2 calls a minute.
-const NBA = "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json";
+import { ESPN } from "../_espn.js";
 const NHL = "https://api-web.nhle.com/v1/score/now";
 
 async function json(url) {
-  // ESPN wants no NBA/NHL Referer or Origin.
-  const r = url.includes("espn.com") ? await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json" } }) : await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json", Referer: url.includes("nba.com") ? "https://www.nba.com/" : "https://www.nhl.com/", Origin: url.includes("nba.com") ? "https://www.nba.com" : "https://www.nhl.com" } });
+  // ESPN wants no NHL Referer or Origin.
+  const r = url.includes("espn.com") ? await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json" } }) : await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", Accept: "application/json", Referer: "https://www.nhl.com/", Origin: "https://www.nhl.com" } });
   if (!r.ok) throw new Error(url + " " + r.status);
   return r.json();
 }
 const ord = n => n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : n + "th";
-// "PT05M12.00S" -> "5:12"
-const isoClock = s => { const m = /PT(\d+)M([\d.]+)S/.exec(s || ""); return m ? `${+m[1]}:${String(Math.floor(+m[2])).padStart(2, "0")}` : ""; };
-
-async function nba() {
-  const d = await json(NBA);
-  return ((d.scoreboard || {}).games || []).filter(g => g.gameStatus >= 2).map(g => {
-    const live = g.gameStatus === 2, p = g.period || 0, c = isoClock(g.gameClock);
-    const per = p > 4 ? (p === 5 ? "OT" : (p - 4) + "OT") : "Q" + p;
-    const lead = (L, t) => L && L.name ? { team: t, name: L.name, line: `${L.points} pts, ${L.rebounds} reb, ${L.assists} ast` } : null;
-    const gl = g.gameLeaders || {};
-    return {
-      key: "basketball_nba", start: g.gameTimeUTC, done: !live,
-      home: `${g.homeTeam.teamCity} ${g.homeTeam.teamName}`, away: `${g.awayTeam.teamCity} ${g.awayTeam.teamName}`,
-      hs: g.homeTeam.score, as: g.awayTeam.score,
-      clock: live ? (/half/i.test(g.gameStatusText) ? "Halftime" : c && c !== "0:00" ? `${per} ${c}` : `End ${per}`) : "",
-      leaders: [lead(gl.awayLeaders, g.awayTeam.teamName), lead(gl.homeLeaders, g.homeTeam.teamName)].filter(Boolean),
-    };
-  });
-}
-
 async function nhl() {
   const d = await json(NHL);
   const nm = t => [(t.placeName || {}).default, (t.commonName || t.name || {}).default].filter(Boolean).join(" ") || (t.name || {}).default || t.abbrev;
@@ -53,22 +33,11 @@ async function nhl() {
   });
 }
 
-// The Odds API sport key -> ESPN scoreboard path (+ query for the full college slate).
-const ESPN = {
-  americanfootball_nfl: "football/nfl", americanfootball_ncaaf: "football/college-football?groups=80&limit=300",
-  basketball_ncaab: "basketball/mens-college-basketball?groups=50&limit=400", baseball_mlb: "baseball/mlb",
-  soccer_epl: "soccer/eng.1", soccer_spain_la_liga: "soccer/esp.1", soccer_italy_serie_a: "soccer/ita.1",
-  soccer_germany_bundesliga: "soccer/ger.1", soccer_france_ligue_one: "soccer/fra.1", soccer_netherlands_eredivisie: "soccer/ned.1",
-  soccer_portugal_primeira_liga: "soccer/por.1", soccer_mexico_ligamx: "soccer/mex.1", soccer_usa_mls: "soccer/usa.1",
-  soccer_spl: "soccer/sco.1", soccer_belgium_first_div: "soccer/bel.1", soccer_brazil_campeonato: "soccer/bra.1",
-  soccer_argentina_primera_division: "soccer/arg.1", soccer_saudi_arabia_pro_league: "soccer/ksa.1",
-  soccer_uefa_champs_league: "soccer/uefa.champions", soccer_uefa_europa_league: "soccer/uefa.europa",
-  soccer_uefa_europa_conference_league: "soccer/uefa.europa.conf", soccer_uefa_nations_league: "soccer/uefa.nations",
-  soccer_fifa_world_cup: "soccer/fifa.world", soccer_fa_cup: "soccer/eng.fa", soccer_england_efl_cup: "soccer/eng.league_cup",
-  soccer_spain_copa_del_rey: "soccer/esp.copa_del_rey", soccer_italy_coppa_italia: "soccer/ita.coppa_italia",
-  soccer_germany_dfb_pokal: "soccer/ger.dfb_pokal", soccer_france_coupe_de_france: "soccer/fra.coupe_de_france",
+// NBA: each side's top scorer so far.
+const lead = x => {
+  const p = ((((x.leaders || []).find(l => l.name === "points") || {}).leaders) || [])[0];
+  return p && p.athlete ? { team: x.team.name || x.team.displayName || "", name: p.athlete.displayName || "", line: `${p.displayValue} pts` } : null;
 };
-
 async function espn(key) {
   const [path, q] = ESPN[key].split("?");
   const d = await json(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard${q ? "?" + q : ""}`);
@@ -80,7 +49,7 @@ async function espn(key) {
     if (!H.team || !A.team) return [];
     const live = st.state === "in";
     return [{ key, start: c.date || e.date, done: !live, home: H.team.displayName || "", away: A.team.displayName || "",
-      hs: sc(H), as: sc(A), clock: live ? st.shortDetail || "" : "" }];
+      hs: sc(H), as: sc(A), clock: live ? st.shortDetail || "" : "", ...(key === "basketball_nba" ? { leaders: [lead(A), lead(H)].filter(Boolean) } : {}) }];
   });
 }
 
@@ -259,7 +228,7 @@ export async function onRequestGet({ env, request, waitUntil }) {
   const hit = await cache.match(key);
   if (hit) return hit;
   const errors = []; // feed problems, shown in the response to help diagnose missing scores
-  const parts = await Promise.allSettled([nba(), nhl(), ...(await liveLeagues(env, request)).map(espn),
+  const parts = await Promise.allSettled([nhl(), ...(await liveLeagues(env, request)).map(espn),
     // Cricket from ESPN first; CricketData (100 calls a day) only if ESPN has nothing.
     // The Odds API sometimes lists a Test that is already under way by its next day's start, so ESPN is asked
     // whenever any big cricket game is on the schedule within 5 days; CricketData only for games already started.
