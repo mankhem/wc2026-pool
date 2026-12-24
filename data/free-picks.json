@@ -2,6 +2,17 @@
  "note": "Free picks already graded. New ones are added automatically (Cloudflare KV fp-history) when the next free pick is saved in Admin.",
  "picks": [
   {
+   "called": "2026-12-23",
+   "gameDate": "2026-12-23",
+   "sport": "Basketball",
+   "league": "NBA",
+   "game": "Portland Trail Blazers @ Boston Celtics",
+   "pick": "Jayson Tatum 35+ Points",
+   "odds": "+375",
+   "final": "Celtics 107-104 Trail Blazers (OT) · Tatum 26 pts",
+   "result": "loss"
+  },
+  {
    "called": "2026-12-22",
    "gameDate": "2026-12-22",
    "sport": "Soccer",
