@@ -1,20 +1,19 @@
 {
- "label": "Wednesday's pick",
- "game": "Portland Trail Blazers @ Boston Celtics",
- "sport": "Basketball",
- "league": "NBA",
- "pick": "Jayson Tatum 35+ Points",
- "odds": "+375",
- "short": "Jayson Tatum 35+ Points +375",
- "date": "2026-12-23",
- "time": "7:40 PM ET",
- "result": "loss",
- "note": "Tatum has dropped 35+ in four straight games (36, 36, 35, 35). Celtics are on an 8-game win streak and Tatum is chasing the franchise record for most consecutive games with 35+ points in Celtics history. The current mark is 4 straight, shared by John Havlicek (1972), Paul Pierce (2001), and Isaiah Thomas (2017). Tatum has just tied it and is going for 5 straight tonight vs Portland, which would be a new Celtics record.",
+ "label": "Thursday's pick",
+ "game": "San Diego State Aztecs @ UNLV Rebels",
+ "sport": "American Football",
+ "league": "NCAAF · Hawai‘i Bowl",
+ "pick": "UNLV -2.5",
+ "odds": "-110",
+ "short": "UNLV -2.5",
+ "date": "2026-12-24",
+ "time": "7:00 PM ET",
+ "result": "",
+ "note": "UNLV -2.5 stands out today because the Rebels enter the Hawai‘i Bowl with an 8–4 record and a more productive offense led by quarterback Jackson Arnold, who has thrown for 2,370 yards and 20 touchdowns this season. UNLV is also expected to have starting running back Jai’Den Thomas, who leads the team with 858 rushing yards, giving the Rebels a strong one-two punch on the ground and through the air. San Diego State, meanwhile, is reportedly without two receivers and a tight end, creating additional pressure on quarterback Stone Saunders, who has seven interceptions against only four touchdown passes.",
  "colors": [
-  "#E03A3E",
-  "#007A33"
+  "#231F20",
+  "#CF0A2C"
  ],
- "called": "2026-12-23",
- "updated": "2026-12-23T18:55:00+00:00",
- "final": "Celtics 107-104 Trail Blazers (OT) · Tatum 26 pts"
+ "called": "2026-12-24",
+ "updated": "2026-12-24T12:30:00+00:00"
 }
