@@ -25,7 +25,7 @@ GROUPS = {"soccer": "Soccer", "basketball": "Basketball", "americanfootball": "A
           "tennis": "Tennis", "cricket": "Cricket", "golf": "Golf"}
 NAMES = {"basketball_nba": "NBA", "americanfootball_nfl": "NFL", "icehockey_nhl": "NHL",
          "soccer_epl": "Premier League", "icehockey_nhl": "NHL", "baseball_mlb": "MLB", "basketball_ncaab": "College basketball",
-         "americanfootball_ncaaf": "College football", "baseball_mlb": "MLB",
+         "americanfootball_ncaaf": "College Football", "baseball_mlb": "MLB",
          "soccer_uefa_champs_league": "Champions League", "soccer_italy_serie_a": "Serie A", "soccer_spain_la_liga": "La Liga", "mma_mixed_martial_arts": "UFC / MMA"}
 
 

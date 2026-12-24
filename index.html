@@ -584,7 +584,7 @@ function mini(){const all=sports.flatMap(s=>s.games.map(g=>({...g,sp:s.title,lk:
   const cf=all.filter(g=>g.lk==='americanfootball_ncaaf'&&hasScore(g)).sort(byT);
   const cb=all.filter(g=>g.lk==='basketball_ncaab'&&hasScore(g)&&(rank(g.home)||rank(g.away))).sort(byT);
   if(!pick.length&&(cf.length||cb.length))$('#mini').innerHTML='';
-  $('#mini').innerHTML+=(cf.length?`<div class="mini-h">College football live</div>${cf.map(row).join('')}`:'')
+  $('#mini').innerHTML+=(cf.length?`<div class="mini-h">College Football live</div>${cf.map(row).join('')}`:'')
     +(cb.length?`<div class="mini-h">College basketball: Top 25 live</div>${cb.map(row).join('')}`:'')}
 
 let FAV={l:[],t:[]};try{FAV={l:[],t:[],...JSON.parse(localStorage.getItem('favs')||'{}')}}catch(e){}
