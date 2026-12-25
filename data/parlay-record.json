@@ -2,6 +2,176 @@
  "parlays": [
   {
    "type": "auto-soccer",
+   "date": "2026-12-25",
+   "book": "",
+   "odds_american": "+549",
+   "odds_decimal": 6.49,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
+     "sport": "soccer_epl",
+     "game": "Bournemouth @ Tottenham Hotspur",
+     "market": "h2h",
+     "pick": "Tottenham Hotspur to win",
+     "odds_american": "+127",
+     "odds_decimal": 2.27,
+     "start": "2026-12-26T15:00:00Z"
+    },
+    {
+     "id": "680ffa7384c1137e4ff2049506e55af2",
+     "sport": "soccer_epl",
+     "game": "Liverpool @ Hull City",
+     "market": "h2h",
+     "pick": "Liverpool to win",
+     "odds_american": "-192",
+     "odds_decimal": 1.52,
+     "start": "2026-12-26T17:30:00Z"
+    },
+    {
+     "id": "ea74062cacb8d0c5b9267b578f2c63db",
+     "sport": "soccer_epl",
+     "game": "Manchester City @ Newcastle United",
+     "market": "h2h",
+     "pick": "Manchester City to win",
+     "odds_american": "-114",
+     "odds_decimal": 1.88,
+     "start": "2026-12-26T20:00:00Z"
+    }
+   ]
+  },
+  {
+   "type": "auto-us",
+   "date": "2026-12-25",
+   "book": "",
+   "odds_american": "+251",
+   "odds_decimal": 3.51,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "59f9bd5bf7d7825ad41dc7ac9d7a331d",
+     "sport": "americanfootball_ncaaf",
+     "game": "James Madison Dukes @ Pittsburgh Panthers",
+     "market": "h2h",
+     "pick": "James Madison Dukes to win",
+     "odds_american": "-217",
+     "odds_decimal": 1.46,
+     "start": "2026-12-26T19:00:00Z"
+    },
+    {
+     "id": "f1af9705dbd2bbe4f1555f080ad06ba2",
+     "sport": "americanfootball_nfl",
+     "game": "Los Angeles Rams @ Seattle Seahawks",
+     "market": "h2h",
+     "pick": "Seattle Seahawks to win",
+     "odds_american": "-185",
+     "odds_decimal": 1.54,
+     "start": "2026-12-26T01:15:00Z"
+    },
+    {
+     "id": "2b7218aa25cf98318a40e6f2469a5c5d",
+     "sport": "basketball_nba",
+     "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+     "market": "h2h",
+     "pick": "Minnesota Timberwolves to win",
+     "odds_american": "-179",
+     "odds_decimal": 1.56,
+     "start": "2026-12-26T01:00:00Z"
+    }
+   ]
+  },
+  {
+   "type": "sgp",
+   "date": "2026-12-25",
+   "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
+   "title": "End to end action",
+   "book": "",
+   "odds_american": "+199",
+   "odds_decimal": 2.99,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
+     "sport": "soccer_epl",
+     "game": "Bournemouth @ Tottenham Hotspur",
+     "market": "sgp",
+     "pick": "Both teams to score",
+     "g": {
+      "k": "btts",
+      "v": "yes"
+     },
+     "odds_american": "-147",
+     "odds_decimal": 1.68,
+     "start": "2026-12-26T15:00:00Z"
+    },
+    {
+     "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
+     "sport": "soccer_epl",
+     "game": "Bournemouth @ Tottenham Hotspur",
+     "market": "sgp",
+     "pick": "Over 2.5 goals",
+     "g": {
+      "k": "tot",
+      "side": "over",
+      "line": 2.5
+     },
+     "odds_american": "-128",
+     "odds_decimal": 1.78,
+     "start": "2026-12-26T15:00:00Z"
+    }
+   ]
+  },
+  {
+   "type": "sgp",
+   "date": "2026-12-25",
+   "id": "126f27c71e8130ef87de0d137e833d9b",
+   "title": "Shootout",
+   "book": "",
+   "odds_american": "+211",
+   "odds_decimal": 3.11,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "126f27c71e8130ef87de0d137e833d9b",
+     "sport": "americanfootball_nfl",
+     "game": "Buffalo Bills @ Denver Broncos",
+     "market": "sgp",
+     "pick": "Buffalo Bills to win",
+     "g": {
+      "k": "win",
+      "side": "away"
+     },
+     "odds_american": "-164",
+     "odds_decimal": 1.61,
+     "start": "2026-12-25T21:30:00Z"
+    },
+    {
+     "id": "126f27c71e8130ef87de0d137e833d9b",
+     "sport": "americanfootball_nfl",
+     "game": "Buffalo Bills @ Denver Broncos",
+     "market": "sgp",
+     "pick": "Over 53 total points",
+     "g": {
+      "k": "tot",
+      "side": "over",
+      "line": 53
+     },
+     "odds_american": "-108",
+     "odds_decimal": 1.93,
+     "start": "2026-12-25T21:30:00Z"
+    }
+   ]
+  },
+  {
+   "type": "auto-soccer",
    "date": "2026-12-24",
    "book": "",
    "odds_american": "+570",
@@ -136,8 +306,8 @@
    "odds_american": "+156",
    "odds_decimal": 2.56,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "win",
+   "profit": 1.56,
    "legs": [
     {
      "id": "3f226ec5402c6ec4d84a59be80c2fa67",
@@ -151,7 +321,9 @@
      },
      "odds_american": "-294",
      "odds_decimal": 1.34,
-     "start": "2026-12-25T01:15:00Z"
+     "start": "2026-12-25T01:15:00Z",
+     "final": "Houston Texans 17 @ Philadelphia Eagles 13",
+     "result": "win"
     },
     {
      "id": "3f226ec5402c6ec4d84a59be80c2fa67",
@@ -166,7 +338,9 @@
      },
      "odds_american": "-110",
      "odds_decimal": 1.91,
-     "start": "2026-12-25T01:15:00Z"
+     "start": "2026-12-25T01:15:00Z",
+     "final": "Houston Texans 17 @ Philadelphia Eagles 13",
+     "result": "win"
     }
    ]
   },
@@ -1077,7 +1251,7 @@
   "roi": -1.0,
   "staked": 1.25
  },
- "updated": "2026-12-24T20:21:04+00:00",
+ "updated": "2026-12-25T20:17:44+00:00",
  "note": "Daily parlays, graded after the games, one record per type. Kept separate from the picks record. Profit is in units at the posted stake.",
  "types": [
   {
@@ -1104,7 +1278,7 @@
     "wins": 0,
     "losses": 3,
     "pushes": 0,
-    "pending": 1,
+    "pending": 2,
     "units": -3,
     "roi": -1.0,
     "staked": 3
@@ -1119,7 +1293,7 @@
     "wins": 3,
     "losses": 3,
     "pushes": 0,
-    "pending": 1,
+    "pending": 2,
     "units": -0.45,
     "roi": -0.075,
     "staked": 6
@@ -1130,14 +1304,14 @@
    "title": "Same-game parlay of the day",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 6,
-    "wins": 4,
+    "parlays": 7,
+    "wins": 5,
     "losses": 2,
     "pushes": 0,
-    "pending": 2,
-    "units": 5.05,
-    "roi": 0.8417,
-    "staked": 6
+    "pending": 3,
+    "units": 6.61,
+    "roi": 0.9443,
+    "staked": 7
    }
   }
  ]
