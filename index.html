@@ -143,7 +143,9 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
 @media(min-width:901px){.fp .wrap{flex-wrap:nowrap}}
 @media(max-width:900px){.fp .side{flex-basis:100%;max-width:420px}}
 .fp .hd{justify-content:center}.fp .gm{font-size:19px;color:#000;font-weight:700;margin-top:8px}.fp .fppl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px}.fp .fppl b{font-size:20px;font-weight:800}.fp .fppl .res{margin-left:0}.fp .fpl{text-align:left}
-.fp .fpth{display:inline-block;margin:8px 0 0;color:#000;text-decoration:none;font-weight:700;font-size:13px;background:rgba(0,0,0,.12);border-radius:999px;padding:6px 14px}.fp .fpth::after{content:' ↓'}
+.fp .fpnote{margin:8px auto 0;font-size:13.5px;line-height:1.45;max-width:720px;color:#000;text-align:left}
+.fp .fpth{margin:8px 0 0;background:none;border:0;border-radius:0;padding:0;color:#000}.fp .fpth summary{color:#000;min-height:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-weight:700;font-size:13px;background:rgba(0,0,0,.12);border-radius:999px;padding:6px 14px}.fp .fpth summary::-webkit-details-marker{display:none}.fp .fpth summary::after{content:'▾';font-size:11px}.fp .fpth[open] summary::after{content:'▴'}
+@media(min-width:901px){.fp .fpth{position:relative}.fp .fpth[open] .fpnote{position:absolute;z-index:20;left:50%;top:100%;transform:translateX(-50%);width:min(520px,90vw);margin-top:8px;padding:12px 14px;background:var(--gold);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35)}}/* desktop: Thread opens over the page so the banner doesn't move */
 @media(max-width:900px){.fp .art{flex-basis:100%;max-width:340px}.fp .wrap>div:nth-child(2){flex-basis:100%}}
 .fp .art svg{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .fp .soon{font-size:13px;opacity:.75;margin-top:6px}
@@ -381,7 +383,7 @@ footer b{color:var(--soft)}
 <div class="sbar" id="sbar" role="navigation" aria-label="All sports" hidden><div class="wrap" id="sbar-s"></div></div>
 <div class="fp" id="fp" hidden><div class="wrap">
   <div class="art" id="fp-art"></div>
-  <div><div class="pk" id="fp-pk"></div><a class="fpth" id="fp-th" href="#today" hidden>Thread</a></div>
+  <div><div class="pk" id="fp-pk"></div><details class="fpth" id="fp-th" hidden><summary>Thread</summary><p class="fpnote" id="fp-note"></p></details></div>
   <div class="side"><form class="sub" data-signup><input type="email" name="email" required placeholder="Sign up for Free Picks" aria-label="Your email for free picks" autocomplete="email"><button class="btn" type="submit">Subscribe Now</button></form><div class="soon" data-signup-msg></div></div>
 </div></div>
 
@@ -1000,13 +1002,13 @@ function freePick(){let f=FP;if(f&&f.auto)f=autoPick(f);if(!f||!f.pick){$('#fp')
   const meta=esc([sport,league,when,time].filter(Boolean).join(' · ')+(res?fin:''))+(f.sample?' · sample':'');
   const tag=`<span class="tag">${esc(f.label||'Sunday free pick')}</span>`,rb=res?`<span class="res ${esc(res)}">${esc(String(res).toUpperCase())}</span>`:'';
   $('#fp-pk').innerHTML=(f.legs&&f.legs.length>=2?`<div class="hd">${tag}<b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div><div class="fpl">${f.legs.map(l=>`<div><span class="lt">${esc(l.time||'')}</span><span class="lg">${esc(l.game||'')}</span><span class="lp">${esc(l.pick)}</span></div>`).join('')}</div>`:`<div class="hd">${tag}</div><small>${meta}</small><div class="gm">${esc(f.game)}</div><div class="fppl"><b>${esc(f.pick)} ${esc(f.odds||'')}</b>${rb}</div>`)+(f.legs&&f.legs.length>=2?`<small>${meta}</small>`:'');
-  $('#fp-th').hidden=!f.note}
-// The banner pick's Thread write-up shows first in Today's picks, and follows the banner when the pick or its thread changes.
+  $('#fp-note').textContent=f.note||'';$('#fp-th').hidden=!f.note}
+// The banner pick's Thread write-up opens from the Thread button on the banner (not repeated in Today's picks).
 function fpPost(){const f=FP;if(!f||!f.pick||!f.note)return null;
   const day=f.date?new Date(f.date+'T12:00:00').toLocaleDateString([], {weekday:'long'}):'';
   return {tag:'Free pick',sport:f.league||f.sport||'',date:f.date||f.called||'',featured:true,title:`${f.game}: ${f.pick}${f.odds?' '+f.odds:''}`,
     body:`Pick: ${f.game}, ${f.pick}${f.odds?' at '+f.odds:''}.${day||f.time?' '+[day,f.time].filter(Boolean).join(', ')+'.':''}\n\n${f.note}\n\nBet only what you can afford to lose.`}}
-function news(){const fpp=fpPost(),n=fpp?[fpp,...((NEWS&&NEWS.posts)||[]).filter(p=>!/^free pick$/i.test(p.tag||''))]:((NEWS&&NEWS.posts)||[]);
+function news(){const n=((NEWS&&NEWS.posts)||[]).filter(p=>!/^free pick$/i.test(p.tag||''));
   $('#news').innerHTML=n.length?n.map(p=>`<article class="post${p.featured?' wide':''}"><div class="meta"><span class="chip ${/injur/i.test(p.tag)?'inj':''}">${esc(p.tag)}</span>${p.sport?`<span>${esc(p.sport)}</span>`:''}<span>${esc(p.date?new Date(p.date+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'')}</span></div><h3>${esc(p.title)}</h3>${String(p.body||'').split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</article>`).join('')
     :'';
   if(NEWS&&NEWS.sample)$('#news').insertAdjacentHTML('beforeend','<p class="note" style="grid-column:1/-1">Sample posts for this preview.</p>');
