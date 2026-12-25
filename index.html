@@ -1212,6 +1212,8 @@ async function refresh(){let [sp,rec,fp,nw,cms,an,fph,pin,nbap,pk,t25,prec,dpl]=
   const part=!cms||!fp;
   // Pinned athlete news (data/athlete-pinned.json) shows first until its 'until' date passes.
   if(an&&pin&&pin.items){const now=new Date().toISOString(),p=pin.items.filter(i=>i&&i.title&&(!i.until||i.until>now));an.items=[...p,...(an.items||[]).filter(i=>!p.some(q=>q.link===i.link))]}
+  // 'hide' in the same file: any Athlete news headline containing one of these words is left out.
+  if(an&&pin&&pin.hide&&pin.hide.length){const h=pin.hide.map(w=>String(w).toLowerCase()).filter(Boolean);an.items=(an.items||[]).filter(i=>!h.some(w=>((i.title||'')+' '+(i.summary||'')).toLowerCase().includes(w)))}
   NBAP=nbap||NBAP;PICKS=pk||PICKS;PREC=prec||PREC;DPL=dpl||DPL;
   const c=cms||{};AN=an||AN;PARLAY=c.parlay||(cms?null:PARLAY);NEWS=(c.news&&!(nw&&(nw.updated||'')>(c.news.updated||''))?c.news:nw)||NEWS;
   // Free pick: the newer of the Admin copy and the file (by 'updated').
