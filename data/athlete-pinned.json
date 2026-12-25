@@ -2,13 +2,13 @@
  "note": "Athlete news pinned by hand. Shows at the top of Athlete news until 'until' (UTC). Tag: Injury, Trade, Contract, Transfer, Retirement, Suspension, Coach or News.",
  "items": [
   {
-   "title": "Nuggets trade Aaron Gordon to the Clippers for Rui Hachimura, Kris Dunn and Derrick Jones Jr.",
-   "link": "https://www.essentiallysports.com/nba-active-basketball-news-end-of-an-era-nuggets-trade-aaron-gordon-in-blockbuster-deal-to-escape-looming-nba-penalties/",
-   "source": "EssentiallySports",
+   "title": "Knicks lock up Karl-Anthony Towns with four-year, $220 million extension",
+   "link": "https://www.espn.com/nba/story/_/id/50875713/knicks-lock-karl-anthony-towns-220-million-extension",
+   "source": "ESPN",
    "sport": "NBA",
-   "tag": "Trade",
-   "date": "2026-12-17T04:30:00+00:00",
-   "until": "2026-12-19T12:00:00+00:00"
+   "tag": "Contract",
+   "date": "2026-12-24T23:48:49+00:00",
+   "until": "2026-12-27T12:00:00+00:00"
   }
  ]
 }
