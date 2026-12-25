@@ -1,19 +1,19 @@
 {
- "label": "Thursday's pick",
- "game": "San Diego State Aztecs @ UNLV Rebels",
- "sport": "American Football",
- "league": "NCAAF · Hawai‘i Bowl",
- "pick": "UNLV -2.5",
+ "label": "Friday's pick",
+ "game": "Miami Heat @ Boston Celtics",
+ "sport": "Basketball",
+ "league": "NBA · Christmas Day",
+ "pick": "Heat +6.5",
  "odds": "-110",
- "short": "UNLV -2.5",
- "date": "2026-12-24",
- "time": "7:00 PM ET",
+ "short": "Heat +6.5",
+ "date": "2026-12-25",
+ "time": "2:30 PM ET",
  "result": "",
- "note": "UNLV -2.5 stands out today because the Rebels enter the Hawai‘i Bowl with an 8–4 record and a more productive offense led by quarterback Jackson Arnold, who has thrown for 2,370 yards and 20 touchdowns this season. UNLV is also expected to have starting running back Jai’Den Thomas, who leads the team with 858 rushing yards, giving the Rebels a strong one-two punch on the ground and through the air. San Diego State, meanwhile, is reportedly without two receivers and a tight end, creating additional pressure on quarterback Stone Saunders, who has seven interceptions against only four touchdown passes.",
+ "note": "Miami +6.5 is the value on Christmas Day. The Heat are 20-10, second in the East and just two games behind Boston, with Giannis Antetokounmpo averaging 27.4 points and 12.6 rebounds. Wednesday's lopsided loss to Chicago should be a wake-up call, while Boston needed overtime to get past Portland that same night. Games between the East's top two teams are usually tight, so getting 6.5 points is worth it.",
  "colors": [
-  "#231F20",
-  "#CF0A2C"
+  "#98002E",
+  "#007A33"
  ],
- "called": "2026-12-24",
- "updated": "2026-12-24T12:30:00+00:00"
+ "called": "2026-12-25",
+ "updated": "2026-12-25T17:45:00+00:00"
 }
