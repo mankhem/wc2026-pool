@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-18T07:01:47+00:00",
- "version": "6fe530b4165b650c",
+ "updated_at": "2026-12-25T05:15:35+00:00",
+ "version": "f355d5f89fb08887",
  "brand": "Swami Ji Sports Edge",
  "record": {
   "wins": 0,
@@ -10,24 +10,6 @@
   "roi_pct": -100.0,
   "avg_clv_pct": null
  },
- "picks": [
-  {
-   "id": 1,
-   "kind": "straight",
-   "units": 1.0,
-   "edge_pct": 3.3,
-   "writeup": "Best available price is +220 (3.20) while the sharp market's no-vig price is +210 (3.10). That's a 3.3% edge on the number, which is what we bet.",
-   "result": "loss",
-   "profit_units": -1.0,
-   "posted_at": "2026-12-17T01:44:10+00:00",
-   "game": "Los Angeles Kings @ Pittsburgh Penguins",
-   "start": "2026-12-18T00:10:00Z",
-   "sport": "NHL",
-   "market": "spreads",
-   "pick": "Pittsburgh Penguins -1.5",
-   "odds_american": "+220",
-   "odds_decimal": 3.2
-  }
- ],
+ "picks": [],
  "disclaimer": "For entertainment. No guarantees. 21+. Bet responsibly. Units = 1% of bankroll."
 }
