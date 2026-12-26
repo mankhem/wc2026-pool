@@ -2,6 +2,175 @@
  "parlays": [
   {
    "type": "auto-soccer",
+   "date": "2026-12-26",
+   "book": "",
+   "odds_american": "+599",
+   "odds_decimal": 6.99,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "ea74062cacb8d0c5b9267b578f2c63db",
+     "sport": "soccer_epl",
+     "game": "Manchester City @ Newcastle United",
+     "market": "h2h",
+     "pick": "Manchester City to win",
+     "odds_american": "-102",
+     "odds_decimal": 1.98,
+     "start": "2026-12-26T20:00:00Z"
+    },
+    {
+     "id": "35e5fdddd98872b3c4efe4a58ce46563",
+     "sport": "soccer_epl",
+     "game": "Chelsea @ Coventry City",
+     "market": "h2h",
+     "pick": "Chelsea to win",
+     "odds_american": "-147",
+     "odds_decimal": 1.68,
+     "start": "2026-12-27T14:00:00Z"
+    },
+    {
+     "id": "5b74cd66d034e40568553b0e702b69f1",
+     "sport": "soccer_epl",
+     "game": "Nottingham Forest @ Manchester United",
+     "market": "h2h",
+     "pick": "Manchester United to win",
+     "odds_american": "+110",
+     "odds_decimal": 2.1,
+     "start": "2026-12-27T16:30:00Z"
+    }
+   ]
+  },
+  {
+   "type": "auto-us",
+   "date": "2026-12-26",
+   "book": "",
+   "odds_american": "+106",
+   "odds_decimal": 2.06,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "ca8982dccb6c3ae01525800317287f02",
+     "sport": "americanfootball_nfl",
+     "game": "Cincinnati Bengals @ Indianapolis Colts",
+     "market": "h2h",
+     "pick": "Cincinnati Bengals to win",
+     "odds_american": "-435",
+     "odds_decimal": 1.23,
+     "start": "2026-12-26T21:30:00Z"
+    },
+    {
+     "id": "ab2c8ee57af001c27ae4db05e15e3b00",
+     "sport": "basketball_nba",
+     "game": "Memphis Grizzlies @ Los Angeles Clippers",
+     "market": "h2h",
+     "pick": "Memphis Grizzlies to win",
+     "odds_american": "-345",
+     "odds_decimal": 1.29,
+     "start": "2026-12-27T03:40:00Z"
+    },
+    {
+     "id": "f691318dc906e602eb3d1a9e565f7923",
+     "sport": "icehockey_nhl",
+     "game": "Pittsburgh Penguins @ Carolina Hurricanes",
+     "market": "h2h",
+     "pick": "Carolina Hurricanes to win",
+     "odds_american": "-333",
+     "odds_decimal": 1.3,
+     "start": "2026-12-27T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "type": "sgp",
+   "date": "2026-12-26",
+   "id": "ea74062cacb8d0c5b9267b578f2c63db",
+   "title": "Manchester City win, both score",
+   "book": "",
+   "odds_american": "+213",
+   "odds_decimal": 3.13,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "ea74062cacb8d0c5b9267b578f2c63db",
+     "sport": "soccer_epl",
+     "game": "Manchester City @ Newcastle United",
+     "market": "sgp",
+     "pick": "Manchester City to win",
+     "g": {
+      "k": "win",
+      "side": "away"
+     },
+     "odds_american": "-102",
+     "odds_decimal": 1.98,
+     "start": "2026-12-26T20:00:00Z"
+    },
+    {
+     "id": "ea74062cacb8d0c5b9267b578f2c63db",
+     "sport": "soccer_epl",
+     "game": "Manchester City @ Newcastle United",
+     "market": "sgp",
+     "pick": "Both teams to score",
+     "g": {
+      "k": "btts",
+      "v": "yes"
+     },
+     "odds_american": "-172",
+     "odds_decimal": 1.58,
+     "start": "2026-12-26T20:00:00Z"
+    }
+   ]
+  },
+  {
+   "type": "sgp",
+   "date": "2026-12-26",
+   "id": "ca8982dccb6c3ae01525800317287f02",
+   "title": "Defensive battle",
+   "book": "",
+   "odds_american": "+135",
+   "odds_decimal": 2.35,
+   "units": 1,
+   "result": "pending",
+   "profit": null,
+   "legs": [
+    {
+     "id": "ca8982dccb6c3ae01525800317287f02",
+     "sport": "americanfootball_nfl",
+     "game": "Cincinnati Bengals @ Indianapolis Colts",
+     "market": "sgp",
+     "pick": "Cincinnati Bengals to win",
+     "g": {
+      "k": "win",
+      "side": "away"
+     },
+     "odds_american": "-435",
+     "odds_decimal": 1.23,
+     "start": "2026-12-26T21:30:00Z"
+    },
+    {
+     "id": "ca8982dccb6c3ae01525800317287f02",
+     "sport": "americanfootball_nfl",
+     "game": "Cincinnati Bengals @ Indianapolis Colts",
+     "market": "sgp",
+     "pick": "Under 54.5 total points",
+     "g": {
+      "k": "tot",
+      "side": "under",
+      "line": 54.5
+     },
+     "odds_american": "-110",
+     "odds_decimal": 1.91,
+     "start": "2026-12-26T21:30:00Z"
+    }
+   ]
+  },
+  {
+   "type": "auto-soccer",
    "date": "2026-12-25",
    "book": "",
    "odds_american": "+549",
@@ -93,8 +262,8 @@
    "odds_american": "+199",
    "odds_decimal": 2.99,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
@@ -108,7 +277,9 @@
      },
      "odds_american": "-147",
      "odds_decimal": 1.68,
-     "start": "2026-12-26T15:00:00Z"
+     "start": "2026-12-26T15:00:00Z",
+     "final": "Bournemouth 0 @ Tottenham Hotspur 1",
+     "result": "loss"
     },
     {
      "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
@@ -123,7 +294,9 @@
      },
      "odds_american": "-128",
      "odds_decimal": 1.78,
-     "start": "2026-12-26T15:00:00Z"
+     "start": "2026-12-26T15:00:00Z",
+     "final": "Bournemouth 0 @ Tottenham Hotspur 1",
+     "result": "loss"
     }
    ]
   },
@@ -136,8 +309,8 @@
    "odds_american": "+211",
    "odds_decimal": 3.11,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "126f27c71e8130ef87de0d137e833d9b",
@@ -151,7 +324,9 @@
      },
      "odds_american": "-164",
      "odds_decimal": 1.61,
-     "start": "2026-12-25T21:30:00Z"
+     "start": "2026-12-25T21:30:00Z",
+     "final": "Buffalo Bills 24 @ Denver Broncos 20",
+     "result": "win"
     },
     {
      "id": "126f27c71e8130ef87de0d137e833d9b",
@@ -166,7 +341,9 @@
      },
      "odds_american": "-108",
      "odds_decimal": 1.93,
-     "start": "2026-12-25T21:30:00Z"
+     "start": "2026-12-25T21:30:00Z",
+     "final": "Buffalo Bills 24 @ Denver Broncos 20",
+     "result": "loss"
     }
    ]
   },
@@ -219,8 +396,8 @@
    "odds_american": "+203",
    "odds_decimal": 3.03,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "win",
+   "profit": 2.03,
    "legs": [
     {
      "id": "3f226ec5402c6ec4d84a59be80c2fa67",
@@ -230,7 +407,9 @@
      "pick": "Houston Texans to win",
      "odds_american": "-294",
      "odds_decimal": 1.34,
-     "start": "2026-12-25T01:15:00Z"
+     "start": "2026-12-25T01:15:00Z",
+     "final": "Houston Texans 17 @ Philadelphia Eagles 13",
+     "result": "win"
     },
     {
      "id": "d60e7fc0690e4dff121a086395e24de4",
@@ -240,7 +419,9 @@
      "pick": "Boston Celtics to win",
      "odds_american": "-222",
      "odds_decimal": 1.45,
-     "start": "2026-12-25T19:30:00Z"
+     "start": "2026-12-25T19:30:00Z",
+     "final": "Miami Heat 85 @ Boston Celtics 131",
+     "result": "win"
     },
     {
      "id": "a6555e8b7252dfb32f1817fc8c59ad83",
@@ -250,7 +431,9 @@
      "pick": "San Antonio Spurs to win",
      "odds_american": "-179",
      "odds_decimal": 1.56,
-     "start": "2026-12-25T17:00:00Z"
+     "start": "2026-12-25T17:00:00Z",
+     "final": "San Antonio Spurs 93 @ New York Knicks 91",
+     "result": "win"
     }
    ]
   },
@@ -263,8 +446,8 @@
    "odds_american": "+199",
    "odds_decimal": 2.99,
    "units": 1,
-   "result": "pending",
-   "profit": null,
+   "result": "loss",
+   "profit": -1,
    "legs": [
     {
      "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
@@ -278,7 +461,9 @@
      },
      "odds_american": "-147",
      "odds_decimal": 1.68,
-     "start": "2026-12-26T15:00:00Z"
+     "start": "2026-12-26T15:00:00Z",
+     "final": "Bournemouth 0 @ Tottenham Hotspur 1",
+     "result": "loss"
     },
     {
      "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
@@ -293,7 +478,9 @@
      },
      "odds_american": "-128",
      "odds_decimal": 1.78,
-     "start": "2026-12-26T15:00:00Z"
+     "start": "2026-12-26T15:00:00Z",
+     "final": "Bournemouth 0 @ Tottenham Hotspur 1",
+     "result": "loss"
     }
    ]
   },
@@ -1251,7 +1438,7 @@
   "roi": -1.0,
   "staked": 1.25
  },
- "updated": "2026-12-25T20:17:44+00:00",
+ "updated": "2026-12-26T19:10:09+00:00",
  "note": "Daily parlays, graded after the games, one record per type. Kept separate from the picks record. Profit is in units at the posted stake.",
  "types": [
   {
@@ -1278,7 +1465,7 @@
     "wins": 0,
     "losses": 3,
     "pushes": 0,
-    "pending": 2,
+    "pending": 3,
     "units": -3,
     "roi": -1.0,
     "staked": 3
@@ -1289,14 +1476,14 @@
    "title": "Auto parlay \u00b7 US sports favorites",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 6,
-    "wins": 3,
+    "parlays": 7,
+    "wins": 4,
     "losses": 3,
     "pushes": 0,
     "pending": 2,
-    "units": -0.45,
-    "roi": -0.075,
-    "staked": 6
+    "units": 1.58,
+    "roi": 0.2257,
+    "staked": 7
    }
   },
   {
@@ -1304,14 +1491,14 @@
    "title": "Same-game parlay of the day",
    "started": "2026-12-18",
    "summary": {
-    "parlays": 7,
+    "parlays": 10,
     "wins": 5,
-    "losses": 2,
+    "losses": 5,
     "pushes": 0,
-    "pending": 3,
-    "units": 6.61,
-    "roi": 0.9443,
-    "staked": 7
+    "pending": 2,
+    "units": 3.61,
+    "roi": 0.361,
+    "staked": 10
    }
   }
  ]

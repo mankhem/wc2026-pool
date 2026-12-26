@@ -1,35 +1,11 @@
 {
- "date": "2026-12-25",
- "generated_at": "2026-12-25T20:17:43+00:00",
+ "date": "2026-12-26",
+ "generated_at": "2026-12-26T19:10:08+00:00",
  "cards": [
   {
    "type": "auto-soccer",
    "title": "Auto parlay \u00b7 big soccer games",
    "legs": [
-    {
-     "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
-     "sport": "soccer_epl",
-     "game": "Tottenham Hotspur vs Bournemouth",
-     "home": "Tottenham Hotspur",
-     "away": "Bournemouth",
-     "pick": "Tottenham Hotspur to win",
-     "side": "home",
-     "dec": 2.27,
-     "odds_american": "+127",
-     "start": "2026-12-26T15:00:00Z"
-    },
-    {
-     "id": "680ffa7384c1137e4ff2049506e55af2",
-     "sport": "soccer_epl",
-     "game": "Hull City vs Liverpool",
-     "home": "Hull City",
-     "away": "Liverpool",
-     "pick": "Liverpool to win",
-     "side": "away",
-     "dec": 1.52,
-     "odds_american": "-192",
-     "start": "2026-12-26T17:30:00Z"
-    },
     {
      "id": "ea74062cacb8d0c5b9267b578f2c63db",
      "sport": "soccer_epl",
@@ -38,13 +14,37 @@
      "away": "Manchester City",
      "pick": "Manchester City to win",
      "side": "away",
-     "dec": 1.88,
-     "odds_american": "-114",
+     "dec": 1.98,
+     "odds_american": "-102",
      "start": "2026-12-26T20:00:00Z"
+    },
+    {
+     "id": "35e5fdddd98872b3c4efe4a58ce46563",
+     "sport": "soccer_epl",
+     "game": "Coventry City vs Chelsea",
+     "home": "Coventry City",
+     "away": "Chelsea",
+     "pick": "Chelsea to win",
+     "side": "away",
+     "dec": 1.68,
+     "odds_american": "-147",
+     "start": "2026-12-27T14:00:00Z"
+    },
+    {
+     "id": "5b74cd66d034e40568553b0e702b69f1",
+     "sport": "soccer_epl",
+     "game": "Manchester United vs Nottingham Forest",
+     "home": "Manchester United",
+     "away": "Nottingham Forest",
+     "pick": "Manchester United to win",
+     "side": "home",
+     "dec": 2.1,
+     "odds_american": "+110",
+     "start": "2026-12-27T16:30:00Z"
     }
    ],
-   "odds_decimal": 6.49,
-   "odds_american": "+549",
+   "odds_decimal": 6.99,
+   "odds_american": "+599",
    "units": 1
   },
   {
@@ -52,110 +52,110 @@
    "title": "Auto parlay \u00b7 US sports favorites",
    "legs": [
     {
-     "id": "59f9bd5bf7d7825ad41dc7ac9d7a331d",
-     "sport": "americanfootball_ncaaf",
-     "game": "Pittsburgh Panthers vs James Madison Dukes",
-     "home": "Pittsburgh Panthers",
-     "away": "James Madison Dukes",
-     "pick": "James Madison Dukes to win",
-     "side": "away",
-     "dec": 1.46,
-     "odds_american": "-217",
-     "start": "2026-12-26T19:00:00Z"
-    },
-    {
-     "id": "f1af9705dbd2bbe4f1555f080ad06ba2",
+     "id": "ca8982dccb6c3ae01525800317287f02",
      "sport": "americanfootball_nfl",
-     "game": "Seattle Seahawks vs Los Angeles Rams",
-     "home": "Seattle Seahawks",
-     "away": "Los Angeles Rams",
-     "pick": "Seattle Seahawks to win",
-     "side": "home",
-     "dec": 1.54,
-     "odds_american": "-185",
-     "start": "2026-12-26T01:15:00Z"
+     "game": "Indianapolis Colts vs Cincinnati Bengals",
+     "home": "Indianapolis Colts",
+     "away": "Cincinnati Bengals",
+     "pick": "Cincinnati Bengals to win",
+     "side": "away",
+     "dec": 1.23,
+     "odds_american": "-435",
+     "start": "2026-12-26T21:30:00Z"
     },
     {
-     "id": "2b7218aa25cf98318a40e6f2469a5c5d",
+     "id": "ab2c8ee57af001c27ae4db05e15e3b00",
      "sport": "basketball_nba",
-     "game": "Minnesota Timberwolves vs Oklahoma City Thunder",
-     "home": "Minnesota Timberwolves",
-     "away": "Oklahoma City Thunder",
-     "pick": "Minnesota Timberwolves to win",
+     "game": "Los Angeles Clippers vs Memphis Grizzlies",
+     "home": "Los Angeles Clippers",
+     "away": "Memphis Grizzlies",
+     "pick": "Memphis Grizzlies to win",
+     "side": "away",
+     "dec": 1.29,
+     "odds_american": "-345",
+     "start": "2026-12-27T03:40:00Z"
+    },
+    {
+     "id": "f691318dc906e602eb3d1a9e565f7923",
+     "sport": "icehockey_nhl",
+     "game": "Carolina Hurricanes vs Pittsburgh Penguins",
+     "home": "Carolina Hurricanes",
+     "away": "Pittsburgh Penguins",
+     "pick": "Carolina Hurricanes to win",
      "side": "home",
-     "dec": 1.56,
-     "odds_american": "-179",
-     "start": "2026-12-26T01:00:00Z"
+     "dec": 1.3,
+     "odds_american": "-333",
+     "start": "2026-12-27T00:00:00Z"
     }
    ],
-   "odds_decimal": 3.51,
-   "odds_american": "+251",
+   "odds_decimal": 2.06,
+   "odds_american": "+106",
    "units": 1
   },
   {
    "type": "sgp",
-   "title": "End to end action",
-   "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
+   "title": "Manchester City win, both score",
+   "id": "ea74062cacb8d0c5b9267b578f2c63db",
    "sport": "soccer_epl",
-   "home": "Tottenham Hotspur",
-   "away": "Bournemouth",
-   "start": "2026-12-26T15:00:00Z",
+   "home": "Newcastle United",
+   "away": "Manchester City",
+   "start": "2026-12-26T20:00:00Z",
    "units": 1,
-   "odds_decimal": 2.99,
-   "odds_american": "+199",
+   "odds_decimal": 3.13,
+   "odds_american": "+213",
    "legs": [
     {
+     "x": "Manchester City to win",
+     "d": 1.98,
+     "g": {
+      "k": "win",
+      "side": "away"
+     },
+     "team": "Manchester City",
+     "odds_american": "-102"
+    },
+    {
      "x": "Both teams to score",
-     "d": 1.68,
+     "d": 1.58,
      "g": {
       "k": "btts",
       "v": "yes"
      },
-     "odds_american": "-147"
-    },
-    {
-     "x": "Over 2.5 goals",
-     "d": 1.78,
-     "g": {
-      "k": "tot",
-      "side": "over",
-      "line": 2.5
-     },
-     "odds_american": "-128"
+     "odds_american": "-172"
     }
    ]
   },
   {
    "type": "sgp",
-   "title": "Shootout",
-   "id": "126f27c71e8130ef87de0d137e833d9b",
+   "title": "Defensive battle",
+   "id": "ca8982dccb6c3ae01525800317287f02",
    "sport": "americanfootball_nfl",
-   "home": "Denver Broncos",
-   "away": "Buffalo Bills",
-   "start": "2026-12-25T21:30:00Z",
+   "home": "Indianapolis Colts",
+   "away": "Cincinnati Bengals",
+   "start": "2026-12-26T21:30:00Z",
    "units": 1,
-   "odds_decimal": 3.11,
-   "odds_american": "+211",
+   "odds_decimal": 2.35,
+   "odds_american": "+135",
    "legs": [
     {
-     "x": "Buffalo Bills to win",
-     "d": 1.61,
+     "x": "Cincinnati Bengals to win",
+     "d": 1.23,
      "g": {
       "k": "win",
       "side": "away"
      },
-     "team": "Buffalo Bills",
-     "odds_american": "-164"
+     "team": "Cincinnati Bengals",
+     "odds_american": "-435"
     },
     {
-     "x": "Over 53 total points",
-     "d": 1.93,
+     "x": "Under 54.5 total points",
+     "d": 1.91,
      "g": {
       "k": "tot",
-      "side": "over",
-      "line": 53
+      "side": "under",
+      "line": 54.5
      },
-     "odds_american": "-108"
+     "odds_american": "-110"
     }
    ]
   }
